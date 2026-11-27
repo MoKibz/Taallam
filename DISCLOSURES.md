@@ -35,3 +35,8 @@ Package versions and transitive dependencies are recorded in the application loc
 | quran-ws/quran-svg-elements v2.0.0 | Word groups and indexes for the printed edition | CC BY 4.0 on the decomposition and index. Printed ink remains credited to King Fahd Complex. [Versioned release](https://github.com/quran-ws/quran-svg-elements/releases/tag/v2.0.0) |
 | Translation by Talal Itani, ClearQuran.com | English verse translation | CC BY-ND 4.0, with publisher permission for unchanged text conversion and splitting. [Publisher download and terms](https://clearquran.com/download/) |
 | librsvg | Render source page artwork at asset preparation time | LGPL-2.1-or-later |
+| libwebp / cwebp | Lossless page image compression during conversion | BSD-3-Clause |
+| LiveKit server, livekit_client | Development call service and Flutter media client | Apache-2.0 |
+| uuid | Generate client mark and lesson IDs | MIT |
+| supabase-js | Server-side identity management in the pupil device-code exchange | MIT |
+| flutter_tts | Parent updates read aloud using device voices | MIT |
