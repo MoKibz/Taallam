@@ -1,0 +1,244 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../models/models.dart';
+
+typedef LessonPayload = Map<String, dynamic>;
+
+class LessonPageState {
+  int page = 1;
+  bool hidden = false;
+  String? from, to;
+  final Map<String, LessonPayload> marks = {};
+
+  void apply(String event, LessonPayload payload) {
+    switch (event) {
+      case 'page.goto':
+        page = payload['page'] as int;
+      case 'range.set':
+        from = payload['from_word'] as String?;
+        to = payload['to_word'] as String?;
+      case 'text.hidden':
+        hidden = payload['hidden'] as bool;
+      case 'mark.add':
+        marks[payload['id'] as String] = Map.of(payload);
+      case 'mark.remove':
+        marks.remove(payload['id']);
+    }
+  }
+}
+
+class LessonChannel extends ChangeNotifier {
+  LessonChannel(this.client, this.id);
+  final SupabaseClient client;
+  final String id;
+  final page = LessonPageState();
+  LessonSession? session;
+  RealtimeChannel? _channel;
+  Timer? _poll;
+  bool _closed = false, _refreshing = false, _writing = false;
+  int _revision = 0;
+  bool subscribed = false;
+  DateTime _lastEvent = DateTime.fromMillisecondsSinceEpoch(0);
+
+  Future<void> open() async {
+    await refresh();
+    if (_closed ||
+        _channel != null ||
+        session?.mode != LessonMode.online ||
+        session?.endedAt != null) {
+      return;
+    }
+    final channel = client.channel(
+      'lesson:$id',
+      opts: const RealtimeChannelConfig(private: true, ack: true),
+    );
+    _channel = channel;
+    for (final event in [
+      'page.goto',
+      'range.set',
+      'mark.add',
+      'mark.remove',
+      'text.hidden',
+      'session.end',
+    ]) {
+      channel.onBroadcast(
+        event: event,
+        callback: (envelope) {
+          if (_closed) return;
+          final payload = envelope['payload'];
+          if (payload is! Map<String, dynamic>) return;
+          if (event == 'session.end') {
+            // The broadcast precedes the transaction; confirm it against the database.
+            unawaited(_quietRefresh());
+            return;
+          }
+          _revision++;
+          _lastEvent = DateTime.now();
+          page.apply(event, payload);
+          notifyListeners();
+        },
+      );
+    }
+    channel.subscribe((status, _) {
+      subscribed = status == RealtimeSubscribeStatus.subscribed;
+      if (subscribed) {
+        unawaited(_quietRefresh());
+      }
+    });
+    _poll = Timer.periodic(
+      const Duration(seconds: 3),
+      (_) => unawaited(_quietRefresh()),
+    );
+  }
+
+  Future<void> _quietRefresh() async {
+    if (_closed ||
+        _writing ||
+        DateTime.now().difference(_lastEvent).inMilliseconds < 1200) {
+      return;
+    }
+    try {
+      await refresh();
+    } catch (_) {
+      // The next subscription or poll retries after network recovery.
+    }
+  }
+
+  Future<void> refresh() async {
+    if (_closed || _refreshing) return;
+    _refreshing = true;
+    final revision = _revision;
+    try {
+      final row = await client.from('sessions').select().eq('id', id).single();
+      final marks = await client
+          .from('marks')
+          .select('id,word_id,type,note')
+          .eq('session_id', id);
+      if (_closed || revision != _revision) return;
+      session = LessonSession.fromJson(row);
+      page
+        ..page = session!.currentPage
+        ..hidden = session!.textHidden
+        ..from = session!.fromWord
+        ..to = session!.toWord;
+      page.marks
+        ..clear()
+        ..addEntries(marks.map((m) => MapEntry(m['id'] as String, m)));
+      notifyListeners();
+    } finally {
+      _refreshing = false;
+    }
+  }
+
+  Future<void> change(
+    String event,
+    LessonPayload payload,
+    Future<void> Function() persist,
+  ) async {
+    if (_writing) throw StateError('Lesson change pending');
+    _writing = true;
+    _revision++;
+    try {
+      final channel = _channel;
+      if (channel != null) {
+        // The Dart SDK's transport envelope has its own "type". Keep the mark's
+        // mistake type inside the application payload.
+        try {
+          if (subscribed) {
+            await channel
+                .sendBroadcastMessage(
+                  event: event,
+                  payload: {'payload': payload},
+                )
+                .timeout(const Duration(seconds: 1));
+          } else {
+            await channel.httpSend(
+              event: event,
+              payload: payload,
+              timeout: const Duration(seconds: 1),
+            );
+          }
+        } catch (_) {
+          // Persist even when the live transport drops; listeners reload on reconnect.
+        }
+      }
+      await persist();
+      if (!_closed) {
+        page.apply(event, payload);
+        notifyListeners();
+      }
+    } finally {
+      _revision++;
+      _writing = false;
+    }
+  }
+
+  Future<void> setPage(int value) =>
+      change('page.goto', {'page': value}, () async {
+        await client
+            .from('sessions')
+            .update({'current_page': value})
+            .eq('id', id)
+            .select('id')
+            .single();
+      });
+
+  Future<void> setRange(String first, String last) {
+    final range = {'from_word': first, 'to_word': last};
+    return change('range.set', range, () async {
+      await client
+          .from('sessions')
+          .update(range)
+          .eq('id', id)
+          .select('id')
+          .single();
+    });
+  }
+
+  Future<void> setHidden(bool value) =>
+      change('text.hidden', {'hidden': value}, () async {
+        await client
+            .from('sessions')
+            .update({'text_hidden': value})
+            .eq('id', id)
+            .select('id')
+            .single();
+      });
+
+  Future<void> addMark(LessonPayload mark) =>
+      change('mark.add', mark, () async {
+        await client.from('marks').insert({
+          ...mark,
+          'session_id': id,
+          'student_id': session!.studentId,
+          'created_by': client.auth.currentUser!.id,
+        });
+      });
+
+  Future<void> removeMark(String markId) => change(
+    'mark.remove',
+    {'id': markId},
+    () async {
+      await client.from('marks').delete().eq('session_id', id).eq('id', markId);
+    },
+  );
+
+  Future<void> end(LessonPayload wrap) => change('session.end', {}, () async {
+    await client.functions.invoke(
+      'end-session',
+      body: {'session_id': id, ...wrap},
+    );
+  });
+
+  @override
+  void dispose() {
+    _closed = true;
+    _poll?.cancel();
+    final channel = _channel;
+    if (channel != null) unawaited(client.removeChannel(channel));
+    super.dispose();
+  }
+}
