@@ -5,7 +5,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_ar.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_ur.dart';
 
 // ignore_for_file: type=lint
 
@@ -90,7 +92,9 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
-    Locale('en')
+    Locale('ar'),
+    Locale('en'),
+    Locale('ur')
   ];
 
   /// No description provided for @title.
@@ -308,6 +312,1290 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get back;
+
+  /// No description provided for @lessonCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call student'**
+  String get lessonCall;
+
+  /// No description provided for @lessonInPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Start in-person lesson'**
+  String get lessonInPerson;
+
+  /// No description provided for @lessonOnlineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live lesson'**
+  String get lessonOnlineTitle;
+
+  /// No description provided for @lessonInPersonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'In-person lesson'**
+  String get lessonInPersonTitle;
+
+  /// No description provided for @lessonIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Your teacher is calling'**
+  String get lessonIncoming;
+
+  /// No description provided for @lessonActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson in progress'**
+  String get lessonActive;
+
+  /// No description provided for @lessonAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get lessonAnswer;
+
+  /// No description provided for @lessonRejoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin lesson'**
+  String get lessonRejoin;
+
+  /// No description provided for @lessonListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen in'**
+  String get lessonListen;
+
+  /// No description provided for @lessonRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Set reading range'**
+  String get lessonRange;
+
+  /// No description provided for @lessonTapStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the first word'**
+  String get lessonTapStart;
+
+  /// No description provided for @lessonTapEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the last word'**
+  String get lessonTapEnd;
+
+  /// No description provided for @lessonWrongOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an end word after the start word.'**
+  String get lessonWrongOrder;
+
+  /// No description provided for @lessonMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark a mistake'**
+  String get lessonMistake;
+
+  /// No description provided for @lessonTajweed.
+  ///
+  /// In en, this message translates to:
+  /// **'Tajweed'**
+  String get lessonTajweed;
+
+  /// No description provided for @lessonPronunciation.
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation'**
+  String get lessonPronunciation;
+
+  /// No description provided for @lessonForgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed a prompt'**
+  String get lessonForgot;
+
+  /// No description provided for @lessonWrongWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong or skipped word'**
+  String get lessonWrongWord;
+
+  /// No description provided for @lessonStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopping or starting'**
+  String get lessonStop;
+
+  /// No description provided for @lessonNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional note'**
+  String get lessonNote;
+
+  /// No description provided for @lessonSaveMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Save mark'**
+  String get lessonSaveMark;
+
+  /// No description provided for @lessonWrap.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap up'**
+  String get lessonWrap;
+
+  /// No description provided for @lessonFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'End lesson'**
+  String get lessonFinish;
+
+  /// No description provided for @lessonHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide text on student’s screen'**
+  String get lessonHide;
+
+  /// No description provided for @lessonTextHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Recite from memory'**
+  String get lessonTextHidden;
+
+  /// No description provided for @lessonNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next task'**
+  String get lessonNext;
+
+  /// No description provided for @lessonFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First word ID'**
+  String get lessonFirst;
+
+  /// No description provided for @lessonLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last word ID'**
+  String get lessonLast;
+
+  /// No description provided for @lessonDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get lessonDue;
+
+  /// No description provided for @lessonDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date'**
+  String get lessonDate;
+
+  /// No description provided for @lessonGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade each task'**
+  String get lessonGrade;
+
+  /// No description provided for @lessonGradeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a grade for each task.'**
+  String get lessonGradeRequired;
+
+  /// No description provided for @lessonInvalidWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose two valid words in reading order.'**
+  String get lessonInvalidWords;
+
+  /// No description provided for @lessonUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save this change. Try again.'**
+  String get lessonUnavailable;
+
+  /// No description provided for @lessonMediaError.
+  ///
+  /// In en, this message translates to:
+  /// **'Call media is unavailable. Check device permissions and try again.'**
+  String get lessonMediaError;
+
+  /// No description provided for @lessonConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting the call…'**
+  String get lessonConnecting;
+
+  /// No description provided for @lessonConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Call connected'**
+  String get lessonConnected;
+
+  /// No description provided for @lessonParentHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent listening'**
+  String get lessonParentHere;
+
+  /// No description provided for @lessonPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String lessonPage(int page);
+
+  /// No description provided for @lessonPrevPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get lessonPrevPage;
+
+  /// No description provided for @lessonNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get lessonNextPage;
+
+  /// No description provided for @lessonWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the student'**
+  String get lessonWaiting;
+
+  /// No description provided for @lessonJoinError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open the lesson.'**
+  String get lessonJoinError;
+
+  /// No description provided for @lessonRangeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String lessonRangeValue(String start, String end);
+
+  /// No description provided for @lessonTaskKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Task type'**
+  String get lessonTaskKind;
+
+  /// No description provided for @lessonEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson ended'**
+  String get lessonEnded;
+
+  /// No description provided for @lessonCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get lessonCancel;
+
+  /// No description provided for @lessonPickTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the lesson track'**
+  String get lessonPickTrack;
+
+  /// No description provided for @practice.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice'**
+  String get practice;
+
+  /// No description provided for @repeatedWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeated words'**
+  String get repeatedWords;
+
+  /// No description provided for @lastLessonWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Words from the last lesson'**
+  String get lastLessonWords;
+
+  /// No description provided for @repeatedTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring mistakes'**
+  String get repeatedTypes;
+
+  /// No description provided for @markHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks on the Quran'**
+  String get markHistory;
+
+  /// No description provided for @profileNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher notes'**
+  String get profileNotes;
+
+  /// No description provided for @knowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'What I know'**
+  String get knowledge;
+
+  /// No description provided for @know.
+  ///
+  /// In en, this message translates to:
+  /// **'Know'**
+  String get know;
+
+  /// No description provided for @dontKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Still learning'**
+  String get dontKnow;
+
+  /// No description provided for @strength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get strength;
+
+  /// No description provided for @weakness.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs work'**
+  String get weakness;
+
+  /// No description provided for @general.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get general;
+
+  /// No description provided for @tajweed.
+  ///
+  /// In en, this message translates to:
+  /// **'Tajweed'**
+  String get tajweed;
+
+  /// No description provided for @pronunciation.
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation'**
+  String get pronunciation;
+
+  /// No description provided for @forgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed prompting'**
+  String get forgot;
+
+  /// No description provided for @wrongWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong word'**
+  String get wrongWord;
+
+  /// No description provided for @stopMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopping or starting'**
+  String get stopMistake;
+
+  /// No description provided for @register.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get register;
+
+  /// No description provided for @chooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date'**
+  String get chooseDate;
+
+  /// No description provided for @present.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get present;
+
+  /// No description provided for @absent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get absent;
+
+  /// No description provided for @late.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get late;
+
+  /// No description provided for @unknownAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting attendance'**
+  String get unknownAttendance;
+
+  /// No description provided for @noLessonsOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No lessons on this date'**
+  String get noLessonsOnDate;
+
+  /// No description provided for @correctionLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance changes'**
+  String get correctionLog;
+
+  /// No description provided for @noChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes yet'**
+  String get noChanges;
+
+  /// No description provided for @needsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs help'**
+  String get needsHelp;
+
+  /// No description provided for @noHelpFlags.
+  ///
+  /// In en, this message translates to:
+  /// **'No pupils flagged'**
+  String get noHelpFlags;
+
+  /// No description provided for @missedLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed a lesson'**
+  String get missedLesson;
+
+  /// No description provided for @repeatTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Two tasks need repeating'**
+  String get repeatTasks;
+
+  /// No description provided for @startCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call student'**
+  String get startCall;
+
+  /// No description provided for @startInPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Start in-person lesson'**
+  String get startInPerson;
+
+  /// No description provided for @profileDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileDetails;
+
+  /// No description provided for @changeTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Change teacher'**
+  String get changeTeacher;
+
+  /// No description provided for @teacherCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Individual teacher ID'**
+  String get teacherCode;
+
+  /// No description provided for @noOtherTeachers.
+  ///
+  /// In en, this message translates to:
+  /// **'No other teachers available'**
+  String get noOtherTeachers;
+
+  /// No description provided for @wordInLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Word {word} in {count} lessons'**
+  String wordInLessons(String word, int count);
+
+  /// No description provided for @typeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} · {count} of {total} marks'**
+  String typeCount(String type, int count, int total);
+
+  /// No description provided for @pageNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number}'**
+  String pageNumber(int number);
+
+  /// No description provided for @fromAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah {reference}'**
+  String fromAyah(String reference);
+
+  /// No description provided for @minutesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String minutesCount(int count);
+
+  /// No description provided for @dueBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String dueBy(String date);
+
+  /// No description provided for @readOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Read {date}'**
+  String readOn(String date);
+
+  /// No description provided for @markCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} marks'**
+  String markCount(int count);
+
+  /// No description provided for @inPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'In person'**
+  String get inPerson;
+
+  /// No description provided for @onlineLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get onlineLesson;
+
+  /// No description provided for @noMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'No marks'**
+  String get noMarks;
+
+  /// No description provided for @noNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet'**
+  String get noNotes;
+
+  /// No description provided for @noKnowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'No items yet'**
+  String get noKnowledge;
+
+  /// No description provided for @noPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'No words to revisit'**
+  String get noPractice;
+
+  /// No description provided for @currentTeachers.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher'**
+  String get currentTeachers;
+
+  /// No description provided for @currentParents.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent'**
+  String get currentParents;
+
+  /// No description provided for @madani15.
+  ///
+  /// In en, this message translates to:
+  /// **'Madani · 15 lines'**
+  String get madani15;
+
+  /// No description provided for @indopak15.
+  ///
+  /// In en, this message translates to:
+  /// **'IndoPak · 15 lines'**
+  String get indopak15;
+
+  /// No description provided for @indopak13.
+  ///
+  /// In en, this message translates to:
+  /// **'IndoPak · 13 lines'**
+  String get indopak13;
+
+  /// No description provided for @pendingTask.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get pendingTask;
+
+  /// No description provided for @saveItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveItem;
+
+  /// No description provided for @addNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add note'**
+  String get addNote;
+
+  /// No description provided for @addKnowItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add learning item'**
+  String get addKnowItem;
+
+  /// No description provided for @itemLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning item'**
+  String get itemLabel;
+
+  /// No description provided for @lessonWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Word {word}'**
+  String lessonWord(String word);
+
+  /// No description provided for @notesOrItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes and learning items'**
+  String get notesOrItems;
+
+  /// No description provided for @taskHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous tasks'**
+  String get taskHistory;
+
+  /// No description provided for @quranReader.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran reader'**
+  String get quranReader;
+
+  /// No description provided for @quranEnglishTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'English verse translation'**
+  String get quranEnglishTranslation;
+
+  /// No description provided for @quranChooseSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a surah'**
+  String get quranChooseSurah;
+
+  /// No description provided for @quranPreviousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get quranPreviousPage;
+
+  /// No description provided for @quranNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get quranNextPage;
+
+  /// No description provided for @quranPageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String quranPageLabel(int page);
+
+  /// No description provided for @quranVerseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verse {reference}'**
+  String quranVerseLabel(String reference);
+
+  /// No description provided for @quranMeaningUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'An English meaning for this word is unavailable in this edition.'**
+  String get quranMeaningUnavailable;
+
+  /// No description provided for @quranPageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This page is outside the installed selection.'**
+  String get quranPageUnavailable;
+
+  /// No description provided for @quranLayoutUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This layout is unavailable in the installed edition.'**
+  String get quranLayoutUnavailable;
+
+  /// No description provided for @quranClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get quranClose;
+
+  /// No description provided for @quranTextHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Text hidden'**
+  String get quranTextHidden;
+
+  /// No description provided for @quranTranslationCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation by Talal Itani, ClearQuran.com'**
+  String get quranTranslationCredit;
+
+  /// No description provided for @quranZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Enlarge page'**
+  String get quranZoomIn;
+
+  /// No description provided for @quranZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit page'**
+  String get quranZoomOut;
+
+  /// No description provided for @quranWordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{word}, {reference}'**
+  String quranWordLabel(String word, String reference);
+
+  /// No description provided for @quranJump.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to surah'**
+  String get quranJump;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccount;
+
+  /// No description provided for @confirmEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email, then sign in.'**
+  String get confirmEmail;
+
+  /// No description provided for @deviceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Child’s sign-in code'**
+  String get deviceCode;
+
+  /// No description provided for @useDeviceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a child’s code'**
+  String get useDeviceCode;
+
+  /// No description provided for @createMadrasa.
+  ///
+  /// In en, this message translates to:
+  /// **'Register a madrasa'**
+  String get createMadrasa;
+
+  /// No description provided for @individualTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Teach independently'**
+  String get individualTeacher;
+
+  /// No description provided for @acceptInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept invitation'**
+  String get acceptInvite;
+
+  /// No description provided for @orgName.
+  ///
+  /// In en, this message translates to:
+  /// **'Madrasa or teaching name'**
+  String get orgName;
+
+  /// No description provided for @country.
+  ///
+  /// In en, this message translates to:
+  /// **'Country code'**
+  String get country;
+
+  /// No description provided for @consentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your child uses audio only. Only the teacher is on camera. You can watch and listen silently, see every mark and note, and stop lessons at any time. This pilot does not record lessons. Any future recording will expire after 48 hours.'**
+  String get consentBody;
+
+  /// No description provided for @consentAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'I am the guardian and agree to these lesson arrangements.'**
+  String get consentAccept;
+
+  /// No description provided for @inviteCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation code'**
+  String get inviteCode;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred language'**
+  String get language;
+
+  /// No description provided for @continueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueAction;
+
+  /// No description provided for @invitePupil.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a family'**
+  String get invitePupil;
+
+  /// No description provided for @inviteStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a teacher'**
+  String get inviteStaff;
+
+  /// No description provided for @guardianEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent’s email'**
+  String get guardianEmail;
+
+  /// No description provided for @selectTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned teacher'**
+  String get selectTeacher;
+
+  /// No description provided for @track.
+  ///
+  /// In en, this message translates to:
+  /// **'Track'**
+  String get track;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @inviteInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this private invitation with the named recipient. They can create an account with that email, then enter this code.'**
+  String get inviteInstructions;
+
+  /// No description provided for @deviceInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter this code on the child’s sign-in screen within ten minutes.'**
+  String get deviceInstructions;
+
+  /// No description provided for @failedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t complete this action. Check the details and try again.'**
+  String get failedAction;
+
+  /// No description provided for @reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran reader'**
+  String get reader;
+
+  /// No description provided for @tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Teaching tools'**
+  String get tools;
+
+  /// No description provided for @unlockFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock parent view'**
+  String get unlockFamily;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @lessonTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson'**
+  String get lessonTab;
+
+  /// No description provided for @progressTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get progressTab;
+
+  /// No description provided for @memorised.
+  ///
+  /// In en, this message translates to:
+  /// **'Memorised so far'**
+  String get memorised;
+
+  /// No description provided for @noMemorised.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed new portions will appear here.'**
+  String get noMemorised;
+
+  /// No description provided for @familyLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest update'**
+  String get familyLatest;
+
+  /// No description provided for @familyNoSent.
+  ///
+  /// In en, this message translates to:
+  /// **'No lesson updates yet.'**
+  String get familyNoSent;
+
+  /// No description provided for @familyReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review parent update'**
+  String get familyReviewTitle;
+
+  /// No description provided for @familyDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates to review'**
+  String get familyDrafts;
+
+  /// No description provided for @familyNoDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'No updates awaiting review.'**
+  String get familyNoDrafts;
+
+  /// No description provided for @familySent.
+  ///
+  /// In en, this message translates to:
+  /// **'Update sent'**
+  String get familySent;
+
+  /// No description provided for @familyFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full message'**
+  String get familyFull;
+
+  /// No description provided for @familySimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple version'**
+  String get familySimple;
+
+  /// No description provided for @familyApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve and send'**
+  String get familyApprove;
+
+  /// No description provided for @familyVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud'**
+  String get familyVoice;
+
+  /// No description provided for @familyStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop reading'**
+  String get familyStop;
+
+  /// No description provided for @familyVoiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'A voice for this language is unavailable on this device.'**
+  String get familyVoiceUnavailable;
+
+  /// No description provided for @familyFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'The family prefers {language}. English is ready to review. A fluent speaker still needs to check the {language} template.'**
+  String familyFallback(String language);
+
+  /// No description provided for @familyUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The family\'s preferred language has no template yet. Review the English version.'**
+  String get familyUnsupported;
+
+  /// No description provided for @familyPreviewWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview only. A fluent teacher can write both versions in this language, then confirm the wording before sending.'**
+  String get familyPreviewWarning;
+
+  /// No description provided for @familyConfirmWording.
+  ///
+  /// In en, this message translates to:
+  /// **'I am fluent in this language and have checked both versions.'**
+  String get familyConfirmWording;
+
+  /// No description provided for @familyEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get familyEnglish;
+
+  /// No description provided for @familyUrdu.
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu'**
+  String get familyUrdu;
+
+  /// No description provided for @familyArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic'**
+  String get familyArabic;
+
+  /// No description provided for @familyAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Last attendance'**
+  String get familyAttendance;
+
+  /// No description provided for @familyNoAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'No completed lessons yet'**
+  String get familyNoAttendance;
+
+  /// No description provided for @familyWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading time this week'**
+  String get familyWeekly;
+
+  /// No description provided for @familySeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} s'**
+  String familySeconds(int count);
+
+  /// No description provided for @familyHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson update for {student}.'**
+  String familyHeading(String student);
+
+  /// No description provided for @familyRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson passage: {passage}.'**
+  String familyRange(String passage);
+
+  /// No description provided for @familyMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistakes marked: {count}.'**
+  String familyMistakes(int count);
+
+  /// No description provided for @familyCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'Most frequent: {types}.'**
+  String familyCommon(String types);
+
+  /// No description provided for @familyHomework.
+  ///
+  /// In en, this message translates to:
+  /// **'Next task: {task}.'**
+  String familyHomework(String task);
+
+  /// No description provided for @familyWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}.'**
+  String familyWhen(String date);
+
+  /// No description provided for @familyAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance: absent.'**
+  String get familyAbsent;
+
+  /// No description provided for @familyLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance: late.'**
+  String get familyLate;
+
+  /// No description provided for @familyPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance: present.'**
+  String get familyPresent;
+
+  /// No description provided for @familySimpleMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked mistakes: {count}.'**
+  String familySimpleMarks(int count);
+
+  /// No description provided for @familySimpleTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise {passage}.'**
+  String familySimpleTask(String passage);
+
+  /// No description provided for @familyVerse.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah}, ayah {ayah}'**
+  String familyVerse(String surah, String ayah);
+
+  /// No description provided for @familyVerses.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah}, ayahs {first}–{last}'**
+  String familyVerses(String surah, String first, String last);
+
+  /// No description provided for @familyPassages.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} to {last}'**
+  String familyPassages(String first, String last);
+
+  /// No description provided for @familyExactRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{passage} ({first}–{last})'**
+  String familyExactRange(String passage, String first, String last);
+
+  /// No description provided for @familySurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah {number}'**
+  String familySurah(int number);
+
+  /// No description provided for @decline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline request'**
+  String get decline;
+
+  /// No description provided for @pupilName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pupil’s name'**
+  String get pupilName;
+
+  /// No description provided for @requestPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a place'**
+  String get requestPlace;
+
+  /// No description provided for @requestedPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get requestedPlace;
+
+  /// No description provided for @joinRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining requests'**
+  String get joinRequests;
+
+  /// No description provided for @findMadrasa.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a madrasa'**
+  String get findMadrasa;
+
+  /// No description provided for @noEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet'**
+  String get noEntries;
+
+  /// No description provided for @moveTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to an invited teacher'**
+  String get moveTeacher;
+
+  /// No description provided for @replacingTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Current teacher'**
+  String get replacingTeacher;
+
+  /// No description provided for @confirmTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to end this assignment and share the existing learning record with the invited teacher.'**
+  String get confirmTransfer;
+
+  /// No description provided for @joinFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a family account'**
+  String get joinFamily;
+
+  /// No description provided for @readOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Quran'**
+  String get readOnly;
+
+  /// No description provided for @lessonHeardTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade the parts heard today. Leave the others open.'**
+  String get lessonHeardTasks;
+
+  /// No description provided for @lessonExtraRevision.
+  ///
+  /// In en, this message translates to:
+  /// **'Also set revision'**
+  String get lessonExtraRevision;
+
+  /// No description provided for @lessonNextTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Next tasks'**
+  String get lessonNextTasks;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
@@ -319,7 +1607,7 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ar', 'en', 'ur'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -330,7 +1618,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar': return AppLocalizationsAr();
     case 'en': return AppLocalizationsEn();
+    case 'ur': return AppLocalizationsUr();
   }
 
   throw FlutterError(

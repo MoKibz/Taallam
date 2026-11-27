@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
+import '../auth/parent_lock.dart';
 import 'theme.dart';
 
 Future<void> launchMadrasa({required bool family}) async {
@@ -30,6 +31,8 @@ Future<void> launchMadrasa({required bool family}) async {
         debugShowCheckedModeBanner: false,
         theme: madrasaTheme(),
         routerConfig: router,
+        builder: (context, child) =>
+            family ? ParentLock(child: child!) : child!,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         onGenerateTitle: (c) => AppLocalizations.of(c)!.title,

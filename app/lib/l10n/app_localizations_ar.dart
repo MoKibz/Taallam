@@ -1,0 +1,818 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get title => 'Madrasa';
+
+  @override
+  String get family => 'Family';
+
+  @override
+  String get teacher => 'Teacher';
+
+  @override
+  String get student => 'Student';
+
+  @override
+  String get parent => 'Parent';
+
+  @override
+  String get admin => 'Organiser';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get signInFailed => 'Sign-in failed. Check your details and try again.';
+
+  @override
+  String get wrongApp => 'Open the other Madrasa app to use this account.';
+
+  @override
+  String get missingConfig => 'Set the Supabase connection in the app environment and rebuild.';
+
+  @override
+  String get pupils => 'My pupils';
+
+  @override
+  String get children => 'My children';
+
+  @override
+  String get today => 'Today’s task';
+
+  @override
+  String get record => 'Learning record';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get unavailable => 'Couldn’t load this record.';
+
+  @override
+  String get empty => 'No pupils yet';
+
+  @override
+  String get noTask => 'No task set yet';
+
+  @override
+  String get reading => 'قراءة';
+
+  @override
+  String get hifz => 'Hifz';
+
+  @override
+  String get both => 'Reading and hifz';
+
+  @override
+  String get sabak => 'حفظ جديد';
+
+  @override
+  String get sabqi => 'مراجعة الحفظ القريب';
+
+  @override
+  String get manzil => 'مراجعة الحفظ القديم';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get needsRepeat => 'Needs repeat';
+
+  @override
+  String get readThis => 'I’ve read this';
+
+  @override
+  String get workspace => 'Teaching workspace';
+
+  @override
+  String get fullName => 'Name';
+
+  @override
+  String get range => 'Assigned range';
+
+  @override
+  String get history => 'Lesson history';
+
+  @override
+  String get noHistory => 'No lessons yet';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get lessonCall => 'Call student';
+
+  @override
+  String get lessonInPerson => 'Start in-person lesson';
+
+  @override
+  String get lessonOnlineTitle => 'Live lesson';
+
+  @override
+  String get lessonInPersonTitle => 'In-person lesson';
+
+  @override
+  String get lessonIncoming => 'Your teacher is calling';
+
+  @override
+  String get lessonActive => 'Lesson in progress';
+
+  @override
+  String get lessonAnswer => 'Answer';
+
+  @override
+  String get lessonRejoin => 'Rejoin lesson';
+
+  @override
+  String get lessonListen => 'Listen in';
+
+  @override
+  String get lessonRange => 'Set reading range';
+
+  @override
+  String get lessonTapStart => 'Tap the first word';
+
+  @override
+  String get lessonTapEnd => 'Tap the last word';
+
+  @override
+  String get lessonWrongOrder => 'Choose an end word after the start word.';
+
+  @override
+  String get lessonMistake => 'Mark a mistake';
+
+  @override
+  String get lessonTajweed => 'Tajweed';
+
+  @override
+  String get lessonPronunciation => 'Pronunciation';
+
+  @override
+  String get lessonForgot => 'Needed a prompt';
+
+  @override
+  String get lessonWrongWord => 'Wrong or skipped word';
+
+  @override
+  String get lessonStop => 'Stopping or starting';
+
+  @override
+  String get lessonNote => 'Optional note';
+
+  @override
+  String get lessonSaveMark => 'Save mark';
+
+  @override
+  String get lessonWrap => 'Wrap up';
+
+  @override
+  String get lessonFinish => 'End lesson';
+
+  @override
+  String get lessonHide => 'Hide text on student’s screen';
+
+  @override
+  String get lessonTextHidden => 'Recite from memory';
+
+  @override
+  String get lessonNext => 'Next task';
+
+  @override
+  String get lessonFirst => 'First word ID';
+
+  @override
+  String get lessonLast => 'Last word ID';
+
+  @override
+  String get lessonDue => 'Due date';
+
+  @override
+  String get lessonDate => 'Choose date';
+
+  @override
+  String get lessonGrade => 'Grade each task';
+
+  @override
+  String get lessonGradeRequired => 'Choose a grade for each task.';
+
+  @override
+  String get lessonInvalidWords => 'Choose two valid words in reading order.';
+
+  @override
+  String get lessonUnavailable => 'Couldn’t save this change. Try again.';
+
+  @override
+  String get lessonMediaError => 'Call media is unavailable. Check device permissions and try again.';
+
+  @override
+  String get lessonConnecting => 'Connecting the call…';
+
+  @override
+  String get lessonConnected => 'Call connected';
+
+  @override
+  String get lessonParentHere => 'Parent listening';
+
+  @override
+  String lessonPage(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get lessonPrevPage => 'Previous page';
+
+  @override
+  String get lessonNextPage => 'Next page';
+
+  @override
+  String get lessonWaiting => 'Waiting for the student';
+
+  @override
+  String get lessonJoinError => 'Couldn’t open the lesson.';
+
+  @override
+  String lessonRangeValue(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String get lessonTaskKind => 'Task type';
+
+  @override
+  String get lessonEnded => 'Lesson ended';
+
+  @override
+  String get lessonCancel => 'Cancel';
+
+  @override
+  String get lessonPickTrack => 'Choose the lesson track';
+
+  @override
+  String get practice => 'Practice';
+
+  @override
+  String get repeatedWords => 'Repeated words';
+
+  @override
+  String get lastLessonWords => 'Words from the last lesson';
+
+  @override
+  String get repeatedTypes => 'Recurring mistakes';
+
+  @override
+  String get markHistory => 'Marks on the Quran';
+
+  @override
+  String get profileNotes => 'Teacher notes';
+
+  @override
+  String get knowledge => 'What I know';
+
+  @override
+  String get know => 'Know';
+
+  @override
+  String get dontKnow => 'Still learning';
+
+  @override
+  String get strength => 'Strength';
+
+  @override
+  String get weakness => 'Needs work';
+
+  @override
+  String get general => 'General';
+
+  @override
+  String get tajweed => 'التجويد';
+
+  @override
+  String get pronunciation => 'النطق';
+
+  @override
+  String get forgot => 'الحاجة إلى التلقين';
+
+  @override
+  String get wrongWord => 'خطأ في الكلمة';
+
+  @override
+  String get stopMistake => 'الوقف أو الابتداء';
+
+  @override
+  String get register => 'Register';
+
+  @override
+  String get chooseDate => 'Choose date';
+
+  @override
+  String get present => 'حاضر';
+
+  @override
+  String get absent => 'غائب';
+
+  @override
+  String get late => 'متأخر';
+
+  @override
+  String get unknownAttendance => 'لم يُسجّل الحضور بعد';
+
+  @override
+  String get noLessonsOnDate => 'No lessons on this date';
+
+  @override
+  String get correctionLog => 'Attendance changes';
+
+  @override
+  String get noChanges => 'No changes yet';
+
+  @override
+  String get needsHelp => 'Needs help';
+
+  @override
+  String get noHelpFlags => 'No pupils flagged';
+
+  @override
+  String get missedLesson => 'Missed a lesson';
+
+  @override
+  String get repeatTasks => 'Two tasks need repeating';
+
+  @override
+  String get startCall => 'Call student';
+
+  @override
+  String get startInPerson => 'Start in-person lesson';
+
+  @override
+  String get profileDetails => 'Profile';
+
+  @override
+  String get changeTeacher => 'Change teacher';
+
+  @override
+  String get teacherCode => 'Individual teacher ID';
+
+  @override
+  String get noOtherTeachers => 'No other teachers available';
+
+  @override
+  String wordInLessons(String word, int count) {
+    return 'Word $word in $count lessons';
+  }
+
+  @override
+  String typeCount(String type, int count, int total) {
+    return '$type · $count of $total marks';
+  }
+
+  @override
+  String pageNumber(int number) {
+    return 'Page $number';
+  }
+
+  @override
+  String fromAyah(String reference) {
+    return 'Ayah $reference';
+  }
+
+  @override
+  String minutesCount(int count) {
+    return '$count min';
+  }
+
+  @override
+  String dueBy(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String readOn(String date) {
+    return 'Read $date';
+  }
+
+  @override
+  String markCount(int count) {
+    return '$count marks';
+  }
+
+  @override
+  String get inPerson => 'In person';
+
+  @override
+  String get onlineLesson => 'Online';
+
+  @override
+  String get noMarks => 'No marks';
+
+  @override
+  String get noNotes => 'No notes yet';
+
+  @override
+  String get noKnowledge => 'No items yet';
+
+  @override
+  String get noPractice => 'No words to revisit';
+
+  @override
+  String get currentTeachers => 'Teacher';
+
+  @override
+  String get currentParents => 'Parent';
+
+  @override
+  String get madani15 => 'Madani · 15 lines';
+
+  @override
+  String get indopak15 => 'IndoPak · 15 lines';
+
+  @override
+  String get indopak13 => 'IndoPak · 13 lines';
+
+  @override
+  String get pendingTask => 'To do';
+
+  @override
+  String get saveItem => 'Save';
+
+  @override
+  String get addNote => 'Add note';
+
+  @override
+  String get addKnowItem => 'Add learning item';
+
+  @override
+  String get itemLabel => 'Learning item';
+
+  @override
+  String lessonWord(String word) {
+    return 'Word $word';
+  }
+
+  @override
+  String get notesOrItems => 'Notes and learning items';
+
+  @override
+  String get taskHistory => 'Previous tasks';
+
+  @override
+  String get quranReader => 'Quran reader';
+
+  @override
+  String get quranEnglishTranslation => 'English verse translation';
+
+  @override
+  String get quranChooseSurah => 'Choose a surah';
+
+  @override
+  String get quranPreviousPage => 'Previous page';
+
+  @override
+  String get quranNextPage => 'Next page';
+
+  @override
+  String quranPageLabel(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String quranVerseLabel(String reference) {
+    return 'Verse $reference';
+  }
+
+  @override
+  String get quranMeaningUnavailable => 'An English meaning for this word is unavailable in this edition.';
+
+  @override
+  String get quranPageUnavailable => 'This page is outside the installed selection.';
+
+  @override
+  String get quranLayoutUnavailable => 'This layout is unavailable in the installed edition.';
+
+  @override
+  String get quranClose => 'Close';
+
+  @override
+  String get quranTextHidden => 'Text hidden';
+
+  @override
+  String get quranTranslationCredit => 'Translation by Talal Itani, ClearQuran.com';
+
+  @override
+  String get quranZoomIn => 'Enlarge page';
+
+  @override
+  String get quranZoomOut => 'Fit page';
+
+  @override
+  String quranWordLabel(String word, String reference) {
+    return '$word, $reference';
+  }
+
+  @override
+  String get quranJump => 'Go to surah';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get confirmEmail => 'Check your email, then sign in.';
+
+  @override
+  String get deviceCode => 'Child’s sign-in code';
+
+  @override
+  String get useDeviceCode => 'Use a child’s code';
+
+  @override
+  String get createMadrasa => 'Register a madrasa';
+
+  @override
+  String get individualTeacher => 'Teach independently';
+
+  @override
+  String get acceptInvite => 'Accept invitation';
+
+  @override
+  String get orgName => 'Madrasa or teaching name';
+
+  @override
+  String get country => 'Country code';
+
+  @override
+  String get consentBody => 'يشارك طفلك بالصوت فقط. يظهر المعلم وحده على الكاميرا. يمكنك مشاهدة أي درس والاستماع إليه بصمت، والاطلاع على كل علامة وملاحظة، وإيقاف الدروس في أي وقت. لا تُسجّل الدروس في هذه النسخة التجريبية. سيُحذف أي تسجيل مستقبلي بعد 48 ساعة.';
+
+  @override
+  String get consentAccept => 'أنا ولي الأمر وأوافق على هذه الترتيبات للدروس.';
+
+  @override
+  String get inviteCode => 'Invitation code';
+
+  @override
+  String get language => 'Preferred language';
+
+  @override
+  String get continueAction => 'Continue';
+
+  @override
+  String get invitePupil => 'Invite a family';
+
+  @override
+  String get inviteStaff => 'Invite a teacher';
+
+  @override
+  String get guardianEmail => 'Parent’s email';
+
+  @override
+  String get selectTeacher => 'Assigned teacher';
+
+  @override
+  String get track => 'Track';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get inviteInstructions => 'Share this private invitation with the named recipient. They can create an account with that email, then enter this code.';
+
+  @override
+  String get deviceInstructions => 'Enter this code on the child’s sign-in screen within ten minutes.';
+
+  @override
+  String get failedAction => 'Couldn’t complete this action. Check the details and try again.';
+
+  @override
+  String get reader => 'Quran reader';
+
+  @override
+  String get tools => 'Teaching tools';
+
+  @override
+  String get unlockFamily => 'Unlock parent view';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get lessonTab => 'Lesson';
+
+  @override
+  String get progressTab => 'Progress';
+
+  @override
+  String get memorised => 'Memorised so far';
+
+  @override
+  String get noMemorised => 'Completed new portions will appear here.';
+
+  @override
+  String get familyLatest => 'آخر تحديث';
+
+  @override
+  String get familyNoSent => 'لا توجد تحديثات للدروس بعد.';
+
+  @override
+  String get familyReviewTitle => 'مراجعة التحديث لولي الأمر';
+
+  @override
+  String get familyDrafts => 'تحديثات للمراجعة';
+
+  @override
+  String get familyNoDrafts => 'لا توجد تحديثات تنتظر المراجعة.';
+
+  @override
+  String get familySent => 'أُرسل التحديث';
+
+  @override
+  String get familyFull => 'الرسالة الكاملة';
+
+  @override
+  String get familySimple => 'النسخة المبسطة';
+
+  @override
+  String get familyApprove => 'اعتماد وإرسال';
+
+  @override
+  String get familyVoice => 'الاستماع إلى الرسالة';
+
+  @override
+  String get familyStop => 'إيقاف القراءة';
+
+  @override
+  String get familyVoiceUnavailable => 'لا يتوفر صوت لهذه اللغة على هذا الجهاز.';
+
+  @override
+  String familyFallback(String language) {
+    return 'تفضل الأسرة لغة $language. النسخة الإنجليزية جاهزة للمراجعة. ما زال قالب $language يحتاج إلى مراجعة شخص يتقن اللغة.';
+  }
+
+  @override
+  String get familyUnsupported => 'لا يتوفر قالب بلغة الأسرة المفضلة بعد. راجع النسخة الإنجليزية.';
+
+  @override
+  String get familyPreviewWarning => 'هذه معاينة. يمكن لمعلم يتقن اللغة كتابة النسختين بصياغته ثم تأكيدهما قبل الإرسال.';
+
+  @override
+  String get familyConfirmWording => 'أتقن هذه اللغة وراجعت صياغة النسختين.';
+
+  @override
+  String get familyEnglish => 'الإنجليزية';
+
+  @override
+  String get familyUrdu => 'الأردية';
+
+  @override
+  String get familyArabic => 'العربية';
+
+  @override
+  String get familyAttendance => 'حضور آخر درس';
+
+  @override
+  String get familyNoAttendance => 'لم يُستكمل أي درس بعد';
+
+  @override
+  String get familyWeekly => 'وقت القراءة هذا الأسبوع';
+
+  @override
+  String familySeconds(int count) {
+    return '$count ث';
+  }
+
+  @override
+  String familyHeading(String student) {
+    return 'تحديث درس $student.';
+  }
+
+  @override
+  String familyRange(String passage) {
+    return 'مقطع الدرس: $passage.';
+  }
+
+  @override
+  String familyMistakes(int count) {
+    return 'عدد الأخطاء التي حددها المعلم: $count.';
+  }
+
+  @override
+  String familyCommon(String types) {
+    return 'أنواع الأخطاء الأكثر تكرارًا: $types.';
+  }
+
+  @override
+  String familyHomework(String task) {
+    return 'الواجب التالي: $task.';
+  }
+
+  @override
+  String familyWhen(String date) {
+    return 'الموعد: $date.';
+  }
+
+  @override
+  String get familyAbsent => 'الحضور: غائب.';
+
+  @override
+  String get familyLate => 'الحضور: متأخر.';
+
+  @override
+  String get familyPresent => 'الحضور: حاضر.';
+
+  @override
+  String familySimpleMarks(int count) {
+    return 'الأخطاء: $count.';
+  }
+
+  @override
+  String familySimpleTask(String passage) {
+    return 'للمراجعة: $passage.';
+  }
+
+  @override
+  String familyVerse(String surah, String ayah) {
+    return '$surah، الآية $ayah';
+  }
+
+  @override
+  String familyVerses(String surah, String first, String last) {
+    return '$surah، الآيات $first–$last';
+  }
+
+  @override
+  String familyPassages(String first, String last) {
+    return 'من $first إلى $last';
+  }
+
+  @override
+  String familyExactRange(String passage, String first, String last) {
+    return '$passage ($first–$last)';
+  }
+
+  @override
+  String familySurah(int number) {
+    return 'السورة $number';
+  }
+
+  @override
+  String get decline => 'Decline request';
+
+  @override
+  String get pupilName => 'Pupil’s name';
+
+  @override
+  String get requestPlace => 'Request a place';
+
+  @override
+  String get requestedPlace => 'Request sent';
+
+  @override
+  String get joinRequests => 'Joining requests';
+
+  @override
+  String get findMadrasa => 'Find a madrasa';
+
+  @override
+  String get noEntries => 'No entries yet';
+
+  @override
+  String get moveTeacher => 'Move to an invited teacher';
+
+  @override
+  String get replacingTeacher => 'Current teacher';
+
+  @override
+  String get confirmTransfer => 'I agree to end this assignment and share the existing learning record with the invited teacher.';
+
+  @override
+  String get joinFamily => 'Create a family account';
+
+  @override
+  String get readOnly => 'Open Quran';
+
+  @override
+  String get lessonHeardTasks => 'Grade the parts heard today. Leave the others open.';
+
+  @override
+  String get lessonExtraRevision => 'Also set revision';
+
+  @override
+  String get lessonNextTasks => 'Next tasks';
+}

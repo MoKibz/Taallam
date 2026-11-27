@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'onboarding.dart';
+import '../quran/reader_screen.dart';
 import '../l10n/app_localizations.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -19,17 +21,29 @@ class _SignInState extends State<SignInScreen> {
     super.dispose();
   }
 
-  Future<void> submit() async {
+  Future<void> submit({bool register = false}) async {
     if (busy) return;
     setState(() {
       busy = true;
       failed = false;
     });
     try {
-      await Supabase.instance.client.auth.signInWithPassword(
-        email: email.text.trim(),
-        password: password.text,
-      );
+      if (register) {
+        final result = await Supabase.instance.client.auth.signUp(
+          email: email.text.trim(),
+          password: password.text,
+        );
+        if (result.session == null && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context)!.confirmEmail)),
+          );
+        }
+      } else {
+        await Supabase.instance.client.auth.signInWithPassword(
+          email: email.text.trim(),
+          password: password.text,
+        );
+      }
     } catch (_) {
       if (mounted) setState(() => failed = true);
     } finally {
@@ -88,6 +102,30 @@ class _SignInState extends State<SignInScreen> {
                     onPressed: busy ? null : submit,
                     child: Text(l.signIn),
                   ),
+                  TextButton(
+                    onPressed: busy ? null : () => submit(register: true),
+                    child: Text(l.createAccount),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ReaderScreen()),
+                    ),
+                    child: Text(l.reader),
+                  ),
+                  if (widget.family)
+                    TextButton(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const OnboardingForm(
+                            mode: SetupMode.device,
+                            family: true,
+                          ),
+                        ),
+                      ),
+                      child: Text(l.useDeviceCode),
+                    ),
                 ],
               ),
             ),

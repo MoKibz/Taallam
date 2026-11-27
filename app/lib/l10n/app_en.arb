@@ -1,1 +1,489 @@
-{"@@locale":"en","title":"Madrasa","family":"Family","teacher":"Teacher","student":"Student","parent":"Parent","admin":"Organiser","email":"Email","password":"Password","signIn":"Sign in","signOut":"Sign out","signInFailed":"Sign-in failed. Check your details and try again.","wrongApp":"Open the other Madrasa app to use this account.","missingConfig":"Set the Supabase connection in the app environment and rebuild.","pupils":"My pupils","children":"My children","today":"Today’s task","record":"Learning record","retry":"Try again","unavailable":"Couldn’t load this record.","empty":"No pupils yet","noTask":"No task set yet","reading":"Reading","hifz":"Hifz","both":"Reading and hifz","sabak":"New memorisation","sabqi":"Recent revision","manzil":"Older revision","done":"Done","needsRepeat":"Needs repeat","readThis":"I’ve read this","workspace":"Teaching workspace","fullName":"Name","range":"Assigned range","history":"Lesson history","noHistory":"No lessons yet","back":"Back"}
+{
+  "@@locale": "en",
+  "title": "Madrasa",
+  "family": "Family",
+  "teacher": "Teacher",
+  "student": "Student",
+  "parent": "Parent",
+  "admin": "Organiser",
+  "email": "Email",
+  "password": "Password",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "signInFailed": "Sign-in failed. Check your details and try again.",
+  "wrongApp": "Open the other Madrasa app to use this account.",
+  "missingConfig": "Set the Supabase connection in the app environment and rebuild.",
+  "pupils": "My pupils",
+  "children": "My children",
+  "today": "Today’s task",
+  "record": "Learning record",
+  "retry": "Try again",
+  "unavailable": "Couldn’t load this record.",
+  "empty": "No pupils yet",
+  "noTask": "No task set yet",
+  "reading": "Reading",
+  "hifz": "Hifz",
+  "both": "Reading and hifz",
+  "sabak": "New memorisation",
+  "sabqi": "Recent revision",
+  "manzil": "Older revision",
+  "done": "Done",
+  "needsRepeat": "Needs repeat",
+  "readThis": "I’ve read this",
+  "workspace": "Teaching workspace",
+  "fullName": "Name",
+  "range": "Assigned range",
+  "history": "Lesson history",
+  "noHistory": "No lessons yet",
+  "back": "Back",
+  "lessonCall": "Call student",
+  "lessonInPerson": "Start in-person lesson",
+  "lessonOnlineTitle": "Live lesson",
+  "lessonInPersonTitle": "In-person lesson",
+  "lessonIncoming": "Your teacher is calling",
+  "lessonActive": "Lesson in progress",
+  "lessonAnswer": "Answer",
+  "lessonRejoin": "Rejoin lesson",
+  "lessonListen": "Listen in",
+  "lessonRange": "Set reading range",
+  "lessonTapStart": "Tap the first word",
+  "lessonTapEnd": "Tap the last word",
+  "lessonWrongOrder": "Choose an end word after the start word.",
+  "lessonMistake": "Mark a mistake",
+  "lessonTajweed": "Tajweed",
+  "lessonPronunciation": "Pronunciation",
+  "lessonForgot": "Needed a prompt",
+  "lessonWrongWord": "Wrong or skipped word",
+  "lessonStop": "Stopping or starting",
+  "lessonNote": "Optional note",
+  "lessonSaveMark": "Save mark",
+  "lessonWrap": "Wrap up",
+  "lessonFinish": "End lesson",
+  "lessonHide": "Hide text on student’s screen",
+  "lessonTextHidden": "Recite from memory",
+  "lessonNext": "Next task",
+  "lessonFirst": "First word ID",
+  "lessonLast": "Last word ID",
+  "lessonDue": "Due date",
+  "lessonDate": "Choose date",
+  "lessonGrade": "Grade each task",
+  "lessonGradeRequired": "Choose a grade for each task.",
+  "lessonInvalidWords": "Choose two valid words in reading order.",
+  "lessonUnavailable": "Couldn’t save this change. Try again.",
+  "lessonMediaError": "Call media is unavailable. Check device permissions and try again.",
+  "lessonConnecting": "Connecting the call…",
+  "lessonConnected": "Call connected",
+  "lessonParentHere": "Parent listening",
+  "lessonPage": "Page {page}",
+  "@lessonPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonPrevPage": "Previous page",
+  "lessonNextPage": "Next page",
+  "lessonWaiting": "Waiting for the student",
+  "lessonJoinError": "Couldn’t open the lesson.",
+  "lessonRangeValue": "{start} to {end}",
+  "@lessonRangeValue": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "lessonTaskKind": "Task type",
+  "lessonEnded": "Lesson ended",
+  "lessonCancel": "Cancel",
+  "lessonPickTrack": "Choose the lesson track",
+  "practice": "Practice",
+  "repeatedWords": "Repeated words",
+  "lastLessonWords": "Words from the last lesson",
+  "repeatedTypes": "Recurring mistakes",
+  "markHistory": "Marks on the Quran",
+  "profileNotes": "Teacher notes",
+  "knowledge": "What I know",
+  "know": "Know",
+  "dontKnow": "Still learning",
+  "strength": "Strength",
+  "weakness": "Needs work",
+  "general": "General",
+  "tajweed": "Tajweed",
+  "pronunciation": "Pronunciation",
+  "forgot": "Needed prompting",
+  "wrongWord": "Wrong word",
+  "stopMistake": "Stopping or starting",
+  "register": "Register",
+  "chooseDate": "Choose date",
+  "present": "Present",
+  "absent": "Absent",
+  "late": "Late",
+  "unknownAttendance": "Awaiting attendance",
+  "noLessonsOnDate": "No lessons on this date",
+  "correctionLog": "Attendance changes",
+  "noChanges": "No changes yet",
+  "needsHelp": "Needs help",
+  "noHelpFlags": "No pupils flagged",
+  "missedLesson": "Missed a lesson",
+  "repeatTasks": "Two tasks need repeating",
+  "startCall": "Call student",
+  "startInPerson": "Start in-person lesson",
+  "profileDetails": "Profile",
+  "changeTeacher": "Change teacher",
+  "teacherCode": "Individual teacher ID",
+  "noOtherTeachers": "No other teachers available",
+  "wordInLessons": "Word {word} in {count} lessons",
+  "@wordInLessons": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "typeCount": "{type} · {count} of {total} marks",
+  "@typeCount": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pageNumber": "Page {number}",
+  "@pageNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "fromAyah": "Ayah {reference}",
+  "@fromAyah": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesCount": "{count} min",
+  "@minutesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dueBy": "Due {date}",
+  "@dueBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "readOn": "Read {date}",
+  "@readOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "markCount": "{count} marks",
+  "@markCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inPerson": "In person",
+  "onlineLesson": "Online",
+  "noMarks": "No marks",
+  "noNotes": "No notes yet",
+  "noKnowledge": "No items yet",
+  "noPractice": "No words to revisit",
+  "currentTeachers": "Teacher",
+  "currentParents": "Parent",
+  "madani15": "Madani · 15 lines",
+  "indopak15": "IndoPak · 15 lines",
+  "indopak13": "IndoPak · 13 lines",
+  "pendingTask": "To do",
+  "saveItem": "Save",
+  "addNote": "Add note",
+  "addKnowItem": "Add learning item",
+  "itemLabel": "Learning item",
+  "lessonWord": "Word {word}",
+  "@lessonWord": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "notesOrItems": "Notes and learning items",
+  "taskHistory": "Previous tasks",
+  "quranReader": "Quran reader",
+  "quranEnglishTranslation": "English verse translation",
+  "quranChooseSurah": "Choose a surah",
+  "quranPreviousPage": "Previous page",
+  "quranNextPage": "Next page",
+  "quranPageLabel": "Page {page}",
+  "@quranPageLabel": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "quranVerseLabel": "Verse {reference}",
+  "@quranVerseLabel": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "quranMeaningUnavailable": "An English meaning for this word is unavailable in this edition.",
+  "quranPageUnavailable": "This page is outside the installed selection.",
+  "quranLayoutUnavailable": "This layout is unavailable in the installed edition.",
+  "quranClose": "Close",
+  "quranTextHidden": "Text hidden",
+  "quranTranslationCredit": "Translation by Talal Itani, ClearQuran.com",
+  "quranZoomIn": "Enlarge page",
+  "quranZoomOut": "Fit page",
+  "quranWordLabel": "{word}, {reference}",
+  "@quranWordLabel": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "quranJump": "Go to surah",
+  "createAccount": "Create account",
+  "confirmEmail": "Check your email, then sign in.",
+  "deviceCode": "Child’s sign-in code",
+  "useDeviceCode": "Use a child’s code",
+  "createMadrasa": "Register a madrasa",
+  "individualTeacher": "Teach independently",
+  "acceptInvite": "Accept invitation",
+  "orgName": "Madrasa or teaching name",
+  "country": "Country code",
+  "consentBody": "Your child uses audio only. Only the teacher is on camera. You can watch and listen silently, see every mark and note, and stop lessons at any time. This pilot does not record lessons. Any future recording will expire after 48 hours.",
+  "consentAccept": "I am the guardian and agree to these lesson arrangements.",
+  "inviteCode": "Invitation code",
+  "language": "Preferred language",
+  "continueAction": "Continue",
+  "invitePupil": "Invite a family",
+  "inviteStaff": "Invite a teacher",
+  "guardianEmail": "Parent’s email",
+  "selectTeacher": "Assigned teacher",
+  "track": "Track",
+  "copy": "Copy",
+  "close": "Close",
+  "inviteInstructions": "Share this private invitation with the named recipient. They can create an account with that email, then enter this code.",
+  "deviceInstructions": "Enter this code on the child’s sign-in screen within ten minutes.",
+  "failedAction": "Couldn’t complete this action. Check the details and try again.",
+  "reader": "Quran reader",
+  "tools": "Teaching tools",
+  "unlockFamily": "Unlock parent view",
+  "refresh": "Refresh",
+  "lessonTab": "Lesson",
+  "progressTab": "Progress",
+  "memorised": "Memorised so far",
+  "noMemorised": "Completed new portions will appear here.",
+  "familyLatest": "Latest update",
+  "familyNoSent": "No lesson updates yet.",
+  "familyReviewTitle": "Review parent update",
+  "familyDrafts": "Updates to review",
+  "familyNoDrafts": "No updates awaiting review.",
+  "familySent": "Update sent",
+  "familyFull": "Full message",
+  "familySimple": "Simple version",
+  "familyApprove": "Approve and send",
+  "familyVoice": "Read aloud",
+  "familyStop": "Stop reading",
+  "familyVoiceUnavailable": "A voice for this language is unavailable on this device.",
+  "familyFallback": "The family prefers {language}. English is ready to review. A fluent speaker still needs to check the {language} template.",
+  "@familyFallback": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "familyUnsupported": "The family's preferred language has no template yet. Review the English version.",
+  "familyPreviewWarning": "Preview only. A fluent teacher can write both versions in this language, then confirm the wording before sending.",
+  "familyConfirmWording": "I am fluent in this language and have checked both versions.",
+  "familyEnglish": "English",
+  "familyUrdu": "Urdu",
+  "familyArabic": "Arabic",
+  "familyAttendance": "Last attendance",
+  "familyNoAttendance": "No completed lessons yet",
+  "familyWeekly": "Reading time this week",
+  "familySeconds": "{count} s",
+  "@familySeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "familyHeading": "Lesson update for {student}.",
+  "@familyHeading": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "familyRange": "Lesson passage: {passage}.",
+  "@familyRange": {
+    "placeholders": {
+      "passage": {
+        "type": "String"
+      }
+    }
+  },
+  "familyMistakes": "Mistakes marked: {count}.",
+  "@familyMistakes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "familyCommon": "Most frequent: {types}.",
+  "@familyCommon": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "familyHomework": "Next task: {task}.",
+  "@familyHomework": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "familyWhen": "Due {date}.",
+  "@familyWhen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "familyAbsent": "Attendance: absent.",
+  "familyLate": "Attendance: late.",
+  "familyPresent": "Attendance: present.",
+  "familySimpleMarks": "Marked mistakes: {count}.",
+  "@familySimpleMarks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "familySimpleTask": "Practise {passage}.",
+  "@familySimpleTask": {
+    "placeholders": {
+      "passage": {
+        "type": "String"
+      }
+    }
+  },
+  "familyVerse": "{surah}, ayah {ayah}",
+  "@familyVerse": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "ayah": {
+        "type": "String"
+      }
+    }
+  },
+  "familyVerses": "{surah}, ayahs {first}–{last}",
+  "@familyVerses": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "familyPassages": "{first} to {last}",
+  "@familyPassages": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "familyExactRange": "{passage} ({first}–{last})",
+  "@familyExactRange": {
+    "placeholders": {
+      "passage": {
+        "type": "String"
+      },
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "familySurah": "Surah {number}",
+  "@familySurah": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "decline": "Decline request",
+  "pupilName": "Pupil’s name",
+  "requestPlace": "Request a place",
+  "requestedPlace": "Request sent",
+  "joinRequests": "Joining requests",
+  "findMadrasa": "Find a madrasa",
+  "noEntries": "No entries yet",
+  "moveTeacher": "Move to an invited teacher",
+  "replacingTeacher": "Current teacher",
+  "confirmTransfer": "I agree to end this assignment and share the existing learning record with the invited teacher.",
+  "joinFamily": "Create a family account",
+  "readOnly": "Open Quran",
+  "lessonHeardTasks": "Grade the parts heard today. Leave the others open.",
+  "lessonExtraRevision": "Also set revision",
+  "lessonNextTasks": "Next tasks"
+}

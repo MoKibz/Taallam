@@ -1,0 +1,70 @@
+{
+  "lessonCall": "Call student",
+  "lessonInPerson": "Start in-person lesson",
+  "lessonOnlineTitle": "Live lesson",
+  "lessonInPersonTitle": "In-person lesson",
+  "lessonIncoming": "Your teacher is calling",
+  "lessonActive": "Lesson in progress",
+  "lessonAnswer": "Answer",
+  "lessonRejoin": "Rejoin lesson",
+  "lessonListen": "Listen in",
+  "lessonRange": "Set reading range",
+  "lessonTapStart": "Tap the first word",
+  "lessonTapEnd": "Tap the last word",
+  "lessonWrongOrder": "Choose an end word after the start word.",
+  "lessonMistake": "Mark a mistake",
+  "lessonTajweed": "Tajweed",
+  "lessonPronunciation": "Pronunciation",
+  "lessonForgot": "Needed a prompt",
+  "lessonWrongWord": "Wrong or skipped word",
+  "lessonStop": "Stopping or starting",
+  "lessonNote": "Optional note",
+  "lessonSaveMark": "Save mark",
+  "lessonWrap": "Wrap up",
+  "lessonFinish": "End lesson",
+  "lessonHide": "Hide text on student’s screen",
+  "lessonTextHidden": "Recite from memory",
+  "lessonNext": "Next task",
+  "lessonFirst": "First word ID",
+  "lessonLast": "Last word ID",
+  "lessonDue": "Due date",
+  "lessonDate": "Choose date",
+  "lessonGrade": "Grade each task",
+  "lessonGradeRequired": "Choose a grade for each task.",
+  "lessonInvalidWords": "Choose two valid words in reading order.",
+  "lessonUnavailable": "Couldn’t save this change. Try again.",
+  "lessonMediaError": "Call media is unavailable. Check device permissions and try again.",
+  "lessonConnecting": "Connecting the call…",
+  "lessonConnected": "Call connected",
+  "lessonParentHere": "Parent listening",
+  "lessonPage": "Page {page}",
+  "@lessonPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonPrevPage": "Previous page",
+  "lessonNextPage": "Next page",
+  "lessonWaiting": "Waiting for the student",
+  "lessonJoinError": "Couldn’t open the lesson.",
+  "lessonRangeValue": "{start} to {end}",
+  "@lessonRangeValue": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "lessonTaskKind": "Task type",
+  "lessonEnded": "Lesson ended",
+  "lessonCancel": "Cancel",
+  "lessonPickTrack": "Choose the lesson track",
+  "lessonHeardTasks": "Grade the parts heard today. Leave the others open.",
+  "lessonExtraRevision": "Also set revision",
+  "lessonNextTasks": "Next tasks"
+}

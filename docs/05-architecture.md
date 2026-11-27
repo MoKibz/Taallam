@@ -133,3 +133,5 @@ The Mac and Family apps share a Flutter project. Use the Mac teacher entry point
 ### Licensed printed-page edition
 
 The renderer may use the King Fahd Complex vector edition and its attributed word geometry in place of QCF font files. Keep the public QuranPage input, stable word IDs, offline page loading and exact page artwork. Load the asset index with `await QuranData.load()` before the synchronous lookups. An English verse translation is separate from a word meaning. Display an unavailable state for missing licensed meanings.
+
+Live lesson broadcasts use private channels with server policies. Only the session teacher with a current assignment may broadcast or mark. The pupil calls `join_lesson(p_session)` on answer to record presence. Parent listeners never affect pupil attendance.

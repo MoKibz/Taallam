@@ -195,3 +195,11 @@ All names are fictional. Do not use real people.
 ## Working foundation additions
 
 Sessions persist `current_page` (integer, initially 1), `text_hidden` (boolean, initially false) and `joined_at` (nullable timestamp). Attendance is initially unknown for a ringing call. An in-person session starts present. The append-only `attendance_edits` table stores id, session_id, student_id, edited_by, previous, replacement and created_at. The student uses the narrowly scoped `mark_task_read(task_id)` operation to timestamp their own task.
+
+Single-use invitations are held in private.invites. Store only token digests. A seven-day staff or family invite is bound to the recipient’s verified email. Accepting a family invite creates the guardian consent and teacher assignment together. A consenting parent can issue a ten-minute pupil device code. The child-login function redeems it once for the pupil’s own session.
+
+A teacher approves and sends a parent update through send_parent_update in one transaction. The family sees only sent rows. Private reading_clock and reading_days record a pupil’s foreground reader time, keyed by student_id. weekly_read_seconds returns the last seven calendar days to an authorised viewer. Opening a second reader replaces the active timer for that pupil.
+
+The security-invoker views repeated_words, repeated_types and needs_help derive practice and prioritisation. correct_attendance preserves each transition in attendance_edits. change_teacher closes the old assignment and opens the new one atomically. end_lesson locks the session, grades the tasks, writes the next work, saves the note and creates one message draft. A retry returns the completed session.
+
+parent_messages.requested_language records the first consenting guardian’s language for draft review. The language column identifies the actual saved wording. An English fallback is never labelled as an Urdu or Arabic translation.

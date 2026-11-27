@@ -49,10 +49,11 @@ void main() {
       await wait(section);
       if (login == 'amina' || login == 'ahmed' || login == 'ahmed.parent') {
         await wait('Ahmed');
-        await tester.tap(find.widgetWithText(ListTile, 'Ahmed'));
+        if (login == 'amina') {
+          await tester.tap(find.widgetWithText(ListTile, 'Ahmed').first);
+        }
         await wait('Today’s task');
-        await wait('Assigned range');
-        await tester.pageBack();
+        await wait('1:1:1 – 1:7:3');
         await tester.pumpAndSettle();
       }
       await tester.tap(find.text('Sign out'));

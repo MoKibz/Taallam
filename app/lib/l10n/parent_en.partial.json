@@ -1,0 +1,164 @@
+{
+  "familyLatest": "Latest update",
+  "familyNoSent": "No lesson updates yet.",
+  "familyReviewTitle": "Review parent update",
+  "familyDrafts": "Updates to review",
+  "familyNoDrafts": "No updates awaiting review.",
+  "familySent": "Update sent",
+  "familyFull": "Full message",
+  "familySimple": "Simple version",
+  "familyApprove": "Approve and send",
+  "familyVoice": "Read aloud",
+  "familyStop": "Stop reading",
+  "familyVoiceUnavailable": "A voice for this language is unavailable on this device.",
+  "familyFallback": "The family prefers {language}. English is ready to review. A fluent speaker still needs to check the {language} template.",
+  "@familyFallback": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "familyUnsupported": "The family's preferred language has no template yet. Review the English version.",
+  "familyPreviewWarning": "Preview only. A fluent teacher can write both versions in this language, then confirm the wording before sending.",
+  "familyConfirmWording": "I am fluent in this language and have checked both versions.",
+  "familyEnglish": "English",
+  "familyUrdu": "Urdu",
+  "familyArabic": "Arabic",
+  "familyAttendance": "Last attendance",
+  "familyNoAttendance": "No completed lessons yet",
+  "familyWeekly": "Reading time this week",
+  "familySeconds": "{count} s",
+  "@familySeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "familyHeading": "Lesson update for {student}.",
+  "@familyHeading": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "familyRange": "Lesson passage: {passage}.",
+  "@familyRange": {
+    "placeholders": {
+      "passage": {
+        "type": "String"
+      }
+    }
+  },
+  "familyMistakes": "Mistakes marked: {count}.",
+  "@familyMistakes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "familyCommon": "Most frequent: {types}.",
+  "@familyCommon": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "familyHomework": "Next task: {task}.",
+  "@familyHomework": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "familyWhen": "Due {date}.",
+  "@familyWhen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "familyAbsent": "Attendance: absent.",
+  "familyLate": "Attendance: late.",
+  "familyPresent": "Attendance: present.",
+  "familySimpleMarks": "Marked mistakes: {count}.",
+  "@familySimpleMarks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "familySimpleTask": "Practise {passage}.",
+  "@familySimpleTask": {
+    "placeholders": {
+      "passage": {
+        "type": "String"
+      }
+    }
+  },
+  "familyVerse": "{surah}, ayah {ayah}",
+  "@familyVerse": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "ayah": {
+        "type": "String"
+      }
+    }
+  },
+  "familyVerses": "{surah}, ayahs {first}–{last}",
+  "@familyVerses": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "familyPassages": "{first} to {last}",
+  "@familyPassages": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "familyExactRange": "{passage} ({first}–{last})",
+  "@familyExactRange": {
+    "placeholders": {
+      "passage": {
+        "type": "String"
+      },
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "familySurah": "Surah {number}",
+  "@familySurah": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  }
+}
