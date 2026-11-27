@@ -16,6 +16,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 200));
       }
       expect(find.text(label), findsWidgets, reason: label);
+      await tester.pumpAndSettle();
     }
 
     if (Supabase.instance.client.auth.currentSession != null) {
@@ -38,7 +39,10 @@ void main() {
         '$login@madrasa.test',
       );
       await tester.enterText(find.byType(TextField).last, 'Madrasa-Demo-2026!');
-      await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+      final signIn = find.widgetWithText(FilledButton, 'Sign in');
+      await tester.ensureVisible(signIn);
+      await tester.pumpAndSettle();
+      await tester.tap(signIn);
       final section = family
           ? (login.contains('.') ? 'My children' : 'Learning record')
           : 'My pupils';
@@ -49,6 +53,7 @@ void main() {
         await wait('Today’s task');
         await wait('Assigned range');
         await tester.pageBack();
+        await tester.pumpAndSettle();
       }
       await tester.tap(find.text('Sign out'));
       await wait('Sign in');
