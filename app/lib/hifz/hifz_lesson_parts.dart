@@ -5,48 +5,153 @@ import '../models/models.dart';
 import '../quran/quran_page.dart';
 
 class HifzLessonParts extends StatefulWidget {
- final String studentId;
- final Future<void> Function(StudentTask) onSelect;
- const HifzLessonParts({super.key,required this.studentId,required this.onSelect});
- @override State<HifzLessonParts> createState()=>_PartsState();
-}
-class _PartsState extends State<HifzLessonParts>{
- TaskKind kind=TaskKind.sabak;
- late final tasks=Supabase.instance.client.from('tasks').select().eq('student_id',widget.studentId).neq('kind','reading').order('created_at',ascending:false);
- @override Widget build(BuildContext context){
- final l=AppLocalizations.of(context)!;
- String label(TaskKind k)=>switch(k){TaskKind.sabak=>l.sabak,TaskKind.sabqi=>l.sabqi,TaskKind.manzil=>l.manzil,_=>l.reading};
- return FutureBuilder(future:tasks,builder:(context,s){
- if(s.hasError)return Text(l.unavailable);
- if(!s.hasData)return const LinearProgressIndicator();
- final rows=s.requireData.map(StudentTask.fromJson).toList();
- final open=rows.where((r)=>r.kind==kind && r.status!=TaskStatus.done && r.gradedInSession==null);
- return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
- Wrap(spacing:6,children:[for(final k in [TaskKind.sabak,TaskKind.sabqi,TaskKind.manzil])ChoiceChip(label:Text(label(k)),selected:kind==k,onSelected:(_)=>setState(()=>kind=k))]),
- if(open.isEmpty)Padding(padding:const EdgeInsets.all(12),child:Text(l.noTask)),
- for(final task in open)ListTile(title:Text('${task.fromWord} – ${task.toWord}'),onTap:()=>widget.onSelect(task),trailing:const Icon(Icons.menu_book_outlined))
- ]);
- });
- }
+  final String studentId;
+  final Future<void> Function(StudentTask) onSelect;
+  const HifzLessonParts({
+    super.key,
+    required this.studentId,
+    required this.onSelect,
+  });
+  @override
+  State<HifzLessonParts> createState() => _PartsState();
 }
 
-class HifzToday extends StatelessWidget{
- final Student student;
- const HifzToday({super.key,required this.student});
- @override Widget build(BuildContext c){
- final l=AppLocalizations.of(c)!;
- return Scaffold(appBar:AppBar(title:Text(l.hifz)),body:ListView(padding:const EdgeInsets.all(20),children:[
- Text(l.today,style:Theme.of(c).textTheme.headlineSmall),const SizedBox(height:14),
- HifzLessonParts(studentId:student.id,onSelect:(task)async{
- await QuranData.load();
- final page=QuranData.pageOf(task.fromWord,student.mushafLayout);
- if(c.mounted)await Navigator.push(c,MaterialPageRoute(builder:(ctx)=>Scaffold(appBar:AppBar(title:Text('${task.fromWord} – ${task.toWord}')),body:ListView(children:[QuranPage(page:page,layout:student.mushafLayout,highlights:{task.fromWord:WordHighlight.start,task.toWord:WordHighlight.end})]))));
- }),
- const Divider(),Text(l.memorised,style:Theme.of(c).textTheme.headlineSmall),
- FutureBuilder(future:Supabase.instance.client.from('tasks').select().eq('student_id',student.id).eq('kind','sabak').eq('status','done').order('created_at'),builder:(ctx,s){
- if(s.hasError)return Text(l.unavailable);if(!s.hasData)return const LinearProgressIndicator();
- if(s.requireData.isEmpty)return Text(l.noMemorised);
- return Column(children:[for(final row in s.requireData)ListTile(leading:const Icon(Icons.check),title:Text('${row["from_word"]} – ${row["to_word"]}'))]);
- })]));
- }
+class _PartsState extends State<HifzLessonParts> {
+  TaskKind kind = TaskKind.sabak;
+  late final tasks = Supabase.instance.client
+      .from('tasks')
+      .select()
+      .eq('student_id', widget.studentId)
+      .neq('kind', 'reading')
+      .order('created_at', ascending: false);
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    String label(TaskKind k) => switch (k) {
+      TaskKind.sabak => l.sabak,
+      TaskKind.sabqi => l.sabqi,
+      TaskKind.manzil => l.manzil,
+      _ => l.reading,
+    };
+    return FutureBuilder(
+      future: tasks,
+      builder: (context, s) {
+        if (s.hasError) return Text(l.unavailable);
+        if (!s.hasData) return const LinearProgressIndicator();
+        final rows = s.requireData.map(StudentTask.fromJson).toList();
+        final open = rows.where(
+          (r) =>
+              r.kind == kind &&
+              r.status != TaskStatus.done &&
+              r.gradedInSession == null,
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 6,
+              children: [
+                for (final k in [
+                  TaskKind.sabak,
+                  TaskKind.sabqi,
+                  TaskKind.manzil,
+                ])
+                  ChoiceChip(
+                    label: Text(label(k)),
+                    selected: kind == k,
+                    onSelected: (_) => setState(() => kind = k),
+                  ),
+              ],
+            ),
+            if (open.isEmpty)
+              Padding(padding: const EdgeInsets.all(12), child: Text(l.noTask)),
+            for (final task in open)
+              ListTile(
+                title: Text('${task.fromWord} – ${task.toWord}'),
+                onTap: () => widget.onSelect(task),
+                trailing: const Icon(Icons.menu_book_outlined),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class HifzToday extends StatelessWidget {
+  final Student student;
+  const HifzToday({super.key, required this.student});
+  @override
+  Widget build(BuildContext c) {
+    final l = AppLocalizations.of(c)!;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.hifz)),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Text(l.today, style: Theme.of(c).textTheme.headlineSmall),
+          const SizedBox(height: 14),
+          HifzLessonParts(
+            studentId: student.id,
+            onSelect: (task) async {
+              await QuranData.load();
+              final page = QuranData.pageOf(
+                task.fromWord,
+                student.mushafLayout,
+              );
+              if (c.mounted) {
+                await Navigator.push(
+                  c,
+                  MaterialPageRoute(
+                    builder: (ctx) => Scaffold(
+                      appBar: AppBar(
+                        title: Text('${task.fromWord} – ${task.toWord}'),
+                      ),
+                      body: ListView(
+                        children: [
+                          QuranPage(
+                            page: page,
+                            layout: student.mushafLayout,
+                            highlights: {
+                              task.fromWord: WordHighlight.start,
+                              task.toWord: WordHighlight.end,
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }
+            },
+          ),
+          const Divider(),
+          Text(l.memorised, style: Theme.of(c).textTheme.headlineSmall),
+          FutureBuilder(
+            future: Supabase.instance.client
+                .from('tasks')
+                .select()
+                .eq('student_id', student.id)
+                .eq('kind', 'sabak')
+                .eq('status', 'done')
+                .order('created_at'),
+            builder: (ctx, s) {
+              if (s.hasError) return Text(l.unavailable);
+              if (!s.hasData) return const LinearProgressIndicator();
+              if (s.requireData.isEmpty) return Text(l.noMemorised);
+              return Column(
+                children: [
+                  for (final row in s.requireData)
+                    ListTile(
+                      leading: const Icon(Icons.check),
+                      title: Text('${row["from_word"]} – ${row["to_word"]}'),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
 }
