@@ -1,0 +1,129 @@
+# 05 · Architecture
+
+**This file is the source of truth for the tech stack, folder layout and realtime contract.**
+
+## Stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| App | **Flutter** (stable channel) | One codebase for iOS, Android, macOS, Windows. Native quality, which the team wants over a web app. |
+| State | **Riverpod** | Simple, testable, no boilerplate generators needed |
+| Routing | **go_router** | Role-based redirects are easy |
+| Backend | **Supabase**: Postgres, Auth, Realtime, Edge Functions | Gives a database, logins, live sync and access rules without writing a server. Can be self-hosted on the VPS later. |
+| Calls | **LiveKit** (`livekit_client` for Flutter) | Reliable WebRTC, per-person publish permissions, can be self-hosted, supports recording later |
+| Quran data | Bundled assets from QUL: QCF page fonts, word layout, word meanings; one English translation | Works offline, loads fast |
+
+For the hackathon use **Supabase Cloud** and **LiveKit Cloud** free tiers to save setup time. After the event, self-host both on the single VPS (about 16 GB RAM, 200–300 GB disk). Do not write anything that only works on the hosted versions.
+
+## Folder layout
+
+```
+madrasa-platform/
+  AGENTS.md  CLAUDE.md  README.md  DISCLOSURES.md
+  docs/
+  app/                         Flutter project
+    lib/
+      main.dart
+      core/                    theme, router, supabase client, shared widgets
+      l10n/                    localisation files (en, ur, ar)
+      models/                  plain Dart classes matching docs/04
+      data/                    repositories (one per table group)
+      quran/                   data loading + page renderer          [batch B1]
+      lesson/                  call, realtime, marking UI            [batch B2]
+      profile/                 student profile, patterns, practice   [batch B3]
+      register/                register + teacher home               [batch B3]
+      parent/                  parent home, listen-in, messages      [batch B4]
+      hifz/                    hifz tasks and lesson tabs            [batch B5]
+      auth/                    sign-in, role switch, invites         [batch B0]
+    assets/quran/              fonts, layout, translation, meanings  [batch B1]
+  supabase/
+    migrations/                SQL schema + RLS                      [batch B0]
+    seed.sql                   made-up data                          [batch B0]
+    functions/
+      livekit-token/           issues call tokens                    [batch B2]
+      end-session/             runs the after-lesson steps           [batch B3]
+```
+
+Each batch owns its folders. Shared code goes in `core/`, `models/` and `data/`, which batch B0 creates; later batches may add to them but should not rewrite them.
+
+## The Quran renderer (B1)
+
+- Input: a page number and a layout. Output: a widget with one tappable child per word.
+- Public interface other batches rely on:
+
+```dart
+QuranPage(
+  page: 1,
+  layout: MushafLayout.madani15,
+  highlights: Map<String, WordHighlight>,   // wordId -> start | end | mistake | repeated
+  hidden: false,                            // hifz: hide the text
+  onWordTap: (String wordId) {},
+  onWordLongPress: (String wordId) {},
+)
+
+QuranData.pageOf(String wordId, MushafLayout layout) -> int
+QuranData.meaningOf(String wordId) -> String
+QuranData.translationOf(int surah, int ayah) -> String
+QuranData.wordsInRange(String from, String to) -> List<String>
+```
+
+- Each QCF page has its own font file. Load fonts on demand, not all at start.
+- The renderer knows nothing about lessons, calls or the database.
+
+## Calls (B2)
+
+- Room name: `lesson-{session_id}`.
+- The app never holds the LiveKit secret. It asks the `livekit-token` edge function, which checks who the caller is and returns a token with these grants:
+
+| Role | canPublish | Publish sources | canSubscribe |
+|---|---|---|---|
+| Teacher (assigned to this student) | yes | camera, microphone | yes |
+| Student (this session's student) | yes | **microphone only** | yes |
+| Parent (guardian of this student) | **no** | none | yes |
+| Anyone else | token refused | | |
+
+- The student app does not request camera permission at all. Do not add a camera toggle for students.
+- Ringing: when a session row is created with `mode = online`, the student device shows the incoming call screen. For the demo, a realtime subscription on `sessions` while the app is open is enough. Real push notifications (FCM / APNs, CallKit) are after the hackathon.
+
+## Realtime contract (B2)
+
+Live lesson state is sent over a **Supabase Realtime broadcast channel** named `lesson:{session_id}`. Only the teacher sends; the student and parent listen. Marks are also written to the `marks` table so they survive a dropped connection.
+
+| Event | Payload | Meaning |
+|---|---|---|
+| `page.goto` | `{ "page": 582 }` | Show this page |
+| `range.set` | `{ "from_word": "90:1:1", "to_word": "90:10:4" }` | Start and end markers |
+| `mark.add` | `{ "id": "<uuid>", "word_id": "90:4:3", "type": "pronunciation", "note": null }` | Show a red box |
+| `mark.remove` | `{ "id": "<uuid>" }` | Remove it |
+| `text.hidden` | `{ "hidden": true }` | Hifz: hide or show the student's text |
+| `session.end` | `{}` | Lesson is over; close the call screen |
+
+Rules:
+- Send the broadcast first, then write to the database, so the red box appears with no delay.
+- When a student or parent joins late or reconnects, load the current state from the tables (`sessions.from_word`, `sessions.to_word`, `marks` for the session), then listen for events.
+- Events must be safe to receive twice (use the mark `id`).
+
+## After-lesson function (B3)
+
+`end-session` edge function, called when the teacher ends a lesson:
+
+1. Set `sessions.ended_at`; keep attendance `present` if the student joined.
+2. Update the graded task and insert the next task.
+3. Work out repeated words and repeated types (rules in `docs/03-features.md` §5).
+4. Create a `parent_messages` row with status `draft`, in the parent's language, from the templates.
+
+Practice lists and "Needs help" are computed from the tables when read (a SQL view is fine); do not store them.
+
+## Parent message templates (B4)
+
+- Templates live in the app's localisation files, one set per language, with placeholders: student name, surah name, ayah range, mistake count, most common mistake type, next task, next lesson day.
+- No machine translation and no AI at runtime. If a language has no checked template, fall back to English and show the teacher a clear notice.
+
+## Environments and secrets
+
+- Supabase URL and anon key go in `app/.env` (not committed). Commit `app/.env.example`.
+- LiveKit key and secret are set only as edge function secrets. Never in the app, never committed.
+
+## What is deliberately left out of the hackathon build
+
+Payments and plans enforcement, real push notifications, call recording, SMS/WhatsApp delivery, the public teacher directory beyond a simple list, self-hosting, AI features. Design nothing that blocks them, but do not build them.

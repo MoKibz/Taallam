@@ -1,0 +1,193 @@
+# 04 · Data model
+
+**This file is the source of truth for table and column names.** If you change the schema, change this file in the same commit.
+
+Database: Postgres (Supabase). All ids are `uuid` unless stated. All tables have `created_at timestamptz default now()`.
+
+## Word IDs
+
+A word is identified by the text `surah:ayah:word`, all 1-based, for example `2:255:4`.
+
+- Stored as `text` in the database.
+- Ranges are a pair `from_word`, `to_word`, inclusive, in reading order.
+- To compare or sort, parse into three integers; do not sort as text.
+- The app's Quran data provides, for each word ID: its page, line and position in each layout, its glyph, and its English meaning.
+
+## Tables
+
+### organisations
+A madrasa, or an individual teacher treated as an organisation of one.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | |
+| name | text | |
+| kind | text | `madrasa` or `individual` |
+| country | text | ISO code, e.g. `GB` |
+| languages | text[] | Languages lessons are offered in |
+| tracks | text[] | Any of `reading`, `hifz` |
+| plan | text | `free` or `paid` |
+| minutes_per_month | int | Call allowance. Free default: 180 |
+| seats | int | Student limit. Free default: 5 |
+
+### profiles
+One row per signed-in person. `id` equals the Supabase auth user id.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | = auth.users.id |
+| full_name | text | |
+| role | text | `admin`, `teacher`, `student`, `parent` |
+| language | text | UI and message language, e.g. `en`, `ur`, `ar` |
+| org_id | uuid null | For admins and teachers |
+
+### students
+The student profile. **Everything about progress hangs off this row, not off a teacher.**
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | |
+| profile_id | uuid null | The student's own login, once they have one |
+| full_name | text | |
+| track | text | `reading`, `hifz` or `both` |
+| mushaf_layout | text | `madani15` (default), `indopak15`, `indopak13` |
+| home_org_id | uuid null | The madrasa they attend in person, if any |
+
+### guardians
+| Column | Type | Notes |
+|---|---|---|
+| student_id | uuid fk | |
+| parent_id | uuid fk profiles | |
+| consent_at | timestamptz null | Set when the parent accepts the invite |
+
+### assignments
+Which teacher currently teaches which student. Changing teacher = close one row, open another.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | |
+| student_id | uuid fk | |
+| teacher_id | uuid fk profiles | |
+| org_id | uuid fk | |
+| started_at | timestamptz | |
+| ended_at | timestamptz null | Null means active |
+
+### sessions
+One lesson, online or in person.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | |
+| student_id | uuid fk | |
+| teacher_id | uuid fk profiles | |
+| org_id | uuid fk | |
+| mode | text | `online` or `in_person` |
+| track | text | `reading` or `hifz` |
+| started_at | timestamptz | |
+| ended_at | timestamptz null | |
+| from_word | text null | Range start |
+| to_word | text null | Range end |
+| attendance | text | `present`, `late`, `absent`. Default `present` when the student joins |
+| attendance_edited_by | uuid null | Set when a teacher corrects it |
+| attendance_edited_at | timestamptz null | |
+| recording_path | text null | |
+| recording_expires_at | timestamptz null | Always `ended_at + 48 hours` when a recording exists |
+
+Minutes used by an organisation in a month = sum of `ended_at - started_at` over its `online` sessions.
+
+### marks
+One mistake on one word.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | Generated on the teacher's device so it can be sent in realtime first |
+| student_id | uuid fk | **The owner.** Marks follow the student. |
+| session_id | uuid fk | |
+| word_id | text | `surah:ayah:word` |
+| type | text | `tajweed`, `pronunciation`, `forgot`, `wrong_word`, `stop` |
+| note | text null | |
+| created_by | uuid fk profiles | The teacher |
+
+Index on `(student_id, word_id)` and `(session_id)`.
+
+### tasks
+Work set for a student: a reading range, or a hifz part.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | |
+| student_id | uuid fk | |
+| kind | text | `reading`, `sabak`, `sabqi`, `manzil` |
+| from_word | text | |
+| to_word | text | |
+| due_date | date null | |
+| status | text | `set`, `done`, `needs_repeat` |
+| set_by | uuid fk profiles | |
+| set_in_session | uuid null fk sessions | |
+| graded_in_session | uuid null fk sessions | |
+| self_read_at | timestamptz null | When the student tapped "I've read this" |
+
+### notes
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | |
+| student_id | uuid fk | |
+| author_id | uuid fk profiles | |
+| kind | text | `strength`, `weakness`, `general` |
+| body | text | |
+
+### know_items
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | |
+| student_id | uuid fk | |
+| label | text | e.g. "Surah Al-Mulk", "Dua before eating", "Ikhfa rule" |
+| status | text | `know` or `dont_know` |
+
+### parent_messages
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | |
+| student_id | uuid fk | |
+| session_id | uuid fk | |
+| language | text | |
+| body | text | The full version |
+| body_simple | text null | The simple-reading version |
+| status | text | `draft`, `approved`, `sent` |
+| approved_by | uuid null fk profiles | |
+| sent_at | timestamptz null | |
+
+### join_requests (SHOULD)
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | |
+| parent_id | uuid fk profiles | |
+| org_id | uuid fk | |
+| student_name | text | |
+| status | text | `pending`, `accepted`, `declined` |
+
+## Access rules (row-level security)
+
+Write these as Postgres RLS policies. In plain words:
+
+- **Teacher:** can read and write a student's data only while they have an active assignment for that student.
+- **Admin:** can read everything for students with an active assignment in their organisation.
+- **Parent:** can read their own children's data (via `guardians`), and only `parent_messages` with status `sent`. Cannot write marks, tasks or notes.
+- **Student:** can read their own profile, marks and tasks. Can set `self_read_at` on their own tasks. Nothing else.
+- Nobody outside these can read a student's data. Past teachers lose access when their assignment ends.
+
+## Seed data (made-up)
+
+`supabase/seed.sql` must create at least:
+
+- **Organisations:** "Al-Noor Madrasa" (madrasa, GB) and "Ustadh Bilal" (individual, GB).
+- **Teachers:** Ustadha Amina and Ustadh Yusuf at Al-Noor; Ustadh Bilal.
+- **Students of Ustadha Amina:**
+  - **Ahmed**, reading track, with past marks that are mostly `tajweed`, including one word marked in three sessions.
+  - **Maryam**, hifz track, with past marks that are mostly `forgot`, on different ayahs from Ahmed's.
+  - **Zayd**, reading track, clean record (so "Needs help" has contrast).
+- **Parents:** one per student. Ahmed's parent has language `ur`; Maryam's has `ar`; Zayd's has `en`.
+- At least 4 past sessions each for Ahmed and Maryam, spread over the last 3 weeks, mixing `online` and `in_person`.
+- One open task per student.
+
+All names are fictional. Do not use real people.
