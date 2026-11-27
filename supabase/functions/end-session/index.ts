@@ -1,0 +1,39 @@
+// Forward the caller's authenticated token. The RPC validates ownership and
+// commits the entire wrap-up under the session row lock.
+Deno.serve(async (request: Request) => {
+  if (request.method !== "POST") return new Response(null, { status: 405 });
+  const authorization = request.headers.get("Authorization");
+  if (!authorization) return new Response(null, { status: 401 });
+  let input;
+  try {
+    input = await request.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+  if (!input || typeof input.session_id !== "string") {
+    return Response.json({ error: "Missing lesson" }, { status: 400 });
+  }
+  const result = await fetch(
+    Deno.env.get("SUPABASE_URL") + "/rest/v1/rpc/end_lesson",
+    {
+      method: "POST",
+      headers: {
+        Authorization: authorization,
+        apikey: Deno.env.get("SUPABASE_ANON_KEY")!,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        p_session: input.session_id,
+        p_grades: input.grades ?? [],
+        p_next_tasks: input.next_tasks ?? [],
+        p_note: input.note ?? null,
+      }),
+    },
+  );
+  if (!result.ok) {
+    return Response.json({ error: "Could not finish this lesson" }, {
+      status: result.status,
+    });
+  }
+  return Response.json({ session_id: await result.json() });
+});
