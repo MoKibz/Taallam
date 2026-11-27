@@ -108,7 +108,7 @@ def main():
     require(stack.rows(teacher, "students", "id") == [], "Consent must precede assignment")
     stack.rpc(parent, "accept_invitation", **acceptance, p_consent=True)
     expect_refusal(lambda: stack.rpc(parent, "accept_invitation", **acceptance, p_consent=True),
-                   {(500, "P0002"), (400, "P0001")})
+                   {(400, "P0001")})
     [guardian] = stack.rows(parent, "guardians", "student_id,parent_id,consent_at", parent_id=parent_id)
     require(guardian["consent_at"], "Guardian consent timestamp missing")
     pupil_id = guardian["student_id"]

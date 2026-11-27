@@ -7,6 +7,13 @@ import '../l10n/app_localizations.dart';
 class ParentLock extends StatefulWidget {
   final Widget child;
   const ParentLock({super.key, required this.child});
+  static void observeRole(BuildContext context, String id, bool parent) {
+    final lock = context.findAncestorStateOfType<_ParentLockState>();
+    if (lock != null && lock.db.auth.currentUser?.id == id) {
+      lock.knownParent = parent;
+    }
+  }
+
   @override
   State<ParentLock> createState() => _ParentLockState();
 }
@@ -15,7 +22,8 @@ class _ParentLockState extends State<ParentLock> with WidgetsBindingObserver {
   final db = Supabase.instance.client;
   final password = TextEditingController();
   StreamSubscription<AuthState>? listener;
-  bool locked = false, failed = false, busy = false, knownParent = false;
+  bool locked = false, failed = false, busy = false;
+  bool? knownParent;
   String? identified;
   @override
   void initState() {
@@ -30,7 +38,7 @@ class _ParentLockState extends State<ParentLock> with WidgetsBindingObserver {
       final id = event.session?.user.id;
       if (id == null) {
         identified = null;
-        knownParent = false;
+        knownParent = null;
         if (mounted) setState(() => locked = false);
       } else if (id != identified) {
         identify(id, event.event == AuthChangeEvent.initialSession);
@@ -48,7 +56,7 @@ class _ParentLockState extends State<ParentLock> with WidgetsBindingObserver {
           .maybeSingle();
       if (!mounted || identified != id) return;
       knownParent = row?['role'] == 'parent';
-      if (restored) setState(() => locked = knownParent);
+      if (restored) setState(() => locked = knownParent == true);
     } catch (_) {
       if (mounted && restored) setState(() => locked = true);
     }
@@ -58,7 +66,8 @@ class _ParentLockState extends State<ParentLock> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if ((state == AppLifecycleState.paused ||
             state == AppLifecycleState.hidden) &&
-        knownParent) {
+        db.auth.currentUser != null &&
+        knownParent != false) {
       password.clear();
       setState(() => locked = true);
     }

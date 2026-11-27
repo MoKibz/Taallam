@@ -14,6 +14,7 @@ import '../quran/reader_screen.dart';
 import '../register/register_screen.dart';
 import '../register/needs_help_section.dart';
 import 'onboarding.dart';
+import 'parent_lock.dart';
 import 'directory_screen.dart';
 
 final _homeProvider = FutureProvider.autoDispose
@@ -75,6 +76,11 @@ class _HomeState extends ConsumerState<RoleHome> {
             onComplete: refresh,
           );
         }
+        ParentLock.observeRole(
+          context,
+          user.id,
+          profile.role == UserRole.parent,
+        );
         final familyRole =
             profile.role == UserRole.parent || profile.role == UserRole.student;
         final allowed = familyRole == widget.family;
@@ -207,13 +213,13 @@ class _HomeState extends ConsumerState<RoleHome> {
               LessonLauncher(student: pupil),
             if (familyRole)
               IncomingLessonBanner(
-                key: ValueKey(pupil.id),
+                key: ValueKey(('incoming', pupil.id)),
                 studentId: pupil.id,
                 role: profile.role,
               ),
             const SizedBox(height: 16),
             _TaskSummary(
-              key: ValueKey(pupil.id),
+              key: ValueKey(('tasks', pupil.id)),
               pupil: pupil,
               onOpen: () =>
                   open(ProfileScreen(student: pupil, role: profile.role)),
@@ -262,12 +268,12 @@ class _HomeState extends ConsumerState<RoleHome> {
               ),
           ],
         );
-        Widget detail() => Column(
+        Widget detail({required bool wide}) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (current != null) pupilContent(current),
             const SizedBox(height: 28),
-            tools(),
+            if (!wide) tools(),
             if (profile.role == UserRole.teacher) ...[
               const SizedBox(height: 32),
               NeedsHelpSection(
@@ -331,6 +337,10 @@ class _HomeState extends ConsumerState<RoleHome> {
                                     identity,
                                     const Divider(),
                                     roster(wide: true),
+                                    Padding(
+                                      padding: const EdgeInsets.all(16),
+                                      child: tools(),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -338,7 +348,7 @@ class _HomeState extends ConsumerState<RoleHome> {
                             Expanded(
                               child: ListView(
                                 padding: const EdgeInsets.all(32),
-                                children: [detail()],
+                                children: [detail(wide: true)],
                               ),
                             ),
                           ],
@@ -361,7 +371,7 @@ class _HomeState extends ConsumerState<RoleHome> {
                             ),
                           Padding(
                             padding: const EdgeInsets.fromLTRB(20, 12, 20, 30),
-                            child: detail(),
+                            child: detail(wide: false),
                           ),
                         ],
                       );

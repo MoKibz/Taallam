@@ -1,3 +1,4 @@
+import '../core/reading_timer.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/app_localizations.dart';
@@ -103,21 +104,23 @@ class HifzToday extends StatelessWidget {
                 await Navigator.push(
                   c,
                   MaterialPageRoute(
-                    builder: (ctx) => Scaffold(
-                      appBar: AppBar(
-                        title: Text('${task.fromWord} – ${task.toWord}'),
-                      ),
-                      body: ListView(
-                        children: [
-                          QuranPage(
-                            page: page,
-                            layout: student.mushafLayout,
-                            highlights: {
-                              task.fromWord: WordHighlight.start,
-                              task.toWord: WordHighlight.end,
-                            },
-                          ),
-                        ],
+                    builder: (ctx) => ReadingTimer(
+                      child: Scaffold(
+                        appBar: AppBar(
+                          title: Text('${task.fromWord} – ${task.toWord}'),
+                        ),
+                        body: ListView(
+                          children: [
+                            QuranPage(
+                              page: page,
+                              layout: student.mushafLayout,
+                              highlights: {
+                                task.fromWord: WordHighlight.start,
+                                task.toWord: WordHighlight.end,
+                              },
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

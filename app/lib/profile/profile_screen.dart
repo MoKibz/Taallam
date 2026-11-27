@@ -1,3 +1,4 @@
+import '../core/reading_timer.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 import '../l10n/app_localizations.dart';
@@ -365,17 +366,19 @@ class _ProfileState extends State<ProfileScreen> {
       await Navigator.push(
         context,
         MaterialPageRoute<void>(
-          builder: (_) => _MarksPage(
-            initialPage: page > 0 ? page : 1,
-            layout: widget.student.mushafLayout,
-            marks: {
-              for (final mark in data.marks)
-                mark.wordId: data.repeatedWords.containsKey(mark.wordId)
-                    ? WordHighlight.repeated
-                    : WordHighlight.mistake,
-            },
-            from: word,
-            to: endWord,
+          builder: (_) => ReadingTimer(
+            child: _MarksPage(
+              initialPage: page > 0 ? page : 1,
+              layout: widget.student.mushafLayout,
+              marks: {
+                for (final mark in data.marks)
+                  mark.wordId: data.repeatedWords.containsKey(mark.wordId)
+                      ? WordHighlight.repeated
+                      : WordHighlight.mistake,
+              },
+              from: word,
+              to: endWord,
+            ),
           ),
         ),
       );
