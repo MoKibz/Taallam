@@ -191,3 +191,7 @@ Write these as Postgres RLS policies. In plain words:
 - One open task per student.
 
 All names are fictional. Do not use real people.
+
+## Working foundation additions
+
+Sessions persist `current_page` (integer, initially 1), `text_hidden` (boolean, initially false) and `joined_at` (nullable timestamp). Attendance is initially unknown for a ringing call. An in-person session starts present. The append-only `attendance_edits` table stores id, session_id, student_id, edited_by, previous, replacement and created_at. The student uses the narrowly scoped `mark_task_read(task_id)` operation to timestamp their own task.

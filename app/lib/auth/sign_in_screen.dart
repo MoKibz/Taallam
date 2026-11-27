@@ -1,0 +1,99 @@
+import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../l10n/app_localizations.dart';
+
+class SignInScreen extends StatefulWidget {
+  final bool family;
+  const SignInScreen({super.key, required this.family});
+  @override
+  State<SignInScreen> createState() => _SignInState();
+}
+
+class _SignInState extends State<SignInScreen> {
+  final email = TextEditingController(), password = TextEditingController();
+  bool busy = false, failed = false;
+  @override
+  void dispose() {
+    email.dispose();
+    password.dispose();
+    super.dispose();
+  }
+
+  Future<void> submit() async {
+    if (busy) return;
+    setState(() {
+      busy = true;
+      failed = false;
+    });
+    try {
+      await Supabase.instance.client.auth.signInWithPassword(
+        email: email.text.trim(),
+        password: password.text,
+      );
+    } catch (_) {
+      if (mounted) setState(() => failed = true);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext c) {
+    final l = AppLocalizations.of(c)!;
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(28),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 380),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Icon(Icons.menu_book_outlined, size: 42),
+                  ),
+                  const SizedBox(height: 22),
+                  Text(
+                    l.title,
+                    style: const TextStyle(fontFamily: 'Georgia', fontSize: 52),
+                  ),
+                  Text(
+                    widget.family ? l.family : l.workspace,
+                    style: Theme.of(c).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 36),
+                  TextField(
+                    controller: email,
+                    autofillHints: const [AutofillHints.username],
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: InputDecoration(labelText: l.email),
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: password,
+                    autofillHints: const [AutofillHints.password],
+                    obscureText: true,
+                    onSubmitted: (_) => submit(),
+                    decoration: InputDecoration(labelText: l.password),
+                  ),
+                  if (failed)
+                    Text(
+                      l.signInFailed,
+                      style: TextStyle(color: Theme.of(c).colorScheme.error),
+                    ),
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: busy ? null : submit,
+                    child: Text(l.signIn),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

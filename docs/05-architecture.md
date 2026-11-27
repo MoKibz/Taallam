@@ -127,3 +127,5 @@ Practice lists and "Needs help" are computed from the tables when read (a SQL vi
 ## What is deliberately left out of the hackathon build
 
 Payments and plans enforcement, real push notifications, call recording, SMS/WhatsApp delivery, the public teacher directory beyond a simple list, self-hosting, AI features. Design nothing that blocks them, but do not build them.
+
+The Mac and Family apps share a Flutter project. Use the Mac teacher entry point and the mobile family entry point. Both connect to the same Supabase project. The local demo uses an isolated Supabase stack. The app reads its public connection settings at build time using `--dart-define-from-file=.env`. Never include administrative keys in this file.
