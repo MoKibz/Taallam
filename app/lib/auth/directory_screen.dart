@@ -192,18 +192,56 @@ class _TransferState extends State<TransferScreen> {
     super.dispose();
   }
 
-  Future<void> submit() async {
-    if (busy) return;
-    setState(() => busy = true);
-    try {
-      await db.rpc(
+  Future<void> submit(String? replaced) async {
+    await act(
+      () => db.rpc(
         'accept_transfer_invite',
         params: {
           'p_student': widget.student.id,
-          'p_previous': previous,
+          'p_previous': replaced,
           'p_code': code.text.trim(),
         },
+      ),
+    );
+  }
+
+  Future<void> stop(String assignment) async {
+    final l = AppLocalizations.of(context)!;
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l.stopLessons),
+        content: Text(l.stopLessonsDetail),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: Text(MaterialLocalizations.of(c).cancelButtonLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(l.stopLessons),
+          ),
+        ],
+      ),
+    );
+    if (accepted == true && mounted) {
+      await act(
+        () => db.rpc(
+          'stop_teaching_assignment',
+          params: {'p_assignment': assignment},
+        ),
       );
+    }
+  }
+
+  Future<void> act(Future<dynamic> Function() request) async {
+    if (busy) return;
+    setState(() {
+      busy = true;
+      failed = false;
+    });
+    try {
+      await request();
       if (mounted) Navigator.pop(context);
     } catch (_) {
       if (mounted) setState(() => failed = true);
@@ -216,49 +254,85 @@ class _TransferState extends State<TransferScreen> {
   Widget build(BuildContext c) {
     final l = AppLocalizations.of(c)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l.moveTeacher)),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          Text(
-            widget.student.fullName,
-            style: Theme.of(c).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: code,
-            decoration: InputDecoration(labelText: l.inviteCode),
-          ),
-          FutureBuilder(
-            future: contacts,
-            builder: (c, s) {
-              if (s.hasError) return Text(l.failedAction);
-              if (!s.hasData) return const LinearProgressIndicator();
-              return DropdownButtonFormField<String>(
-                decoration: InputDecoration(labelText: l.replacingTeacher),
-                items: [
-                  for (final t in s.data as List)
-                    if (t['assignment_id'] != null)
+      appBar: AppBar(title: Text(l.manageTeachers)),
+      body: FutureBuilder(
+        future: contacts,
+        builder: (c, snapshot) {
+          if (snapshot.hasError) return Center(child: Text(l.failedAction));
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final teachers = (snapshot.requireData as List)
+              .where((t) => t['assignment_id'] != null)
+              .toList();
+          final selected =
+              previous ??
+              (teachers.length == 1
+                  ? teachers.single['assignment_id'] as String
+                  : null);
+          return ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              Text(
+                widget.student.fullName,
+                style: Theme.of(c).textTheme.headlineMedium,
+              ),
+              if (teachers.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                DropdownButtonFormField<String>(
+                  initialValue: selected,
+                  decoration: InputDecoration(labelText: l.replacingTeacher),
+                  items: [
+                    for (final t in teachers)
                       DropdownMenuItem(
                         value: t['assignment_id'] as String,
                         child: Text(t['full_name']),
                       ),
-                ],
-                onChanged: (v) => setState(() => previous = v),
-              );
-            },
-          ),
-          CheckboxListTile(
-            title: Text(l.confirmTransfer),
-            value: consented,
-            onChanged: (v) => setState(() => consented = v ?? false),
-          ),
-          if (failed) Text(l.failedAction),
-          FilledButton(
-            onPressed: consented && previous != null && !busy ? submit : null,
-            child: Text(l.moveTeacher),
-          ),
-        ],
+                  ],
+                  onChanged: busy ? null : (v) => setState(() => previous = v),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: selected == null || busy
+                        ? null
+                        : () => stop(selected),
+                    child: Text(l.stopLessons),
+                  ),
+                ),
+                const Divider(),
+              ],
+              const SizedBox(height: 16),
+              Text(l.moveTeacher, style: Theme.of(c).textTheme.titleLarge),
+              const SizedBox(height: 12),
+              TextField(
+                controller: code,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(labelText: l.inviteCode),
+              ),
+              CheckboxListTile(
+                title: Text(
+                  teachers.isEmpty ? l.shareWithTeacher : l.confirmTransfer,
+                ),
+                value: consented,
+                onChanged: busy
+                    ? null
+                    : (v) => setState(() => consented = v ?? false),
+              ),
+              if (failed) Text(l.failedAction),
+              FilledButton(
+                onPressed:
+                    consented &&
+                        code.text.trim().isNotEmpty &&
+                        !busy &&
+                        (teachers.isEmpty || selected != null)
+                    ? () => submit(selected)
+                    : null,
+                child: Text(l.continueAction),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

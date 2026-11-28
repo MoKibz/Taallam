@@ -1608,6 +1608,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open the demo. Check the invitation and your connection.'**
   String get demoInviteError;
+
+  /// No description provided for @manageTeachers.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage teachers'**
+  String get manageTeachers;
+
+  /// No description provided for @stopLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop lessons with this teacher'**
+  String get stopLessons;
+
+  /// No description provided for @stopLessonsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Any lesson with this teacher will end. They will lose access to your child’s record. Your family will keep all progress and can choose another teacher later.'**
+  String get stopLessonsDetail;
+
+  /// No description provided for @shareWithTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to share this pupil’s existing learning record with the invited teacher.'**
+  String get shareWithTeacher;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

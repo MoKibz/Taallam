@@ -205,3 +205,5 @@ The security-invoker views repeated_words, repeated_types and needs_help derive 
 parent_messages.requested_language records the first consenting guardian’s language for draft review. The language column identifies the actual saved wording. An English fallback is never labelled as an Urdu or Arabic translation.
 
 Each teacher–student pair may have one open session per lesson mode. The client can resume that session after a retry. The Realtime publication includes `sessions`, `parent_messages` and `tasks`. An invalid, expired or already used staff/family invitation produces the same application error. The private invitation store is never returned to an app.
+
+A consenting guardian can call `stop_teaching_assignment(p_assignment)` with no replacement. It ends open lessons for that teacher and pupil, closes the assignment, and preserves the pupil’s record. New lessons take a lock on the active assignment. A later `accept_transfer_invite` can set `p_previous` to null when the pupil has no teacher.

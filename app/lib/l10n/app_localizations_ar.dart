@@ -821,4 +821,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get demoInviteError => 'Could not open the demo. Check the invitation and your connection.';
+
+  @override
+  String get manageTeachers => 'Manage teachers';
+
+  @override
+  String get stopLessons => 'Stop lessons with this teacher';
+
+  @override
+  String get stopLessonsDetail => 'Any lesson with this teacher will end. They will lose access to your child’s record. Your family will keep all progress and can choose another teacher later.';
+
+  @override
+  String get shareWithTeacher => 'I agree to share this pupil’s existing learning record with the invited teacher.';
 }

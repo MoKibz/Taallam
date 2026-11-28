@@ -242,7 +242,7 @@ class _HomeState extends ConsumerState<RoleHome> {
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton(
                   onPressed: () => open(TransferScreen(student: pupil)),
-                  child: Text(l.moveTeacher),
+                  child: Text(l.manageTeachers),
                 ),
               ),
             if (profile.role == UserRole.parent)

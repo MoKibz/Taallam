@@ -157,6 +157,28 @@ def main():
             {old_id: False, new_id: True}, "Transfer must close the original assignment and open the new one")
     print("The parent transferred the existing pupil. The new teacher sees the same lesson and word mark. The former teacher has no access.")
 
+    [current] = stack.rows(parent, "assignments", "id,org_id,ended_at", student_id=pupil_id, teacher_id=new_id)
+    live = str(uuid4())
+    stack.call("/rest/v1/sessions", successor, {
+        "id": live, "teacher_id": new_id, "org_id": current["org_id"], "student_id": pupil_id,
+        "mode": "online", "track": "reading",
+    })
+    expect_refusal(lambda: stack.rpc(child, "stop_teaching_assignment", p_assignment=current["id"]),
+                   {(400, "P0001")})
+    stack.rpc(parent, "stop_teaching_assignment", p_assignment=current["id"])
+    stack.rpc(parent, "stop_teaching_assignment", p_assignment=current["id"])
+    [closed] = stack.rows(parent, "sessions", "ended_at", id=live)
+    require(closed["ended_at"], "Guardian withdrawal must end an open lesson")
+    require(stack.rows(successor, "students", "id") == [], "Withdrawn teacher retained pupil access")
+    require(stack.rows(child, "marks", "id", student_id=pupil_id) == [{"id": mark}],
+            "Pupil's mark must remain visible without a current teacher")
+    invitation = stack.rpc(teacher, "invite_pupil", **invite_args, p_teacher=old_id)
+    stack.rpc(parent, "accept_transfer_invite", p_code=invitation, p_student=pupil_id, p_previous=None)
+    require(stack.rows(teacher, "marks", "id", student_id=pupil_id) == [{"id": mark}],
+            "Consented re-enrolment must preserve the existing pupil")
+    print("Guardian ended an active lesson and teaching relationship, then re-enrolled the same pupil later.")
+
+
 
 if __name__ == "__main__":
     try:

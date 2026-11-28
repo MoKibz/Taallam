@@ -487,5 +487,9 @@
   "lessonExtraRevision": "Also set revision",
   "lessonNextTasks": "Next tasks",
   "demoInvitation": "Enter your invitation to open the Madrasa demo.",
-  "demoInviteError": "Could not open the demo. Check the invitation and your connection."
+  "demoInviteError": "Could not open the demo. Check the invitation and your connection.",
+  "manageTeachers": "Manage teachers",
+  "stopLessons": "Stop lessons with this teacher",
+  "stopLessonsDetail": "Any lesson with this teacher will end. They will lose access to your child’s record. Your family will keep all progress and can choose another teacher later.",
+  "shareWithTeacher": "I agree to share this pupil’s existing learning record with the invited teacher."
 }
