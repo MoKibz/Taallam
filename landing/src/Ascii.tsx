@@ -85,6 +85,13 @@ export function Ascii() {
     let next = new Map<number, number>();
     let dirty: number[] = []; // x, y, width, height of what each falling star covered last time
     let box = [0, 0, 0, 0];
+    // The pointer: a soft light that follows it, and sparks it leaves behind when it moves.
+    const lit = document.createElement('canvas'); // the mountain words at full strength
+    const spot = document.createElement('canvas'); // the lit patch under the pointer, redrawn each frame
+    const REACH = 150; // how far the light reaches, in CSS pixels
+    const ptr = { x: 0, y: 0, tx: 0, ty: 0, on: 0, want: 0, sx: 0, sy: 0, fresh: true };
+    let sparks: number[] = []; // x, y, sideways speed, time born
+    let ink = '#000';
 
     const X = (c: number) => Math.round(c * CW * dpr);
     const Y = (r: number) => Math.round(r * CH * dpr);
@@ -130,6 +137,7 @@ export function Ascii() {
       const s = still.getContext('2d')!;
       // The mountains: rows of whole words, then faded by how dark each part of the picture is.
       const colour = getComputedStyle(canvas).color;
+      ink = colour;
       const ROW = 17, BLOCK = 4;
       s.clearRect(0, 0, still.width, still.height);
       s.save();
@@ -148,6 +156,11 @@ export function Ascii() {
         }
       }
       s.restore();
+      lit.width = still.width;
+      lit.height = still.height;
+      const l = lit.getContext('2d')!;
+      l.clearRect(0, 0, lit.width, lit.height);
+      l.drawImage(still, 0, 0);
       // One small picture of how dark each part is, then used once to fade the words.
       const top = Math.floor(h * 0.45);
       const mw = Math.ceil(w / BLOCK), mh = Math.ceil(h / BLOCK);
@@ -156,17 +169,27 @@ export function Ascii() {
       mask.height = mh;
       const m = mask.getContext('2d')!;
       const shade = m.createImageData(mw, mh);
+      const whole = m.createImageData(mw, mh); // the same shape with no fading, for the lit copy
       for (let y = Math.floor(top / BLOCK); y < mh; y++) {
         const py = ((y + 0.5) * BLOCK) / h;
         for (let x = 0; x < mw; x++) {
           const v = mountains(((x + 0.5) * BLOCK - w / 2) / h, py);
-          if (v > 0) shade.data[(y * mw + x) * 4 + 3] = Math.min(255, Math.round(255 * (0.22 + 0.9 * v)));
+          if (v > 0) {
+            shade.data[(y * mw + x) * 4 + 3] = Math.min(255, Math.round(255 * (0.22 + 0.9 * v)));
+            whole.data[(y * mw + x) * 4 + 3] = 255;
+          }
         }
       }
+      m.putImageData(whole, 0, 0);
+      l.globalCompositeOperation = 'destination-in';
+      l.drawImage(mask, 0, 0, mw, mh, 0, 0, mw * BLOCK * dpr, mh * BLOCK * dpr);
+      l.globalCompositeOperation = 'source-over';
       m.putImageData(shade, 0, 0);
       s.globalCompositeOperation = 'destination-in';
       s.drawImage(mask, 0, 0, mw, mh, 0, 0, mw * BLOCK * dpr, mh * BLOCK * dpr);
       s.globalCompositeOperation = 'source-over';
+      spot.width = spot.height = Math.round(REACH * 2 * dpr);
+      sparks = [];
 
       twinklers = [];
       for (let r = 0; r < rows; r++) {
@@ -220,6 +243,64 @@ export function Ascii() {
       }
     };
 
+    /** The light under the pointer: nearby stars brighten and the words on the mountains show at full strength. */
+    const pointerStars = () => {
+      if (ptr.on < 0.02) return;
+      const c0 = Math.floor((ptr.x - REACH) / CW), c1 = Math.ceil((ptr.x + REACH) / CW);
+      const r0 = Math.floor((ptr.y - REACH) / CH), r1 = Math.ceil((ptr.y + REACH) / CH);
+      for (let r = Math.max(0, r0); r < Math.min(rows, r1); r++) {
+        for (let c = Math.max(0, c0); c < Math.min(cols, c1); c++) {
+          const star = starAt(c, r);
+          if (!star) continue;
+          const d = Math.hypot((c + 0.5) * CW - ptr.x, (r + 0.5) * CH - ptr.y) / REACH;
+          if (d >= 1 || mountains(((c + 0.5) * CW - w / 2) / h, (r + 0.5) / rows) >= 0) continue;
+          put(c, r, Math.round((star + (1 - star) * (1 - d) * ptr.on + 0.3 * (1 - d) * ptr.on) * (N - 1)));
+        }
+      }
+    };
+    const pointerLight = () => {
+      if (ptr.on < 0.02) return;
+      const D = spot.width, x0 = Math.round(ptr.x * dpr - D / 2), y0 = Math.round(ptr.y * dpr - D / 2);
+      const g = spot.getContext('2d')!;
+      g.globalCompositeOperation = 'source-over';
+      g.clearRect(0, 0, D, D);
+      g.drawImage(lit, -x0, -y0);
+      g.drawImage(lit, -x0, -y0); // twice, so the words under the light read as bold
+      const fall = g.createRadialGradient(D / 2, D / 2, 0, D / 2, D / 2, D / 2);
+      fall.addColorStop(0, `rgba(0,0,0,${ptr.on})`);
+      fall.addColorStop(0.45, `rgba(0,0,0,${ptr.on * 0.7})`);
+      fall.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalCompositeOperation = 'destination-in';
+      g.fillStyle = fall;
+      g.fillRect(0, 0, D, D);
+      // A faint warm glow behind the words, like a lantern held up to the page.
+      g.globalCompositeOperation = 'destination-over';
+      g.globalAlpha = 0.1 * ptr.on;
+      const glow = g.createRadialGradient(D / 2, D / 2, 0, D / 2, D / 2, D / 2);
+      glow.addColorStop(0, ink);
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = glow;
+      g.fillRect(0, 0, D, D);
+      g.globalAlpha = 1;
+      ctx.drawImage(spot, x0, y0);
+      dirty.push(x0, y0, x0 + D, y0 + D);
+    };
+    /** Sparks left where the pointer has been: they drift down and fade in under a second. */
+    const pointerSparks = (t: number) => {
+      const LIFE = 0.9;
+      const live: number[] = [];
+      for (let k = 0; k < sparks.length; k += 4) {
+        const age = t - sparks[k + 3];
+        if (age > LIFE) continue;
+        live.push(sparks[k], sparks[k + 1], sparks[k + 2], sparks[k + 3]);
+        const x = sparks[k] + sparks[k + 2] * age, y = sparks[k + 1] + 14 * age + 60 * age * age;
+        box = [Infinity, Infinity, -Infinity, -Infinity];
+        free((x - w / 2) / h, y / h, Math.round((N - 1) * (1 - age / LIFE)));
+        if (box[2] > box[0]) dirty.push(box[0], box[1], box[2], box[3]);
+      }
+      sparks = live;
+    };
+
     const tick = (time: number) => {
       const t = time / 1000;
       const halfW = w / 2 / h;
@@ -229,6 +310,11 @@ export function Ascii() {
         const glow = 0.5 + 0.5 * Math.sin(t * 1.4 + key * 0.37);
         put(key % cols, Math.floor(key / cols), Math.round((twinklers[k + 1] + 0.35) * glow * (N - 1)));
       }
+      // The light eases towards the pointer instead of snapping to it.
+      ptr.x += (ptr.tx - ptr.x) * 0.16;
+      ptr.y += (ptr.ty - ptr.y) * 0.16;
+      ptr.on += (ptr.want - ptr.on) * 0.1;
+      pointerStars();
 
       // Put back what was under the moving parts, then draw them where they are now.
       for (let k = 0; k < dirty.length; k += 4) restore(dirty[k], dirty[k + 1], dirty[k + 2], dirty[k + 3]);
@@ -237,8 +323,10 @@ export function Ascii() {
         const x = X(key % cols), y = Y(Math.floor(key / cols));
         restore(x, y, x + sw, y + sh);
       }
+      pointerLight();
       for (const [key, i] of next) stamp(ctx, i, key % cols, Math.floor(key / cols));
       drawn = next;
+      pointerSparks(t);
       meteors(t, halfW < 0.5 ? 3 : 7);
     };
 
@@ -265,7 +353,36 @@ export function Ascii() {
     io.observe(canvas);
     size();
     if (!reduced) raf = requestAnimationFrame(loop);
+
+    const band = canvas.parentElement;
+    const move = (e: PointerEvent) => {
+      const box = canvas.getBoundingClientRect();
+      ptr.tx = e.clientX - box.left;
+      ptr.ty = e.clientY - box.top;
+      ptr.want = 1;
+      if (ptr.fresh) { // first time in: start where the pointer is, not from the corner
+        ptr.x = ptr.sx = ptr.tx;
+        ptr.y = ptr.sy = ptr.ty;
+        ptr.fresh = false;
+      }
+      if (Math.hypot(ptr.tx - ptr.sx, ptr.ty - ptr.sy) > 16 && sparks.length < 4 * 60) {
+        const n = sparks.length;
+        sparks.push(ptr.tx + (hash(n, e.clientX) - 0.5) * 14, ptr.ty + (hash(e.clientY, n) - 0.5) * 14, (hash(n + 3, e.clientY) - 0.5) * 40, performance.now() / 1000);
+        ptr.sx = ptr.tx;
+        ptr.sy = ptr.ty;
+      }
+    };
+    const leave = () => {
+      ptr.want = 0;
+      ptr.fresh = true;
+    };
+    if (!reduced && band) {
+      band.addEventListener('pointermove', move);
+      band.addEventListener('pointerleave', leave);
+    }
     return () => {
+      band?.removeEventListener('pointermove', move);
+      band?.removeEventListener('pointerleave', leave);
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
