@@ -20,6 +20,7 @@ Hackathon rule: teams must disclose prior work and public libraries. Add a row w
 | Material Icons | Built-in Flutter controls only (for example the date picker and back button) | Apache-2.0 |
 | lucide_icons_flutter | Flutter package that ships the Lucide icon font | MIT |
 | Lucide icons | Interface icons, teacher silhouette and six of the seven pupil pictures. The kite is drawn in Flutter for this app. | ISC |
+| Inter 4.1 (rsms/inter) | Interface typeface for Latin text, regular to bold. Licence text in `app/assets/fonts/Inter-OFL.txt`. | SIL OFL 1.1 |
 | Colima, Lima, Docker CLI | Isolated local backend environment | MIT (Colima), Apache-2.0 (Lima and Docker CLI) |
 
 Package versions and transitive dependencies are recorded in the application lockfile. The seed accounts and their records were created for this demo.

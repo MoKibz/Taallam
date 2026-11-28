@@ -310,7 +310,7 @@ class _TimerState extends State<LessonTimer> {
       '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}',
       style: TextStyle(
         color: widget.color,
-        fontFeatures: const [FontFeature.tabularFigures()],
+        fontFeatures: MadrasaType.figures,
       ),
     );
   }
