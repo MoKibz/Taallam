@@ -6,6 +6,7 @@ import '../core/theme.dart';
 
 import '../l10n/app_localizations.dart';
 import 'quran_page.dart';
+import 'continuous_reader.dart';
 import 'foundation_page.dart';
 
 class ReaderScreen extends StatefulWidget {
@@ -25,35 +26,11 @@ class ReaderScreen extends StatefulWidget {
 
 class _ReaderScreenState extends State<ReaderScreen> {
   late final Future<void> _ready = QuranData.load();
-  PageController? _controller;
+  final _viewport = GlobalKey<ContinuousQuranPagesState>();
   late int _page = widget.page;
   bool _english = false;
   bool _zoomed = false;
   String? _verse;
-  int? _swipePointer;
-  Offset _swipeStart = Offset.zero;
-  final _down = <int>{};
-
-  void _pagePointerDown(PointerDownEvent event) {
-    _down.add(event.pointer);
-    _swipePointer = !_zoomed && _down.length == 1 ? event.pointer : null;
-    _swipeStart = event.position;
-  }
-
-  void _pagePointerUp(PointerUpEvent event) {
-    _down.remove(event.pointer);
-    if (event.pointer != _swipePointer || _zoomed) return;
-    _swipePointer = null;
-    final delta = event.position - _swipeStart;
-    if (delta.dx.abs() < 60 || delta.dy.abs() * 1.5 >= delta.dx.abs()) return;
-    final pages = QuranData.availablePages;
-    final forward = Directionality.of(context) == TextDirection.ltr
-        ? delta.dx > 0
-        : delta.dx < 0;
-    final index = pages.indexOf(_page) + (forward ? 1 : -1);
-    if (index >= 0 && index < pages.length) _go(pages[index]);
-  }
-
   bool _visible = true;
   Timer? _idle;
 
@@ -90,24 +67,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
   @override
   void dispose() {
     _idle?.cancel();
-    _controller?.dispose();
     super.dispose();
   }
 
   void _go(int number) {
-    final position = QuranData.availablePages.indexOf(number);
-    if (position < 0) return;
-    if (_controller?.hasClients ?? false) {
-      if ((_controller!.page!.round() - position).abs() == 1 &&
-          !MediaQuery.disableAnimationsOf(context)) {
-        _controller!.animateToPage(
-          position,
-          duration: MadrasaMotion.pageTurn,
-          curve: MadrasaMotion.standardCurve,
-        );
-      } else {
-        _controller!.jumpToPage(position);
-      }
+    if (!QuranData.availablePages.contains(number)) return;
+    if (_viewport.currentState case final viewport?) {
+      viewport.go(number);
     } else {
       setState(() {
         _page = number;
@@ -231,7 +197,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           ),
                           onPressed: () {
                             HapticFeedback.selectionClick();
-                            setState(() => _zoomed = !_zoomed);
+                            _viewport.currentState?.toggleZoom();
                           },
                         ),
                       ],
@@ -244,48 +210,27 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         Expanded(
                           child: index == -1
                               ? Center(child: Text(labels.quranPageUnavailable))
-                              : Listener(
-                                  onPointerDown: _pagePointerDown,
-                                  onPointerUp: _pagePointerUp,
-                                  onPointerCancel: (event) {
-                                    _down.remove(event.pointer);
-                                    _swipePointer = null;
+                              : ContinuousQuranPages(
+                                  key: _viewport,
+                                  pages: pages,
+                                  initialPage: _page,
+                                  layout: widget.layout,
+                                  wordId: widget.wordId,
+                                  highlightedVerse: _verse,
+                                  fitWidth: !wide,
+                                  onPageChanged: (number) {
+                                    if (_page != number) {
+                                      setState(() {
+                                        _page = number;
+                                        _verse = null;
+                                      });
+                                    }
                                   },
-                                  child: PageView.builder(
-                                    controller: _controller ??= PageController(
-                                      initialPage: index,
-                                    ),
-                                    reverse:
-                                        Directionality.of(context) ==
-                                        TextDirection.ltr,
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    itemCount: pages.length,
-                                    onPageChanged: (i) => setState(() {
-                                      _zoomed = false;
-                                      _page = pages[i];
-                                      _verse = null;
-                                    }),
-                                    itemBuilder: (context, i) {
-                                      return QuranPage(
-                                        page: pages[i],
-                                        layout: widget.layout,
-                                        fitWidth: _english && !wide,
-                                        enlarged: pages[i] == _page && _zoomed,
-                                        onZoomChanged: (zoomed) {
-                                          if (pages[i] == _page &&
-                                              _zoomed != zoomed) {
-                                            setState(() => _zoomed = zoomed);
-                                          }
-                                        },
-                                        highlights: {
-                                          if (widget.wordId != null)
-                                            widget.wordId!: WordHighlight.start,
-                                        },
-                                        highlightedVerse: _verse,
-                                      );
-                                    },
-                                  ),
+                                  onZoomChanged: (value) {
+                                    if (_zoomed != value) {
+                                      setState(() => _zoomed = value);
+                                    }
+                                  },
                                 ),
                         ),
                         if (_english && index >= 0)
