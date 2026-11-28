@@ -6,7 +6,12 @@ import '../l10n/app_localizations.dart';
 /// Signing out moves a shared phone to the family sign-in and child-code flow.
 class ParentLock extends StatefulWidget {
   final Widget child;
-  const ParentLock({super.key, required this.child});
+  final String? freshlyAuthenticatedUser;
+  const ParentLock({
+    super.key,
+    required this.child,
+    this.freshlyAuthenticatedUser,
+  });
   static void observeRole(BuildContext context, String id, bool parent) {
     final lock = context.findAncestorStateOfType<_ParentLockState>();
     if (lock != null && lock.db.auth.currentUser?.id == id) {
@@ -31,8 +36,8 @@ class _ParentLockState extends State<ParentLock> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     final initial = db.auth.currentUser?.id;
     if (initial != null) {
-      locked = true;
-      identify(initial, true);
+      locked = initial != widget.freshlyAuthenticatedUser;
+      identify(initial, locked);
     }
     listener = db.auth.onAuthStateChange.listen((event) {
       final id = event.session?.user.id;
