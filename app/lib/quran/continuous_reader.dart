@@ -35,7 +35,27 @@ class ContinuousQuranPages extends StatefulWidget {
   State<ContinuousQuranPages> createState() => ContinuousQuranPagesState();
 }
 
-class ContinuousQuranPagesState extends State<ContinuousQuranPages> {
+class ContinuousQuranPagesState extends State<ContinuousQuranPages>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _zoomAnimation;
+  @override
+  void initState() {
+    super.initState();
+    _zoomAnimation =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 170),
+        )..addListener(
+          () => _zoom(
+            _startScale +
+                (_targetScale - _startScale) *
+                    Curves.easeOutCubic.transform(_zoomAnimation.value),
+            _focal,
+          ),
+        );
+  }
+
+  double _targetScale = 1;
   double get _ratio => QuranData.pageAspectRatio(_current, widget.layout);
   ScrollController? _scroll;
   late int _current = widget.initialPage;
@@ -62,6 +82,7 @@ class ContinuousQuranPagesState extends State<ContinuousQuranPages> {
   @override
   void dispose() {
     _wheelReset?.cancel();
+    _zoomAnimation.dispose();
     _scroll?.dispose();
     super.dispose();
   }
@@ -111,14 +132,13 @@ class ContinuousQuranPagesState extends State<ContinuousQuranPages> {
   }
 
   void _turn(double dx) {
-    final forward = Directionality.of(context) == TextDirection.ltr
-        ? dx > 0
-        : dx < 0;
+    final forward = dx > 0;
     final next = widget.pages.indexOf(_current) + (forward ? 1 : -1);
     if (next >= 0 && next < widget.pages.length) go(widget.pages[next]);
   }
 
   void _beginZoom(Offset focal) {
+    _zoomAnimation.stop();
     _focal = focal;
     _startPixels = _pixels;
     _startPan = _panX;
@@ -139,10 +159,21 @@ class ContinuousQuranPagesState extends State<ContinuousQuranPages> {
     if (zoomChanged) widget.onZoomChanged(newScale > 1.01);
   }
 
-  void toggleZoom() {
-    final focal = _viewport.center(Offset.zero);
-    _beginZoom(focal);
-    _zoom(_scale > 1.01 ? 1 : 2, focal);
+  void stepZoom(int direction) {
+    final scale = _zoomAnimation.isAnimating ? _targetScale : _scale;
+    _animateZoom((scale + direction * .25).clamp(1.0, 5.0));
+  }
+
+  void fitPage() => _animateZoom(1);
+
+  void _animateZoom(double target) {
+    _beginZoom(_viewport.center(Offset.zero));
+    _targetScale = target;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _zoom(target, _focal);
+    } else {
+      _zoomAnimation.forward(from: 0);
+    }
   }
 
   void _horizontalPan(double dx) {
@@ -226,9 +257,10 @@ class ContinuousQuranPagesState extends State<ContinuousQuranPages> {
     builder: (context, box) {
       final previousExtent = _extent;
       _viewport = box.biggest;
+      final usableWidth = math.max(1.0, _viewport.width - 16);
       _baseWidth = widget.fitWidth
-          ? _viewport.width
-          : math.min(_viewport.width, _viewport.height * _ratio);
+          ? usableWidth
+          : math.min(usableWidth, math.max(1.0, _viewport.height - 8) * _ratio);
       if (_scroll == null) {
         _scroll = ScrollController(
           initialScrollOffset: widget.pages.indexOf(_current) * _extent,
