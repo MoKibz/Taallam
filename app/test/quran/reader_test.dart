@@ -81,6 +81,40 @@ void main() {
     },
   );
 
+  testWidgets('enlarged live ink sends the touched word ID to the teacher', (
+    tester,
+  ) async {
+    String? last;
+    Widget live(bool enlarged) => host(
+      QuranPage(
+        page: 1,
+        layout: MushafLayout.madani15,
+        enlarged: enlarged,
+        onWordTap: (id) => last = id,
+      ),
+    );
+    await tester.pumpWidget(live(false));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(live(true));
+    await tester.pumpAndSettle();
+    final viewer = tester.widget<InteractiveViewer>(
+      find.byType(InteractiveViewer),
+    );
+    expect(viewer.transformationController!.value.getMaxScaleOnAxis(), 2);
+    final printed = tester.getRect(find.byType(Image));
+    final page = await QuranData.page(1);
+    final viewport = tester.getRect(find.byType(InteractiveViewer));
+    final word = page.words.firstWhere(
+      (word) => viewport.contains(
+        printed.topLeft + word.box.center * (printed.width / page.size.width),
+      ),
+    );
+    await tester.tapAt(
+      printed.topLeft + word.box.center * (printed.width / page.size.width),
+    );
+    expect(last, word.id);
+    expect(find.byTooltip('Close'), findsNothing);
+  });
   testWidgets(
     'adult repeat emphasis keeps a clay outline without covering printed ink',
     (tester) async {
@@ -136,12 +170,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('quran-word-1:1:1')));
       await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
       expect(
         find.textContaining('unavailable in this edition'),
         findsOneWidget,
       );
-      await tester.tap(find.text('Close'));
+      await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('English verse translation'));
       await tester.pumpAndSettle();
@@ -160,6 +194,54 @@ void main() {
       expect(find.byTooltip('Fit page'), findsOneWidget);
     },
   );
+  testWidgets(
+    'pinch enlarges printed art and one finger pans without changing page',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(host(const ReaderScreen()));
+      await tester.pumpAndSettle();
+      final reader = find.byType(InteractiveViewer).first;
+      final center = tester.getCenter(reader);
+      final transform = tester
+          .widget<InteractiveViewer>(reader)
+          .transformationController!;
+      final left = await tester.startGesture(center - const Offset(35, 0));
+      final right = await tester.startGesture(center + const Offset(35, 0));
+      for (final dx in [55.0, 75.0, 105.0]) {
+        await left.moveTo(center - Offset(dx, 0));
+        await right.moveTo(center + Offset(dx, 0));
+        await tester.pump();
+      }
+      await left.up();
+      await right.up();
+      await tester.pumpAndSettle();
+      expect(transform.value.getMaxScaleOnAxis(), greaterThan(1.4));
+      final before = transform.value.getTranslation().x;
+      await tester.drag(reader, const Offset(80, 0));
+      await tester.pumpAndSettle();
+      expect(transform.value.getTranslation().x, isNot(before));
+      expect(find.text('Page 1'), findsOneWidget);
+      await tester.tap(find.byTooltip('Fit page'));
+      await tester.pumpAndSettle();
+      expect(transform.value.getMaxScaleOnAxis(), 1);
+
+      final originalWidth = tester.getSize(find.byType(Image).first).width;
+      await tester.tap(find.byTooltip('English verse translation'));
+      await tester.pumpAndSettle();
+      final text = tester.widget<Text>(
+        find.text(QuranData.translationOf(1, 1)),
+      );
+      expect(text.style!.fontSize, greaterThanOrEqualTo(18));
+      expect(
+        tester.getSize(find.byType(Image).first).width,
+        greaterThanOrEqualTo(originalWidth),
+      );
+    },
+  );
+
   testWidgets('swipe a printed page and jump to a selected surah', (
     tester,
   ) async {

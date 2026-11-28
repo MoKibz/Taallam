@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../core/theme.dart';
 
@@ -29,6 +30,30 @@ class _ReaderScreenState extends State<ReaderScreen> {
   bool _english = false;
   bool _zoomed = false;
   String? _verse;
+  int? _swipePointer;
+  Offset _swipeStart = Offset.zero;
+  final _down = <int>{};
+
+  void _pagePointerDown(PointerDownEvent event) {
+    _down.add(event.pointer);
+    _swipePointer = !_zoomed && _down.length == 1 ? event.pointer : null;
+    _swipeStart = event.position;
+  }
+
+  void _pagePointerUp(PointerUpEvent event) {
+    _down.remove(event.pointer);
+    if (event.pointer != _swipePointer || _zoomed) return;
+    _swipePointer = null;
+    final delta = event.position - _swipeStart;
+    if (delta.dx.abs() < 60 || delta.dy.abs() * 1.5 >= delta.dx.abs()) return;
+    final pages = QuranData.availablePages;
+    final forward = Directionality.of(context) == TextDirection.ltr
+        ? delta.dx > 0
+        : delta.dx < 0;
+    final index = pages.indexOf(_page) + (forward ? 1 : -1);
+    if (index >= 0 && index < pages.length) _go(pages[index]);
+  }
+
   bool _visible = true;
   Timer? _idle;
 
@@ -55,12 +80,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
         duration: MadrasaMotion.standard,
         curve: MadrasaMotion.standardCurve,
         tween: Tween(end: _visible ? 1 : 0),
-        builder: (context, value, child) => ClipRect(
-          child: Align(
-            heightFactor: MediaQuery.disableAnimationsOf(context) ? 1 : value,
-            child: Opacity(opacity: value, child: child),
-          ),
-        ),
+        builder: (context, value, child) =>
+            Opacity(opacity: value, child: child),
         child: child,
       ),
     ),
@@ -144,6 +165,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
           }
           final pages = QuranData.availablePages;
           final index = pages.indexOf(_page);
+          final wide =
+              MediaQuery.sizeOf(context).width >= 720 &&
+              MediaQuery.sizeOf(context).aspectRatio > 1.05;
           return SafeArea(
             child: Listener(
               behavior: HitTestBehavior.translucent,
@@ -205,71 +229,82 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           icon: Icon(
                             _zoomed ? LucideIcons.zoomOut : LucideIcons.zoomIn,
                           ),
-                          onPressed: () => setState(() => _zoomed = !_zoomed),
+                          onPressed: () {
+                            HapticFeedback.selectionClick();
+                            setState(() => _zoomed = !_zoomed);
+                          },
                         ),
                       ],
                     ),
                   ),
                   Expanded(
-                    child: index == -1
-                        ? Center(child: Text(labels.quranPageUnavailable))
-                        : PageView.builder(
-                            controller: _controller ??= PageController(
-                              initialPage: index,
-                            ),
-                            reverse:
-                                Directionality.of(context) == TextDirection.ltr,
-                            physics: _zoomed
-                                ? const NeverScrollableScrollPhysics()
-                                : null,
-                            itemCount: pages.length,
-                            onPageChanged: (i) => setState(() {
-                              _page = pages[i];
-                              _verse = null;
-                            }),
-                            itemBuilder: (context, i) {
-                              final page = IgnorePointer(
-                                ignoring: !_visible,
-                                child: QuranPage(
-                                  page: pages[i],
-                                  layout: widget.layout,
-                                  highlights: {
-                                    if (widget.wordId != null)
-                                      widget.wordId!: WordHighlight.start,
+                    child: Flex(
+                      direction: wide ? Axis.horizontal : Axis.vertical,
+                      children: [
+                        Expanded(
+                          child: index == -1
+                              ? Center(child: Text(labels.quranPageUnavailable))
+                              : Listener(
+                                  onPointerDown: _pagePointerDown,
+                                  onPointerUp: _pagePointerUp,
+                                  onPointerCancel: (event) {
+                                    _down.remove(event.pointer);
+                                    _swipePointer = null;
                                   },
-                                  highlightedVerse: _verse,
-                                ),
-                              );
-                              if (!_zoomed) return page;
-                              return LayoutBuilder(
-                                builder: (context, constraints) {
-                                  final width = constraints.maxWidth * 2;
-                                  return SingleChildScrollView(
-                                    child: SingleChildScrollView(
-                                      scrollDirection: Axis.horizontal,
-                                      reverse: true,
-                                      child: SizedBox(
-                                        width: width,
-                                        child: page,
-                                      ),
+                                  child: PageView.builder(
+                                    controller: _controller ??= PageController(
+                                      initialPage: index,
                                     ),
-                                  );
-                                },
-                              );
-                            },
-                          ),
-                  ),
-                  if (_english && index >= 0)
-                    Flexible(
-                      flex: 1,
-                      child: _Translations(
-                        page: _page,
-                        selected: _verse,
-                        onSelect: (verse) => setState(
-                          () => _verse = _verse == verse ? null : verse,
+                                    reverse:
+                                        Directionality.of(context) ==
+                                        TextDirection.ltr,
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
+                                    itemCount: pages.length,
+                                    onPageChanged: (i) => setState(() {
+                                      _zoomed = false;
+                                      _page = pages[i];
+                                      _verse = null;
+                                    }),
+                                    itemBuilder: (context, i) {
+                                      return QuranPage(
+                                        page: pages[i],
+                                        layout: widget.layout,
+                                        fitWidth: _english && !wide,
+                                        enlarged: pages[i] == _page && _zoomed,
+                                        onZoomChanged: (zoomed) {
+                                          if (pages[i] == _page &&
+                                              _zoomed != zoomed) {
+                                            setState(() => _zoomed = zoomed);
+                                          }
+                                        },
+                                        highlights: {
+                                          if (widget.wordId != null)
+                                            widget.wordId!: WordHighlight.start,
+                                        },
+                                        highlightedVerse: _verse,
+                                      );
+                                    },
+                                  ),
+                                ),
                         ),
-                      ),
+                        if (_english && index >= 0)
+                          Flexible(
+                            flex: 1,
+                            child: ColoredBox(
+                              color: context.colors.surface,
+                              child: _Translations(
+                                page: _page,
+                                selected: _verse,
+                                onSelect: (verse) => setState(
+                                  () => _verse = _verse == verse ? null : verse,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
+                  ),
                   _chrome(
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -352,11 +387,26 @@ class _Translations extends StatelessWidget {
                   ListTile(
                     selected: verse == selected,
                     onTap: () => onSelect(verse),
-                    title: Text(labels.quranVerseLabel(verse)),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 8,
+                    ),
+                    title: Text(
+                      labels.quranVerseLabel(verse),
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: context.colors.accent,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     subtitle: Text(
                       complete
                           ? translations[verse] as String
                           : QuranData.translationForVerse(verse),
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontSize: 19,
+                        height: 1.55,
+                        color: context.colors.ink,
+                      ),
                       textDirection: TextDirection.ltr,
                     ),
                   ),
