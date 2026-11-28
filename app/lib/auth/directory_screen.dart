@@ -114,10 +114,11 @@ class _DirectoryState extends State<DirectoryScreen> {
           ).showSnackBar(SnackBar(content: Text(l.requestedPlace)));
         }
       }
-      if (mounted)
+      if (mounted) {
         setState(() {
           rows = load();
         });
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(

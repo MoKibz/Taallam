@@ -165,7 +165,10 @@ BoxDecoration _highlight(BuildContext context, WordHighlight? style) {
       : c.accent;
   return BoxDecoration(
     color: isMark ? null : color.withValues(alpha: .08),
-    border: Border.all(color: color, width: 1.8),
+    border: Border.all(
+      color: color,
+      width: style == WordHighlight.repeated ? 3 : 1.8,
+    ),
     borderRadius: BorderRadius.circular(MadrasaRadius.small),
   );
 }
