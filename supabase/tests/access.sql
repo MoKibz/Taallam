@@ -62,8 +62,8 @@ select pg_temp.check_access(pg_temp.write_denied($cmd$
 $cmd$), 'student cannot grade their own work');
 
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000108","role":"authenticated"}';
-select pg_temp.check_access((select array_agg(id) = array[pg_temp.demo_id(201)] from public.students),
-  'Ahmed’s parent sees only Ahmed');
+select pg_temp.check_access((select array_agg(id order by id) = array[pg_temp.demo_id(201),pg_temp.demo_id(205)] from public.students),
+  'Ahmed’s parent sees only Ahmed and Safa');
 select pg_temp.check_access((select array_agg(id order by id) = array[pg_temp.demo_id(702), pg_temp.demo_id(712)] from public.parent_messages),
   'guardian sees the sent update only');
 select pg_temp.check_access(pg_temp.write_denied($cmd$
