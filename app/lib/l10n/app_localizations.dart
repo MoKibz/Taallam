@@ -1596,6 +1596,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next tasks'**
   String get lessonNextTasks;
+
+  /// No description provided for @demoInvitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your invitation to open the Madrasa demo.'**
+  String get demoInvitation;
+
+  /// No description provided for @demoInviteError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the demo. Check the invitation and your connection.'**
+  String get demoInviteError;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

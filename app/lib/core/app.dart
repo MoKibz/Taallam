@@ -1,3 +1,4 @@
+import 'invitation/native_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -23,10 +24,9 @@ Future<void> launchMadrasa({required bool family}) async {
     );
     return;
   }
-  await Supabase.initialize(url: url, publishableKey: key);
-  final router = makeRouter(family);
-  runApp(
-    ProviderScope(
+  Widget buildHome() {
+    final router = makeRouter(family);
+    return ProviderScope(
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,
         theme: madrasaTheme(),
@@ -37,6 +37,25 @@ Future<void> launchMadrasa({required bool family}) async {
         supportedLocales: AppLocalizations.supportedLocales,
         onGenerateTitle: (c) => AppLocalizations.of(c)!.title,
       ),
-    ),
-  );
+    );
+  }
+
+  Future<void>? connection;
+  Widget? home;
+  Future<Widget> open() async {
+    await (connection ??= Supabase.initialize(url: url, publishableKey: key)
+        .then<void>((_) {})
+        .catchError((Object error) {
+          connection = null;
+          throw error;
+        }));
+    return home ??= buildHome();
+  }
+
+  if (nativeInvitationSupported &&
+      const bool.fromEnvironment('DEMO_INVITATION')) {
+    runApp(NativeDemoGate(origin: Uri.parse(url), open: open));
+  } else {
+    runApp(await open());
+  }
 }

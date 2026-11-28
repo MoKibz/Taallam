@@ -815,4 +815,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lessonNextTasks => 'Next tasks';
+
+  @override
+  String get demoInvitation => 'Enter your invitation to open the Madrasa demo.';
+
+  @override
+  String get demoInviteError => 'Could not open the demo. Check the invitation and your connection.';
 }
