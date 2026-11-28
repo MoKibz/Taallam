@@ -225,6 +225,17 @@ values
  ('00000000-0000-4000-8000-000000000952','00000000-0000-4000-8000-000000000001','Hifz revision',
   'Eight 20-minute revision lessons each month. Bring a passage you have memorised.',4000,'GBP',1,true)
 on conflict(id) do nothing;
+-- This fictional review has the same attendance and guardian prerequisites as the review form.
+insert into public.marketplace_reviews(org_id,student_id,parent_id,rating,body,created_at)
+select '00000000-0000-4000-8000-000000000001',g.student_id,g.parent_id,5,
+ 'The teacher gives us one clear passage to practise after class. The weekly updates help me follow along.',
+ now()-interval '1 day'
+from public.guardians g join auth.users u on u.id=g.parent_id and u.email_confirmed_at is not null
+where g.student_id='00000000-0000-4000-8000-000000000201'
+ and g.parent_id='00000000-0000-4000-8000-000000000108' and u.email='ahmed.parent@madrasa.test' and g.consent_at is not null
+ and exists(select from public.sessions s where s.org_id='00000000-0000-4000-8000-000000000001'
+   and s.student_id=g.student_id and s.attendance in ('present','late') and s.ended_at is not null)
+on conflict(org_id,student_id,parent_id) do nothing;
 -- END MARKETPLACE DEMO FIXTURES
 
 commit;

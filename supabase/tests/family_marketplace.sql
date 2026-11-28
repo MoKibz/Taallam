@@ -15,6 +15,7 @@ set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000101","rol
 select pg_temp.check_family(pg_temp.refused('select * from public.browse_provider_profiles()'),'admin denied');
 set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000105","role":"authenticated"}';
 select pg_temp.check_family((select count(*)=2 from public.browse_provider_profiles()),'pupil browses both kinds');
+select pg_temp.check_family(exists(select from public.provider_profile_reviews(pg_temp.id(1)) where rating=5),'student can read the seeded guardian review');
 select public.record_provider_view(pg_temp.id(2));
 select public.record_provider_view(pg_temp.id(2));
 select pg_temp.check_family(pg_temp.refused('select public.request_marketplace_join(pg_temp.id(205),pg_temp.id(2))'),'pupil cannot join');
