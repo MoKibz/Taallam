@@ -28,6 +28,7 @@ import '../quran/references.dart';
 import '../register/register_screen.dart';
 import 'onboarding.dart';
 import 'directory_screen.dart';
+import 'teacher_workspace_feature.dart';
 
 part 'teacher_workspace_phone.dart';
 part 'teacher_workspace_wide.dart';
