@@ -58,7 +58,7 @@ function Text({ c, n }: { c: Chapter; n: number }) {
 
 /** Narrow screens and reduced motion: each chapter shows its own screen, flat. */
 function InlineChapter({ c, n }: { c: Chapter; n: number }) {
-  const [ref, inView] = useInView<HTMLElement>({ threshold: 0.15 });
+  const [ref, inView] = useInView<HTMLElement>({ threshold: 0, margin: '0px 0px -10% 0px' });
   return (
     <article ref={ref} id={c.id} className={`chapter rv${inView ? ' in' : ''}`} aria-labelledby={`${c.id}-h`}>
       <Text c={c} n={n} />
@@ -91,7 +91,7 @@ function Pinned() {
     return Math.min(n - 1, Math.max(0, (p * (H - vh) + vh / 2 - ch / 2) / ch));
   });
   // The phone follows the scroll through a soft spring, so a jerky wheel or trackpad still gives an even turn.
-  const pos = useSpring(raw, { stiffness: 170, damping: 30, mass: 0.7 });
+  const pos = useSpring(raw, { stiffness: 420, damping: 42, mass: 0.5 });
   // Flat while a chapter is being read, edge-on exactly at the boundary, where the screen is swapped.
   const turn = (f: number) => {
     const frac = f - Math.round(f);

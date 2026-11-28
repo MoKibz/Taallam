@@ -175,17 +175,17 @@ html { scroll-padding-top: var(--bar-h); }
 }
 .hero-phones .iphone:first-child { transform: rotate(-7deg) translate(14px, 22px); }
 .hero-phones .iphone:last-child { transform: rotate(6deg) translate(-14px, 0); z-index: 1; }
-.hero-copy > * { animation: rise 700ms var(--ease-out) both; animation-delay: calc(80ms + var(--n, 0) * 90ms); }
+.hero-copy > * { animation: rise 450ms var(--ease-out) both; animation-delay: calc(40ms + var(--n, 0) * 60ms); }
 .hero-copy > :nth-child(2) { --n: 1; } .hero-copy > :nth-child(3) { --n: 2; } .hero-copy > :nth-child(4) { --n: 3; }
-.hero-phones .iphone { animation: rise-far 900ms var(--ease-out) both; animation-delay: 420ms; }
-.hero-phones .iphone:last-child { animation-delay: 540ms; }
-.ascii { animation: fade 1200ms ease-out both; }
+.hero-phones .iphone { animation: rise-far 600ms var(--ease-out) both; animation-delay: 200ms; }
+.hero-phones .iphone:last-child { animation-delay: 280ms; }
+.ascii { animation: fade 500ms ease-out both; }
 @keyframes rise { from { opacity: 0; translate: 0 14px; } }
 @keyframes rise-far { from { opacity: 0; translate: 0 70px; } }
 @keyframes fade { from { opacity: 0; } }
 
 /* Content that fades up into place the first time it is scrolled to. */
-.rv { opacity: 0; translate: 0 18px; transition: opacity 600ms ease-out var(--d, 0ms), translate 800ms var(--ease-out) var(--d, 0ms); }
+.rv { opacity: 0; translate: 0 12px; transition: opacity 350ms ease-out var(--d, 0ms), translate 450ms var(--ease-out) var(--d, 0ms); }
 .rv.in { opacity: 1; translate: none; }
 
 /* ------------------------------------------------------------ phone frame around a real screenshot */
@@ -206,18 +206,18 @@ html { scroll-padding-top: var(--bar-h); }
 
 .week { max-width: 760px; margin: 0 auto; padding: clamp(64px, 11vh, 120px) var(--s5) 0; }
 .week h2, .section h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); letter-spacing: -0.03em; }
-.wk-story { margin-top: var(--s6); display: grid; gap: var(--s5); opacity: 0; translate: 0 18px; transition: opacity 600ms ease-out 120ms, translate 800ms var(--ease-out) 120ms; }
-.week h2 { opacity: 0; translate: 0 18px; transition: opacity 600ms ease-out, translate 800ms var(--ease-out); }
+.wk-story { margin-top: var(--s6); display: grid; gap: var(--s5); opacity: 0; translate: 0 12px; transition: opacity 350ms ease-out 60ms, translate 450ms var(--ease-out) 60ms; }
+.week h2 { opacity: 0; translate: 0 12px; transition: opacity 350ms ease-out, translate 450ms var(--ease-out); }
 .week.in h2, .week.in .wk-story { opacity: 1; translate: none; }
 .wk-days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s2); }
 .wk-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .wk-dot {
   width: 100%; height: 56px; border-radius: 14px; display: grid; place-items: center;
   border: 1.5px dashed var(--line); color: var(--ink-2); font-size: clamp(11px, 2.6vw, 14px); font-weight: 600; letter-spacing: -0.01em;
-  transition: background 500ms var(--ease), border-color 500ms var(--ease), color 500ms var(--ease), transform 600ms var(--ease-out);
-  transition-delay: calc(var(--i) * 70ms);
+  transition: background 280ms var(--ease), border-color 280ms var(--ease), color 280ms var(--ease), transform 380ms var(--ease-out);
+  transition-delay: calc(var(--i) * 35ms);
 }
-.wk-dot span { animation: fade 500ms ease-out both; animation-delay: calc(var(--i) * 70ms + 120ms); }
+.wk-dot span { animation: fade 280ms ease-out both; animation-delay: calc(var(--i) * 35ms + 60ms); }
 .wk-day { font-size: 12.5px; font-weight: 540; color: var(--ink-3); }
 .wk-mosque .wk-dot { border-color: transparent; background: var(--surface-2); color: var(--ink); }
 .wk-home .wk-dot { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
@@ -227,7 +227,7 @@ html { scroll-padding-top: var(--bar-h); }
 .wk-step-1 .wk-empty .wk-dot { border-color: var(--ink-3); }
 .wk-step-3 .wk-call .wk-dot { transform: scale(1.06); }
 .wk-line { min-height: 3em; font-size: clamp(1.05rem, .95rem + .6vw, 1.3rem); line-height: 1.4; color: var(--ink); max-width: 30em; }
-.wk-line span { display: block; animation: rise 600ms var(--ease-out) both; }
+.wk-line span { display: block; animation: rise 350ms var(--ease-out) both; }
 .wk-lines { margin: 0; padding-left: 1.2em; color: var(--ink-2); display: grid; gap: var(--s1); }
 .wk-controls { display: flex; align-items: center; gap: var(--s4); min-height: 32px; }
 .wk-progress { display: flex; gap: 6px; }
@@ -255,9 +255,9 @@ html { scroll-padding-top: var(--bar-h); }
 .story-inline .stage-note { margin-top: var(--s6); }
 
 .story-pinned { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s7); align-items: start; }
-.story-pinned .chapter { min-height: 88vh; display: flex; align-items: center; opacity: .3; transition: opacity 500ms var(--ease); }
+.story-pinned .chapter { min-height: 88vh; display: flex; align-items: center; opacity: .3; transition: opacity 300ms var(--ease); }
 .story-pinned .chapter.on { opacity: 1; }
-.story-pinned .chapter-text { translate: 0 10px; transition: translate 700ms var(--ease-out); }
+.story-pinned .chapter-text { translate: 0 8px; transition: translate 400ms var(--ease-out); }
 .story-pinned .chapter.on .chapter-text { translate: none; }
 .story-stage {
   position: sticky; top: 0; height: 100vh; padding-top: var(--bar-h);
@@ -276,7 +276,7 @@ html { scroll-padding-top: var(--bar-h); }
 .section { max-width: 1180px; margin: 0 auto; padding: clamp(72px, 12vh, 130px) var(--s5) 0; scroll-margin-top: var(--bar-h); }
 .rules { margin: var(--s6) 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--s7); }
 @media (min-width: 760px) { .rules { grid-template-columns: 1fr 1fr; } }
-.rules > div { padding: var(--s4) 0; border-top: 1px solid var(--line); opacity: 0; translate: 0 14px; transition: opacity 500ms ease-out, translate 700ms var(--ease-out); transition-delay: calc(var(--i) * 60ms); }
+.rules > div { padding: var(--s4) 0; border-top: 1px solid var(--line); opacity: 0; translate: 0 10px; transition: opacity 320ms ease-out, translate 420ms var(--ease-out); transition-delay: calc(var(--i) * 35ms); }
 .rules.in > div { opacity: 1; translate: none; }
 .rules dt { font-weight: 620; letter-spacing: -0.01em; }
 .rules dd { margin: 2px 0 0; color: var(--ink-2); font-size: 15.5px; }
