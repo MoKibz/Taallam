@@ -114,7 +114,20 @@ def main():
                     verse_ends += 1
                     # Al-Fatiha includes the numbered basmala in the app's reference
                     # system. The source's seven printed verse numbers are preserved.
-                    if chapter != 1:
+                    if chapter == 1:
+                        reference_ends = (
+                            "1:2:4",
+                            "1:3:2",
+                            "1:4:3",
+                            "1:5:4",
+                            "1:6:3",
+                            "1:7:4",
+                            "1:7:9",
+                        )
+                        assert (
+                            canonical[1][cursor - 1] == reference_ends[int(digits) - 1]
+                        )
+                    else:
                         current = int(canonical[chapter][cursor - 1].split(":")[1])
                         assert int(digits) == current
                         assert (
@@ -147,6 +160,10 @@ def main():
         "ecab9f9b2d336c87468643ad7e7ff53507cbd0e68a494b8d43dfcf1c58e1170f",
     )
     font = TTFont(io.BytesIO(compressed), recalcTimestamp=False)
+    assert all(
+        ord(char) in font.getBestCmap()
+        for char in set("".join(line for page in pages for line in page))
+    )
     font.flavor = None  # Unwrap the same OpenType outlines, shaping tables and names.
     font.save(ROOT / "app/assets/fonts/DigitalKhattIndoPak.ttf")
     (DATA / "licenses/DigitalKhatt-text-MIT.txt").write_bytes(download(SRC + "LICENSE"))
