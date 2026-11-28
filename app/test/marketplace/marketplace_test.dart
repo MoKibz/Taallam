@@ -223,7 +223,7 @@ void main() {
             '/rest/v1/rpc/teaching_staff' => [
               {'id': 't1', 'full_name': 'Fictional teacher'},
             ],
-            '/rest/v1/rpc/save_provider_profile' ||
+            '/rest/v1/rpc/save_provider_profile_v2' ||
             '/rest/v1/rpc/review_marketplace_request' => null,
             _ => throw StateError('Unexpected ${request.url.path}'),
           };
@@ -267,7 +267,7 @@ void main() {
       await tester.ensureVisible(find.text('Save changes'));
       await tester.tap(find.text('Save changes'));
       await tester.pumpAndSettle();
-      expect(calls, contains('/rest/v1/rpc/save_provider_profile'));
+      expect(calls, contains('/rest/v1/rpc/save_provider_profile_v2'));
       await tester.pageBack();
       await tester.pumpAndSettle();
       // Let the listing editor's earlier success notice leave the queue.

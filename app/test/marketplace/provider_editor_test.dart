@@ -34,7 +34,7 @@ void main() {
       'https://example.test',
       'test',
       httpClient: MockClient((req) async {
-        expect(req.url.path, '/rest/v1/rpc/save_provider_profile');
+        expect(req.url.path, '/rest/v1/rpc/save_provider_profile_v2');
         writes.add(jsonDecode(req.body) as Map<String, dynamic>);
         return http.Response(
           'null',
@@ -83,6 +83,8 @@ void main() {
         'p_lesson_details': 'Four lessons',
         'p_qualifications': 'Example teaching certificate',
         'p_video_url': 'demo:revision',
+        'p_programmes': [],
+        'p_photo_url': null,
         'p_published': false,
       });
       await tester.pump(const Duration(seconds: 5));
@@ -120,6 +122,46 @@ void main() {
       await tester.pumpAndSettle();
       expect(writes.single['p_published'], true);
       expect(writes.single['p_rate_minor'], 1215);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    },
+  );
+
+  testWidgets(
+    'Madrasa adds a named programme with its own price and a logo link',
+    (tester) async {
+      final writes = <Map<String, dynamic>>[];
+      await open(tester, {...teacher, 'kind': 'madrasa'}, writes);
+      final logo = find.widgetWithText(TextFormField, 'Madrasa logo link');
+      await tester.enterText(logo, 'https://example.test/school.png');
+      final add = find.text('Add programme');
+      await tester.ensureVisible(add);
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      Finder dialogField(String name) => find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(TextFormField, name),
+      );
+      await tester.enterText(dialogField('Programme name'), 'Weekend reading');
+      await tester.enterText(
+        dialogField('Lessons included'),
+        'Four morning lessons',
+      );
+      await tester.enterText(dialogField('Monthly price'), '23.75');
+      final apply = find.text('Apply');
+      await tester.ensureVisible(apply);
+      await tester.tap(apply);
+      await tester.pumpAndSettle();
+      final save = find.text('Save draft');
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(writes.single['p_photo_url'], 'https://example.test/school.png');
+      final programme = (writes.single['p_programmes'] as List).single as Map;
+      expect(programme['title'], 'Weekend reading');
+      expect(programme['rate_minor'], 2375);
+      expect(programme['lesson_details'], 'Four morning lessons');
+      expect(programme['id'], isNotEmpty);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
     },
