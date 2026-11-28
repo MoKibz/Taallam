@@ -56,7 +56,7 @@ The app routes are `/signin`, `/` (the signed-in home), and `/invite/:code` (fam
 | Students and pupil record | **Students → Ahmed** opens his reading record, recent lesson, practice and history. On a wide window the record appears beside the list. On a phone it opens a separate screen. Select **Maryam → Hifz** for her memorisation work. |
 | Register | On a wide window select **Register** in the sidebar. On a narrow window use **Today → Register**. Today's seeded entries include Ahmed's late arrival and Maryam's absence. |
 | Teacher updates | **Updates → Drafts** groups pending messages by pupil. Select a pupil to read their timeline. Open **Review parent update**, inspect the full and simple wording, then **Approve** to release it to the family. **Updates → Sent** shows approved messages. |
-| Pupil home and reader | Open Ahmed's account. **Read** opens his assigned passage. A printed word under **Go over** opens that word for practice. The avatar's **Options → Quran reader** opens the standalone reader. Tap the page to reveal the controls, then **English** to show the verse translation. |
+| Pupil home and reader | Open Ahmed's account. **Read** opens his assigned passage. A printed word under **Go over** opens that word for practice. The avatar's **Options → Quran reader** opens the standalone reader. Scroll vertically through printed pages. Tap the page to reveal the controls. The layers button switches between Madani and the 610-page DigitalKhatt IndoPak edition. Pinch or use the magnifier to zoom. **English** opens verse translations. |
 | Parent home and updates | Open Samira's account. **Last six lessons** shows Ahmed's attendance. **Latest update → Full / Simple** switches between versions of his approved message. Pull down to refresh after a teacher approves another update. |
 
 ## Walk through one lesson
@@ -85,3 +85,9 @@ To run alongside another review build, use `MADRASA_REVIEW_PORT=5182 scripts/ui_
 2. Change a field and tap **Save progress**. Close the tab and reopen the link, or sign in as the same guardian and choose **Options → Accept invitation** to resume. Check the details, give consent and tap **Complete signup**. Reopen the same link to see the receipt.
 3. From the Parent home, **Options → Find a madrasa** starts with the selected child. Use **Add a pupil** to try an unenrolled sibling. Open **Al-Noor Madrasa**, read its monthly rate and reviews and request a place. As Teacher, **More → Joining requests** lets you assign a teacher and accept, or decline. The organiser manages the listing in the requests workspace.
 4. For an enrolled pupil, open **Enrolment**. **Request to leave** starts the administrative process. **Stop lessons now** immediately ends teaching access and can be used independently. For support, the screen provides a reference to share with the family's usual contact. The responsible teacher can use **More → Departure requests** to confirm. Open the marketplace again for the same child to see listings.
+
+### Checking passage selection
+
+On a Mac, drag across two or more words on the same printed page. On a touch screen, hold the first word, then drag. During a teacher's lesson the nearby menu offers marking and setting the reading range above the English option. Choose a mark and reopen the lesson from a family account to check that each selected word was saved. Tap outside or scroll to dismiss the menu. In personal reading, tap a word for its meaning where the translation source provides one.
+
+A pupil or consenting parent can save a reading edition for that pupil. Open the reader again to check the preference, then start a new lesson. Each participant sees the edition saved with that lesson. Existing lessons keep their original page numbering.
