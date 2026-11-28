@@ -16,8 +16,6 @@ Start Supabase. For a clean review, reset the local database to the fictional fi
 ```sh
 supabase start --exclude studio,imgproxy,logflare,vector,storage-api,supavisor,mailpit,postgres-meta
 scripts/reset_seed.sh
-scripts/configure_local.sh
-(cd app && flutter pub get)
 ```
 
 Start the local call server and edge functions in a separate terminal. Keep it running through the call and wrap-up.
@@ -46,7 +44,7 @@ Use a separate terminal for each launcher and leave it running during the review
 | iOS | `scripts/ui_review.sh ios` | iPhone Simulator |
 | macOS | `scripts/ui_review.sh macos` | Native Mac window |
 
-Each target opens with **Teacher**, **Student** and **Parent** cards. Tap one to sign in immediately as Ustadha Amina, Ahmed or his parent Samira. Amina also teaches Maryam (hifz) and Zayd (reading). For a browser-only rehearsal, open the local URL in three tabs and pick a different role in each. Reloading a local review tab returns to the chooser. The fictional identities come from the [seed file](../supabase/seed.sql).
+Each launcher reads the running local stack and supplies its connection settings to Flutter automatically. Each target opens with **Teacher**, **Student** and **Parent** cards. Tap one to sign in immediately as Ustadha Amina, Ahmed or his parent Samira. Amina also teaches Maryam (hifz) and Zayd (reading). For a browser-only rehearsal, open the local URL in three tabs and pick a different role in each. Reloading a local review tab returns to the chooser. The fictional identities come from the [seed file](../supabase/seed.sql).
 
 ## Find the screens
 
