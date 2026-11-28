@@ -465,6 +465,23 @@ async function finish() {
           end.jitterMs.toFixed(1) + "ms final jitter");
       }
     }
+    stage = "toggle teacher camera with pupil and parent connected";
+    for (const enabled of [false, true]) {
+      await pages[0].evaluate(async (on) => {
+        await window.qaRoom.localParticipant.setCameraEnabled(on);
+      }, enabled);
+      await Promise.all(pages.slice(1).map(page => page.waitForFunction((on) => {
+        const teacher = [...window.qaRoom.remoteParticipants.values()]
+          .find(p => p.metadata === "teacher");
+        if (!teacher) return false;
+        const publications = [...teacher.trackPublications.values()];
+        const camera = publications.find(p => p.source === "camera");
+        const microphone = publications.find(p => p.source === "microphone");
+        return Boolean(camera && !camera.isMuted && camera.track) === on &&
+          Boolean(microphone && !microphone.isMuted && microphone.track);
+      }, enabled, {timeout: 15000})));
+    }
+    console.log("PASS both family clients observed teacher camera off/on while teacher audio stayed published");
     stage = "finish lesson";
     await finish();
     for (const page of pages)
