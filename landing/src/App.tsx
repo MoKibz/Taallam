@@ -5,6 +5,7 @@ import { ArrowDown } from 'lucide-react';
 import { DEMO_URL, pilotHref } from './config';
 import { Avatar, useInView, usePrefersReducedMotion } from './bits';
 import { Story, CHAPTERS } from './story/Story';
+import { Week } from './Week';
 import { ArrowRightIcon } from './icons/arrow-right';
 import { EyeOffIcon } from './icons/eye-off';
 import { MessageCircleXIcon } from './icons/message-circle-x';
@@ -115,23 +116,28 @@ function Rail({ active, mode }: { active: string | null; mode: 'side' | 'bar' })
 function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <h1 id="hero-title">{MESSAGE}</h1>
-      <p className="lede">
-        Madrasa is an app for mosque madrasas. The same teacher can hear a child read at home on the days between, mark the
-        words they find hard, and keep it all in one record that belongs to the child.
-      </p>
-      <div className="ctas">
-        <CtaLink href={DEMO_URL} kind="primary">Try the demo</CtaLink>
-        <CtaLink href={pilotHref} kind="quiet">Pilot with your madrasa</CtaLink>
+      <div className="hero-text">
+        <h1 id="hero-title">{MESSAGE}</h1>
+        <p className="lede">
+          Madrasa is an app for mosque madrasas. The same teacher can hear a child read at home on the days between, mark the
+          words they find hard, and keep it all in one record that belongs to the child.
+        </p>
+        <div className="ctas">
+          <CtaLink href={DEMO_URL} kind="primary">Try the demo</CtaLink>
+          <CtaLink href={pilotHref} kind="quiet">Pilot with your madrasa</CtaLink>
+        </div>
       </div>
-      <a className="follow" href="#sat">
-        <Avatar kind="car" />
-        <span>
-          <b>Follow Ahmed through one week</b>
-          <small>Ahmed is made up, like everyone on this page.</small>
-        </span>
-        <ArrowDown size={18} aria-hidden="true" className="follow-arrow" />
-      </a>
+      <div className="hero-side">
+        <Week />
+        <a className="follow" href="#sat">
+          <Avatar kind="car" />
+          <span>
+            <b>Follow Ahmed through the week</b>
+            <small>Ahmed is made up, like everyone on this page.</small>
+          </span>
+          <ArrowDown size={18} aria-hidden="true" className="follow-arrow" />
+        </a>
+      </div>
     </section>
   );
 }
