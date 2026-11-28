@@ -1,0 +1,8 @@
+[Unit]
+Description=Daily Madrasa demo backup
+[Timer]
+OnCalendar=*-*-* 03:20:00 UTC
+Persistent=true
+RandomizedDelaySec=5min
+[Install]
+WantedBy=timers.target
