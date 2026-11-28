@@ -39,6 +39,9 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: ^0.20.2
+  livekit_client: ^2.14.0
+  uuid: ^4.6.0
+  flutter_tts: ^4.2.5
 
 dev_dependencies:
   flutter_test:
@@ -62,6 +65,10 @@ flutter:
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
+  assets:
+    - assets/quran/
+    - assets/quran/pages/
+    - assets/quran/licenses/
   generate: true
   uses-material-design: true
 
