@@ -1,4 +1,6 @@
 import '../core/side_notice.dart';
+import 'register_pupil_row.dart';
+import '../profile/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -14,8 +16,10 @@ class RegisterScreen extends StatefulWidget {
     this.editable = true,
     this.embedded = false,
     this.revision = 0,
+    this.onPupil,
   });
   final bool editable, embedded;
+  final ValueChanged<Student>? onPupil;
   final int revision;
   @override
   State<RegisterScreen> createState() => _RegisterState();
@@ -30,7 +34,7 @@ class _RegisterState extends State<RegisterScreen> {
     final nextDate = DateTime(date.year, date.month, date.day + 1);
     return await client
         .from('sessions')
-        .select('*, students(full_name), attendance_edits(*)')
+        .select('*, students(*), attendance_edits(*)')
         .gte('started_at', date.toUtc().toIso8601String())
         .lt('started_at', nextDate.toUtc().toIso8601String())
         .order('started_at');
@@ -172,23 +176,11 @@ class _RegisterState extends State<RegisterScreen> {
             .map(AttendanceEdit.fromJson)
             .toList()
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    final pupil = row['students']['full_name'] as String;
+    final person = row['students'];
+    if (person is! Map<String, dynamic>) return Text(l.unavailable);
+    final pupil = Student.fromJson(person);
     final time = localTime(context, lesson.startedAt);
     final mode = lesson.mode == LessonMode.online ? l.onlineLesson : l.inPerson;
-    final choose = Wrap(
-      spacing: 8,
-      runSpacing: 4,
-      children: [
-        for (final value in Attendance.values)
-          ChoiceChip(
-            label: Text(attendanceLabel(l, value)),
-            selected: lesson.attendance == value,
-            onSelected: saving || !widget.editable
-                ? null
-                : (_) => correct(lesson, value),
-          ),
-      ],
-    );
     return Container(
       key: ValueKey(lesson.id),
       decoration: BoxDecoration(
@@ -201,36 +193,27 @@ class _RegisterState extends State<RegisterScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            LayoutBuilder(
-              builder: (context, space) {
-                if (space.maxWidth >= 680) {
-                  return Row(
-                    children: [
-                      SizedBox(width: 80, child: Text(time)),
-                      Expanded(
-                        flex: 2,
-                        child: Text(
-                          pupil,
-                          style: Theme.of(context).textTheme.titleMedium,
+            RegisterPupilRow(
+              pupil: pupil,
+              detail: '$time · $mode',
+              attendance: lesson.attendance,
+              onProfile: () => widget.onPupil != null
+                  ? widget.onPupil!(pupil)
+                  : Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ProfileScreen(
+                          student: pupil,
+                          role: widget.editable
+                              ? UserRole.teacher
+                              : UserRole.admin,
                         ),
                       ),
-                      Expanded(child: Text(mode)),
-                      Expanded(flex: 3, child: choose),
-                    ],
-                  );
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(pupil, style: Theme.of(context).textTheme.titleMedium),
-                    Text('$time · $mode'),
-                    const SizedBox(height: 8),
-                    choose,
-                  ],
-                );
-              },
+                    ),
+              onAttendance: !widget.editable || saving
+                  ? null
+                  : (v) => correct(lesson, v),
             ),
-            if (lesson.attendance == null) Text(l.unknownAttendance),
             if (changes.isNotEmpty)
               ExpansionTile(
                 tilePadding: EdgeInsets.zero,
