@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/profile_card.dart';
+import '../core/avatars.dart';
 import '../core/theme.dart';
 import '../l10n/provider_profile_strings.dart';
 import 'teaching_sample.dart';
@@ -126,15 +127,17 @@ class ProviderAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = Uri.tryParse(photo ?? '');
-    final icon = Icon(
-      individual ? Icons.person_outline_rounded : Icons.mosque_outlined,
-      color: context.colors.second,
-    );
+    final icon = Icon(Icons.mosque_outlined, color: context.colors.second);
     final valid =
         url != null &&
         url.scheme == 'https' &&
         url.host.isNotEmpty &&
         url.userInfo.isEmpty;
+    if (individual) {
+      return ExcludeSemantics(
+        child: TeacherAvatar(name: '', photoUrl: valid ? photo : null),
+      );
+    }
     return CircleAvatar(
       backgroundColor: context.colors.secondSoft,
       child: valid

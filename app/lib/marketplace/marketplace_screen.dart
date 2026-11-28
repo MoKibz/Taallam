@@ -319,16 +319,11 @@ class _FamilyMarketplaceState extends State<_FamilyMarketplace> {
                                         ),
                                       ),
                                       child: ShellRow(
-                                        leading: CircleAvatar(
-                                          backgroundColor:
-                                              context.colors.accentSoft,
-                                          foregroundColor:
-                                              context.colors.accent,
-                                          child: Icon(
-                                            provider['kind'] == 'individual'
-                                                ? Icons.person_outline
-                                                : Icons.school_outlined,
-                                          ),
+                                        leading: ProviderAvatar(
+                                          photo:
+                                              provider['photo_url'] as String?,
+                                          individual:
+                                              provider['kind'] == 'individual',
                                         ),
                                         title: provider['name'] as String,
                                         subtitle: [
