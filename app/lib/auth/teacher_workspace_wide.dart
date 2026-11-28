@@ -2,7 +2,6 @@ part of 'teacher_workspace.dart';
 
 extension _TeacherWide on _TeacherState {
   Widget desktop(_WorkspaceData d) => Scaffold(
-    backgroundColor: context.colors.surface,
     body: SafeArea(
       child: Row(
         children: [
