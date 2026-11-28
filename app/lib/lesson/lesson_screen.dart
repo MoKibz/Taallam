@@ -19,6 +19,7 @@ import '../profile/record_word.dart';
 import '../quran/quran_page.dart';
 import '../quran/references.dart';
 import 'call_panel.dart';
+import 'teacher_page_swipe.dart';
 import 'lesson_channel.dart';
 import 'mark_sheet.dart';
 import 'wrap_up_sheet.dart';
@@ -52,6 +53,7 @@ class _LessonScreenState extends State<LessonScreen> {
   late final media = widget.media ?? LessonMediaControls();
   Timer? chromeTimer;
   bool chrome = true;
+  bool readerZoomed = false;
   String? teacherName;
   List<String> repeats = [];
   Offset wordPosition = Offset.zero;
@@ -362,7 +364,11 @@ class _LessonScreenState extends State<LessonScreen> {
             final pages = QuranData.availablePagesFor(s.mushafLayout);
             final idx = pages.indexOf(page.page);
             VoidCallback? turn(int step) =>
-                !busy && idx + step >= 0 && idx + step < pages.length
+                isTeacher &&
+                    !busy &&
+                    idx >= 0 &&
+                    idx + step >= 0 &&
+                    idx + step < pages.length
                 ? () => perform(() => channel.setPage(pages[idx + step]))
                 : null;
             final next = IconButton(
@@ -396,36 +402,43 @@ class _LessonScreenState extends State<LessonScreen> {
               ),
             );
             final marks = l.lessonMarkCount(page.marks.length);
-            final reader = Listener(
-              behavior: HitTestBehavior.opaque,
-              onPointerDown: (e) {
-                wordPosition = e.position;
-                showChrome();
-              },
-              child: ColoredBox(
-                color: context.colors.quranPage,
-                child: QuranPage(
-                  page: page.page,
-                  layout: s.mushafLayout,
-                  hidden: page.hidden && !isTeacher,
-                  highlights: {
-                    if (isTeacher)
-                      for (final word in repeats) word: WordHighlight.repeated,
-                    if (page.from != null) page.from!: WordHighlight.start,
-                    if (page.to != null) page.to!: WordHighlight.end,
-                    for (final m in page.marks.values)
-                      m['word_id']
-                          as String: isTeacher && repeats.contains(m['word_id'])
-                          ? WordHighlight.repeated
-                          : WordHighlight.mistake,
-                    if (selecting && first != null) first!: WordHighlight.start,
-                  },
-                  onWordTap: isTeacher ? wordTapped : null,
-                  onMarkSelection: isTeacher && !busy ? markSelection : null,
-                  onSetReadingRange: isTeacher && !busy
-                      ? (start, end) =>
-                            perform(() => channel.setRange(start, end))
-                      : null,
+            final reader = TeacherPageSwipe(
+              canTurn: () => isTeacher && !readerZoomed && !busy && !selecting,
+              onTurn: (step) => turn(step)?.call(),
+              child: Listener(
+                behavior: HitTestBehavior.opaque,
+                onPointerDown: (e) {
+                  wordPosition = e.position;
+                  showChrome();
+                },
+                child: ColoredBox(
+                  color: context.colors.quranPage,
+                  child: QuranPage(
+                    page: page.page,
+                    layout: s.mushafLayout,
+                    hidden: page.hidden && !isTeacher,
+                    highlights: {
+                      if (isTeacher)
+                        for (final word in repeats)
+                          word: WordHighlight.repeated,
+                      if (page.from != null) page.from!: WordHighlight.start,
+                      if (page.to != null) page.to!: WordHighlight.end,
+                      for (final m in page.marks.values)
+                        m['word_id'] as String:
+                            isTeacher && repeats.contains(m['word_id'])
+                            ? WordHighlight.repeated
+                            : WordHighlight.mistake,
+                      if (selecting && first != null)
+                        first!: WordHighlight.start,
+                    },
+                    onZoomChanged: (zoomed) => readerZoomed = zoomed,
+                    onWordTap: isTeacher ? wordTapped : null,
+                    onMarkSelection: isTeacher && !busy ? markSelection : null,
+                    onSetReadingRange: isTeacher && !busy
+                        ? (start, end) =>
+                              perform(() => channel.setRange(start, end))
+                        : null,
+                  ),
                 ),
               ),
             );
