@@ -53,7 +53,9 @@ enum _Section {
 }
 
 /// The Students chips: every pupil, a learning track, or the needs-help list.
-enum StudentFilter { all, reading, hifz, help }
+enum StudentFilter { all, reading, hifz, help, scheduled }
+
+enum StudentSort { name, nextLesson, recentLesson }
 
 /// Pupils whose name contains [query] and who fit [filter]. A pupil on both
 /// tracks shows under Reading and Hifz; [flagged] holds the needs-help ids.
@@ -62,17 +64,52 @@ List<Student> filterPupils(
   String query = '',
   StudentFilter filter = StudentFilter.all,
   Set<String> flagged = const {},
+  StudentSort sort = StudentSort.name,
+  Map<String, DateTime> upcoming = const {},
+  Map<String, DateTime> recent = const {},
 }) {
   final q = query.trim().toLowerCase();
-  return pupils.where((s) {
+  final result = pupils.where((s) {
     if (!s.fullName.toLowerCase().contains(q)) return false;
     return switch (filter) {
       StudentFilter.all => true,
       StudentFilter.reading => s.track != StudentTrack.hifz,
       StudentFilter.hifz => s.track != StudentTrack.reading,
       StudentFilter.help => flagged.contains(s.id),
+      StudentFilter.scheduled => upcoming.containsKey(s.id),
     };
   }).toList();
+  result.sort((a, b) {
+    if (sort != StudentSort.name) {
+      final dates = sort == StudentSort.nextLesson ? upcoming : recent;
+      final first = dates[a.id], second = dates[b.id];
+      if (first == null && second != null) return 1;
+      if (second == null && first != null) return -1;
+      if (first != null && second != null) {
+        final order = sort == StudentSort.nextLesson
+            ? first.compareTo(second)
+            : second.compareTo(first);
+        if (order != 0) return order;
+      }
+    }
+    final order = a.fullName.toLowerCase().compareTo(b.fullName.toLowerCase());
+    return order == 0 ? a.id.compareTo(b.id) : order;
+  });
+  return result;
+}
+
+/// The store returns newest first. Preserve that order in each pupil's timeline.
+Map<String, List<FamilyMessage>> pupilUpdateThreads(
+  Iterable<FamilyMessage> messages,
+  MessageStatus status,
+) {
+  final threads = <String, List<FamilyMessage>>{};
+  for (final item in messages) {
+    if (item.message.status == status) {
+      (threads[item.message.studentId] ??= []).add(item);
+    }
+  }
+  return threads;
 }
 
 class TeacherWorkspace extends StatefulWidget {
@@ -118,6 +155,7 @@ class _TeacherState extends State<TeacherWorkspace>
   int registerRevision = 0;
   String? chosen, chosenUpdate;
   String search = '';
+  StudentSort studentSort = StudentSort.name;
   StudentFilter studentFilter = StudentFilter.all;
   bool sent = false, openingReview = false;
   AppLocalizations get l => AppLocalizations.of(context)!;
@@ -276,8 +314,7 @@ class _TeacherState extends State<TeacherWorkspace>
   void nav(_Section dest) {
     setState(() {
       tab = dest;
-      search = '';
-      studentFilter = StudentFilter.all;
+      if (dest == _Section.updates) chosenUpdate = null;
       future = load();
     });
   }
@@ -287,12 +324,25 @@ class _TeacherState extends State<TeacherWorkspace>
       setState(() => studentFilter = value);
 
   /// Pupils matching the search box and the chosen chip.
-  List<Student> visiblePupils(_WorkspaceData d) => filterPupils(
-    widget.pupils,
-    query: search,
-    filter: studentFilter,
-    flagged: {for (final f in d.flags) f['id'] as String},
-  );
+  List<Student> visiblePupils(_WorkspaceData d) {
+    final recent = <String, DateTime>{};
+    for (final lesson in d.sessions) {
+      if (lesson.endedAt != null) {
+        recent.putIfAbsent(lesson.studentId, () => lesson.startedAt);
+      }
+    }
+    return filterPupils(
+      widget.pupils,
+      query: search,
+      filter: studentFilter,
+      flagged: {for (final f in d.flags) f['id'] as String},
+      sort: studentSort,
+      upcoming: d.nextLessons,
+      recent: recent,
+    );
+  }
+
+  void sortPupils(StudentSort value) => setState(() => studentSort = value);
 
   Widget studentChips({EdgeInsetsGeometry? padding}) => ChipRow<StudentFilter>(
     padding: padding ?? const EdgeInsets.symmetric(horizontal: MadrasaSpace.lg),
@@ -303,6 +353,10 @@ class _TeacherState extends State<TeacherWorkspace>
       ChipItem(StudentFilter.reading, l.reading),
       ChipItem(StudentFilter.hifz, l.hifz),
       ChipItem(StudentFilter.help, l.needsHelp),
+      ChipItem(
+        StudentFilter.scheduled,
+        TeacherToolsStrings.of(context).scheduled,
+      ),
     ],
   );
 
@@ -405,7 +459,7 @@ class _TeacherState extends State<TeacherWorkspace>
     sent = value;
     chosenUpdate = null;
   });
-  void selectUpdate(String id) => setState(() => chosenUpdate = id);
+  void selectUpdate(String? id) => setState(() => chosenUpdate = id);
   Future<void> open(Widget screen) async {
     await Navigator.of(
       context,

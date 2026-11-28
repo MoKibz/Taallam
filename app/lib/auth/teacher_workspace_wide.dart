@@ -132,6 +132,27 @@ extension _TeacherWide on _TeacherState {
             initialValue: search,
             onChanged: filter,
             decoration: InputDecoration(
+              suffixIcon: PopupMenuButton<StudentSort>(
+                icon: const Icon(LucideIcons.listFilter, size: 19),
+                tooltip: TeacherToolsStrings.of(context).sort,
+                initialValue: studentSort,
+                onSelected: sortPupils,
+                itemBuilder: (context) {
+                  final text = TeacherToolsStrings.of(context);
+                  return [
+                    for (final entry in [
+                      (StudentSort.name, text.byName),
+                      (StudentSort.nextLesson, text.nextLesson),
+                      (StudentSort.recentLesson, text.recent),
+                    ])
+                      CheckedPopupMenuItem(
+                        value: entry.$1,
+                        checked: studentSort == entry.$1,
+                        child: Text(entry.$2),
+                      ),
+                  ];
+                },
+              ),
               prefixIcon: const Icon(LucideIcons.search, size: 20),
               hintText: l.twSearch,
               contentPadding: const EdgeInsets.symmetric(

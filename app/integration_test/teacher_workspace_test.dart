@@ -83,6 +83,7 @@ void main() {
     await wait(find.byType(RegisterScreen));
     await tap(find.text('Updates').first);
     await wait(find.text('Drafts'));
+    await wait(find.text('Review parent update'));
     await tap(find.text('Today').first);
     await view(const Size(390, 844));
     await wait(find.byType(FloatingNavBar));
@@ -111,7 +112,7 @@ void main() {
     await capture('quran-reader');
     await tester.pageBack();
     await tester.pump(const Duration(milliseconds: 350));
-    await tap(find.byTooltip('More'));
+    await tap(find.text('Today').first);
     await tap(find.text('Register').last);
     await wait(find.byType(RegisterScreen));
     await db.auth.signOut();

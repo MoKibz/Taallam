@@ -546,50 +546,30 @@ extension _TeacherPhone on _TeacherState {
       );
 
   Widget updates(_WorkspaceData d) {
-    final msgs = d.updates.where(
-      (m) => sent
-          ? m.message.status == MessageStatus.sent
-          : m.message.status == MessageStatus.draft,
+    final threads = pupilUpdateThreads(
+      d.updates,
+      sent ? MessageStatus.sent : MessageStatus.draft,
     );
-    final selected =
-        msgs.where((m) => m.message.id == chosenUpdate).firstOrNull ??
-        msgs.firstOrNull;
+    final selectedId = threads.containsKey(chosenUpdate)
+        ? chosenUpdate
+        : wide
+        ? threads.keys.firstOrNull
+        : null;
+    final selected = pupil(selectedId);
     final rows = [
-      for (final m in msgs)
-        if (pupil(m.message.studentId) case final s?)
+      for (final thread in threads.entries)
+        if (pupil(thread.key) case final s?)
           ShellRow(
-            key: ValueKey(m.message.id),
+            key: ValueKey(s.id),
             leading: PupilAvatar(student: s, size: 40),
             title: s.fullName,
-            subtitle: localDay(context, m.message.createdAt),
-            selected: wide && selected?.message.id == m.message.id,
-            onTap: () => wide
-                ? selectUpdate(m.message.id)
-                : sent
-                ? open(
-                    Scaffold(
-                      body: SafeArea(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            ScreenHeader(back: true, title: s.fullName),
-                            Expanded(
-                              child: ListView(
-                                padding: const EdgeInsets.fromLTRB(
-                                  MadrasaSpace.lg,
-                                  MadrasaSpace.sm,
-                                  MadrasaSpace.lg,
-                                  MadrasaSpace.xl,
-                                ),
-                                children: [SentUpdate(message: m.message)],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  )
-                : review(m),
+            subtitle: localDay(context, thread.value.first.message.createdAt),
+            trailing: Text(
+              '${thread.value.length}',
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+            selected: wide && selected == s,
+            onTap: () => selectUpdate(s.id),
           ),
     ];
     final side = wide ? MadrasaSpace.sm : MadrasaSpace.lg;
@@ -628,37 +608,89 @@ extension _TeacherPhone on _TeacherState {
         ),
       ],
     );
-    if (!wide || selected == null) return list;
-    final s = pupil(selected.message.studentId);
-    if (s == null) return list;
+    if (selected == null) return list;
+    final items = threads[selected.id]!;
+    final detail = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: side,
+            vertical: MadrasaSpace.sm,
+          ),
+          child: Row(
+            children: [
+              if (!wide)
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  icon: const Icon(LucideIcons.arrowLeftDir),
+                  onPressed: () => selectUpdate(null),
+                ),
+              PupilAvatar(student: selected, size: 36),
+              const SizedBox(width: MadrasaSpace.md),
+              Expanded(
+                child: Text(
+                  selected.fullName,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Divider(),
+        Expanded(
+          child: ListView.separated(
+            key: PageStorageKey((selected.id, sent)),
+            padding: EdgeInsets.fromLTRB(
+              MadrasaSpace.lg,
+              MadrasaSpace.md,
+              MadrasaSpace.lg,
+              bottomSpace(),
+            ),
+            itemCount: items.length,
+            separatorBuilder: (_, _) => const Padding(
+              padding: EdgeInsets.symmetric(vertical: MadrasaSpace.md),
+              child: Divider(),
+            ),
+            itemBuilder: (context, index) {
+              final item = items[index];
+              return Column(
+                key: ValueKey(item.message.id),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  small(
+                    '${localDay(context, item.message.createdAt)} · ${localTime(context, item.message.createdAt)}',
+                  ),
+                  const SizedBox(height: MadrasaSpace.sm),
+                  if (sent)
+                    SentUpdate(message: item.message)
+                  else
+                    _DraftPreview(
+                      student: selected,
+                      item: item,
+                      onReview: () => review(item),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    );
+    if (!wide) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) selectUpdate(null);
+        },
+        child: detail,
+      );
+    }
     return Row(
       children: [
         SizedBox(width: 280, child: list),
         const VerticalDivider(width: 1),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(MadrasaSpace.xl),
-            children: [
-              Text(
-                s.fullName,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: MadrasaSpace.lg),
-              if (sent)
-                SentUpdate(
-                  key: ValueKey((selected.message.id, sent)),
-                  message: selected.message,
-                )
-              else
-                _DraftPreview(
-                  key: ValueKey((selected.message.id, sent)),
-                  student: s,
-                  item: selected,
-                  onReview: () => review(selected),
-                ),
-            ],
-          ),
-        ),
+        Expanded(child: detail),
       ],
     );
   }
@@ -666,7 +698,6 @@ extension _TeacherPhone on _TeacherState {
 
 class _DraftPreview extends StatefulWidget {
   const _DraftPreview({
-    super.key,
     required this.student,
     required this.item,
     required this.onReview,

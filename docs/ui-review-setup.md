@@ -54,8 +54,8 @@ The app routes are `/signin`, `/` (the signed-in home), and `/invite/:code` (fam
 |---|---|
 | Teacher home and wide layout | Sign in as Amina. **Today** shows pupils, lesson actions and **Needs you**. Make the Mac or browser window at least 840 logical pixels wide to see the sidebar. Below that width, **Today**, **Students** and **Updates** move to the bottom bar. |
 | Students and pupil record | **Students → Ahmed** opens his reading record, recent lesson, practice and history. On a wide window the record appears beside the list. On a phone it opens a separate screen. Select **Maryam → Hifz** for her memorisation work. |
-| Register | On a wide window select **Register** in the sidebar. On a narrow window use **More → Register**. Today's seeded entries include Ahmed's late arrival and Maryam's absence. |
-| Teacher updates | **Updates → Drafts** shows messages awaiting review. Open **Review parent update**, inspect the full and simple wording, then **Approve** to release it to the family. **Updates → Sent** shows approved messages. |
+| Register | On a wide window select **Register** in the sidebar. On a narrow window use **Today → Register**. Today's seeded entries include Ahmed's late arrival and Maryam's absence. |
+| Teacher updates | **Updates → Drafts** groups pending messages by pupil. Select a pupil to read their timeline. Open **Review parent update**, inspect the full and simple wording, then **Approve** to release it to the family. **Updates → Sent** shows approved messages. |
 | Pupil home and reader | Open Ahmed's account. **Read** opens his assigned passage. A printed word under **Go over** opens that word for practice. The avatar's **Options → Quran reader** opens the standalone reader. Tap the page to reveal the controls, then **English** to show the verse translation. |
 | Parent home and updates | Open Samira's account. **Last six lessons** shows Ahmed's attendance. **Latest update → Full / Simple** switches between versions of his approved message. Pull down to refresh after a teacher approves another update. |
 
@@ -81,7 +81,7 @@ To replay from the original data, end the active lesson, close the review client
 
 To run alongside another review build, use `MADRASA_REVIEW_PORT=5182 scripts/ui_review.sh web` and open http://localhost:5182. Apply pending local migrations with `supabase migration up --local` before starting. A fresh seed includes one fictional published monthly listing.
 
-1. In the Teacher tab, use **More → Invite a family** and enter a fictional name, track and the guardian email for the Parent role card from the seed. Copy the family invitation link. Open it in another tab and select **Parent**.
+1. In the Teacher tab, use **Students → Invite a family** and enter a fictional name, track and the guardian email for the Parent role card from the seed. Copy the family invitation link. Open it in another tab and select **Parent**.
 2. Change a field and tap **Save progress**. Close the tab and reopen the link, or sign in as the same guardian and choose **Options → Accept invitation** to resume. Check the details, give consent and tap **Complete signup**. Reopen the same link to see the receipt.
 3. From the Parent home, **Options → Find a madrasa** starts with the selected child. Use **Add a pupil** to try an unenrolled sibling. Open **Al-Noor Madrasa**, read its monthly rate and reviews and request a place. As Teacher, **More → Joining requests** lets you assign a teacher and accept, or decline. The organiser manages the listing in the requests workspace.
 4. For an enrolled pupil, open **Enrolment**. **Request to leave** starts the administrative process. **Stop lessons now** immediately ends teaching access and can be used independently. For support, the screen provides a reference to share with the family's usual contact. The responsible teacher can use **More → Departure requests** to confirm. Open the marketplace again for the same child to see listings.
