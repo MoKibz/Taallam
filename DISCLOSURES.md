@@ -6,12 +6,6 @@ Hackathon rule: teams must disclose prior work and public libraries. Add a row w
 
 - Planning documents in `docs/` and the flow chart, written before the build day. No app code was written before the event.
 
-## Libraries, data and services
-
-| Name | Used for | Licence | Added by / when |
-|---|---|---|---|
-| _example: livekit_client_ | _calls_ | _Apache-2.0_ | _B2, Sat_ |
-
 ## Foundation
 
 | Name | Purpose | Licence |
@@ -40,3 +34,15 @@ Package versions and transitive dependencies are recorded in the application loc
 | uuid | Generate client mark and lesson IDs | MIT |
 | supabase-js | Server-side identity management in the pupil device-code exchange | MIT |
 | flutter_tts | Parent updates read aloud using device voices | MIT |
+
+## Hosted demo and verification
+
+| Name | Purpose | Licence |
+|---|---|---|
+| Supabase self-host distribution and Edge Runtime | Backend deployment and functions | Apache-2.0 (distribution), MIT (Edge Runtime) |
+| Supabase Auth and Realtime | Authentication and shared lesson events | MIT (Auth), Apache-2.0 (Realtime) |
+| PostgREST | Database API | MIT |
+| nginx | HTTPS and service routing | BSD-2-Clause |
+| PyYAML and Docker Compose | Prepare and run the isolated demo services | MIT and Apache-2.0 |
+| Playwright, LiveKit JavaScript SDK, esbuild | Browser and media verification with fictional participants | Apache-2.0, Apache-2.0 and MIT |
+| OVHcloud and Cloudflare DNS | Demo hosting and domain routing | Hosted services under their provider terms |

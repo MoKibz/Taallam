@@ -1,0 +1,20 @@
+# Hosted invitation demo
+
+The Flutter website and native demo clients use the same Supabase and LiveKit stack. The web gate issues an eight-hour, secure invitation cookie. Native clients built with DEMO_INVITATION=true exchange the invitation at the same origin. The family and teaching workspaces each require a signed-in account.
+
+## Prepare a fresh installation
+
+1. Check out the official Supabase repository at c78476711ef19446886630cfdf6c2a74e3912e02. From this repository run `uv run --with PyYAML python deploy/demo/prepare.py /path/to/supabase /private/new-stack`. The output is **private**. It includes the database, signing, media and fictional-account credentials. Each new invocation creates a new identity for a fresh installation.
+2. Install the generated stack into a dedicated directory on the host. Keep it owner-only and keep the generated client.env and accounts.txt on the operator's computer. The parent directory of the static site must allow the web worker to traverse it. Install the static site in a sibling directory. Use the [ingress instructions](ingress/README.md) for the independent invitation secret and web configuration.
+3. Run `docker compose -f compose.json up -d` in the stack directory. Wait for healthy database, auth, edge and realtime services. Verify `auth.users` and `realtime.messages` exist in the new database. Apply the numbered migrations in order using psql with ON_ERROR_STOP inside one transaction. Run the generated seed.sql only on the new, empty demo database, then notify PostgREST to reload its schema.
+4. Build the website from app with `flutter build web --release -t lib/main_demo.dart --base-href /app/ --no-web-resources-cdn --dart-define-from-file=/private/new-stack/client.env`. Serve the contents of build/web inside the gated /app/ route. Use the teacher and family links on the gated landing page in independent browser profiles.
+5. Build the native clients with the same client.env plus `--dart-define=DEMO_INVITATION=true`. Use lib/main_teacher.dart for Mac and lib/main_family.dart for phones. The keys embedded in the app are the public client key and endpoint only.
+6. Run the ingress regression checks, seed role checks, a complete lesson from independent clients and a cross-network media test. Check both the new student's access and the former teacher's access after a transfer. See the root README for the local regression scripts.
+
+Loopback ports 18440 and 18441 serve the API and call signaling. Loopback port 18442 serves the invitation. LiveKit advertises UDP 18448 and TCP 18449 for negotiated media. Review the origin and port mapping before moving to another host. Public signup is disabled for the hosted demo.
+
+## Maintenance
+
+Back up the database, uploaded assets, access policy and private credentials before changes. Preserve the existing deployment environment when updating an installation. Copy new migrations only, apply them under transaction and validate older clients. Rebuild releases before the embedded demo public token expires (one year from preparation). The database has no public host port.
+
+To suspend the demo, disable this site's vhost using the ingress rollback instructions, then stop only its compose project. Keep its volumes for restoration. After restoring, verify authentication, row access, shared marking and lesson completion.

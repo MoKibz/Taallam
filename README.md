@@ -14,18 +14,19 @@ An app that connects madrasas and Quran teachers with students online, in the UK
 | `DISCLOSURES.md` | Every library and data source used, with its licence |
 | `app/` | Flutter app (created in batch B0) |
 | `supabase/` | Database migrations, seed data, edge functions (created in batch B0) |
-| `assets/quran/` | Quran text, layout, fonts, translation, word meanings (added in batch B1) |
+| `app/assets/quran/` | Licensed Madani pages, word coordinates, English verse translations and notices |
 
 ## Status
 
-Planning docs only. No app code yet. Built for the Mosque & Madrassah Hackathon, 27–29 November 2026, track **Madrassah Next**.
+Flutter runs the teacher workspace on macOS and the family workspace on iOS and Android. The invitation-only browser edition exposes both roles. The [product brief](BRIEF.md) describes the working lessons and pilot limits.
 
 ## Run the local demo
 
 Start Docker (on this Mac use `colima start --profile madrasa`), install the Supabase CLI and Flutter, and run these from the repository root:
 
 ```sh
-supabase start
+docker context use colima-madrasa
+supabase start --exclude studio,imgproxy,logflare,vector,storage-api,supavisor,mailpit,postgres-meta
 scripts/reset_seed.sh
 scripts/configure_local.sh
 python3 scripts/test_seed_auth.py
@@ -33,6 +34,8 @@ cd app
 flutter pub get
 flutter run -d macos --dart-define-from-file=.env
 ```
+
+Run `scripts/serve_calls_local.sh` in a second terminal for online calls and device-code exchange. In-person lessons use the same marking tools.
 
 For Family, use an iOS simulator in place of macos. Android emulators reach the development machine at 10.0.2.2 instead of 127.0.0.1. Physical devices need a reachable backend. Keep all demonstrator accounts on an isolated demo backend. Accounts include amina@madrasa.test, ahmed@madrasa.test and ahmed.parent@madrasa.test. Demo password: `Madrasa-Demo-2026!`. The seed reset replaces the local project's demo data.
 

@@ -28,7 +28,7 @@ class PlatformRepositories {
         .select('*, assignments!inner(teacher_id,ended_at)')
         .eq('assignments.teacher_id', teacherId)
         .isFilter('assignments.ended_at', null)
-        .order('full_name');
+        .order('full_name', ascending: true);
     return rows.map(Student.fromJson).toList();
   }
 

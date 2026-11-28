@@ -25,7 +25,10 @@ final _homeProvider = FutureProvider.autoDispose
       if (profile == null) return (null, <Student>[]);
       final pupils = profile.role == UserRole.teacher
           ? await repo.studentsForTeacher(id)
-          : (await db.from('students').select().order('full_name'))
+          : (await db
+                    .from('students')
+                    .select()
+                    .order('full_name', ascending: true))
                 .map(Student.fromJson)
                 .toList();
       return (profile, pupils);

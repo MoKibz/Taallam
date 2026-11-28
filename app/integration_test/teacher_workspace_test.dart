@@ -27,7 +27,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(target, findsWidgets);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 220));
     }
 
     Future<void> capture(String stem) async {
@@ -51,20 +51,23 @@ void main() {
     await wait(find.text('Maryam'));
     await capture('teacher-workspace');
     final reader = find.widgetWithText(OutlinedButton, 'Quran reader');
-    await tester.ensureVisible(reader);
-    await tester.pumpAndSettle();
+    if (reader.hitTestable().evaluate().isEmpty) {
+      await tester.ensureVisible(reader);
+    }
+    await tester.pump(const Duration(milliseconds: 250));
+    debugPrint('Opening reader');
     await tester.tap(reader.hitTestable());
     await wait(find.byKey(const ValueKey('quran-word-1:1:1')));
     await capture('quran-reader');
     await tester.pageBack();
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 350));
     final reg = find.widgetWithText(OutlinedButton, 'Register');
-    await tester.ensureVisible(reg);
-    await tester.pumpAndSettle();
+    if (reg.hitTestable().evaluate().isEmpty) await tester.ensureVisible(reg);
+    await tester.pump(const Duration(milliseconds: 250));
     await tester.tap(reg.hitTestable());
     await wait(find.text('Register'));
     await tester.pageBack();
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 350));
     await db.auth.signOut();
   });
 }
