@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
   try {
     const response = await fetch(
       "https://apis.quran.foundation/content/api/v4/verses/by_page/" + page +
-        "?language=en&words=true&translations=131&per_page=50",
+        "?language=en&words=true&translations=20&per_page=50",
       {
         headers: {
           "User-Agent": "Madhouse/1.0 (+https://madrasa.khubaib.me)",
@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
       }
       const translation = verse.translations?.find((
         t: { resource_id: number },
-      ) => t.resource_id === 131);
+      ) => t.resource_id === 20);
       if (translation?.text) {
         translations[verse.verse_key] = translation.text.replace(
           /<sup\b[^>]*>[\s\S]*?<\/sup>/gi,

@@ -48,4 +48,4 @@ Package versions and transitive dependencies are recorded in the application loc
 | Playwright, LiveKit JavaScript SDK, esbuild | Browser and media verification with fictional participants | Apache-2.0, Apache-2.0 and MIT |
 | OVHcloud and Cloudflare DNS | Demo hosting and domain routing | Hosted services under their provider terms |
 
-Quran Foundation Content API supplies online English word meanings and the Dr. Mustafa Khattab translation (resource 131) under the [Developer Terms](https://api-docs.quran.com/legal/developer-terms/). API responses remain transient and are excluded from source control.
+Quran Foundation Content API supplies online English word meanings and the Saheeh International translation (resource 20) under the [Developer Terms](https://api-docs.quran.com/legal/developer-terms/). API responses remain transient and are excluded from source control.

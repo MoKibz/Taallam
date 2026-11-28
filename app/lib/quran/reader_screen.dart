@@ -361,7 +361,7 @@ class _Translations extends StatelessWidget {
                   padding: const EdgeInsets.all(12),
                   child: Text(
                     complete
-                        ? 'Quran Foundation · The Clear Quran, Dr. Mustafa Khattab'
+                        ? 'Quran Foundation · Saheeh International'
                         : labels.quranTranslationCredit,
                   ),
                 ),
