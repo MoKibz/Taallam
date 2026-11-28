@@ -66,7 +66,7 @@ void main() {
             WordHighlight.mistake,
           );
           expect(
-            find.descendant(of: overlay, matching: find.text('3')),
+            find.descendant(of: overlay, matching: find.text('×3')),
             findsOneWidget,
           );
         },

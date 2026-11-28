@@ -9,11 +9,13 @@ class PrintedArt extends StatelessWidget {
     super.key,
     required this.page,
     this.background,
+    this.inkOnly = false,
     this.layout = MushafLayout.madani15,
   });
   final MushafLayout layout;
   final int page;
   final Color? background;
+  final bool inkOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +23,7 @@ class PrintedArt extends StatelessWidget {
     final paper = background ?? context.colors.quranPage;
     if (layout == MushafLayout.indopak15) {
       return ColoredBox(
-        color: paper,
+        color: inkOnly ? Colors.transparent : paper,
         child: FutureBuilder<PrintedPage>(
           future: QuranData.page(page, layout),
           builder: (context, snapshot) => snapshot.hasData
@@ -31,28 +33,53 @@ class PrintedArt extends StatelessWidget {
       );
     }
     return ColorFiltered(
-      colorFilter: ColorFilter.matrix([
-        paper.r - ink.r,
-        0,
-        0,
-        0,
-        ink.r * 255,
-        0,
-        paper.g - ink.g,
-        0,
-        0,
-        ink.g * 255,
-        0,
-        0,
-        paper.b - ink.b,
-        0,
-        ink.b * 255,
-        0,
-        0,
-        0,
-        1,
-        0,
-      ]),
+      colorFilter: ColorFilter.matrix(
+        inkOnly
+            ? [
+                0,
+                0,
+                0,
+                0,
+                ink.r * 255,
+                0,
+                0,
+                0,
+                0,
+                ink.g * 255,
+                0,
+                0,
+                0,
+                0,
+                ink.b * 255,
+                -1,
+                0,
+                0,
+                1,
+                0,
+              ]
+            : [
+                paper.r - ink.r,
+                0,
+                0,
+                0,
+                ink.r * 255,
+                0,
+                paper.g - ink.g,
+                0,
+                0,
+                ink.g * 255,
+                0,
+                0,
+                paper.b - ink.b,
+                0,
+                ink.b * 255,
+                0,
+                0,
+                0,
+                1,
+                0,
+              ],
+      ),
       child: Image.asset(
         QuranData.imageAsset(page),
         fit: BoxFit.fill,
