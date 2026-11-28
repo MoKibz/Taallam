@@ -1,8 +1,6 @@
 import '../core/side_notice.dart';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/request_list.dart';
@@ -12,6 +10,7 @@ import '../core/theme.dart';
 import '../l10n/marketplace_strings.dart';
 import '../l10n/family_marketplace_strings.dart';
 import 'provider_profile.dart';
+import 'provider_price.dart';
 import '../l10n/app_localizations.dart';
 import '../parent/leave_screen.dart';
 import 'provider_editor.dart';
@@ -47,9 +46,19 @@ List<RowData> _rows(dynamic value) => (value as List)
     .map((row) => Map<String, dynamic>.from(row as Map))
     .toList();
 
-String _money(int minor, String currency, String locale) {
-  final format = NumberFormat.simpleCurrency(name: currency, locale: locale);
-  return format.format(minor / math.pow(10, format.decimalDigits ?? 2));
+String? _requestedOffer(BuildContext context, RowData request) {
+  final name = request['programme_title'] as String?;
+  final rate = request['rate_minor'] as int?;
+  final currency = request['currency'] as String?;
+  if (rate == null || currency == null) return name;
+  final price = formatProviderPrice(
+    request,
+    Localizations.localeOf(context).toString(),
+  );
+  return [
+    ?name,
+    '$price ${MarketplaceStrings.of(context).monthly}',
+  ].join(' · ');
 }
 
 class _FamilyMarketplace extends StatefulWidget {
@@ -175,9 +184,11 @@ class _FamilyMarketplaceState extends State<_FamilyMarketplace> {
     final pupil = pupils?.where((p) => p['id'] == selected).firstOrNull;
     final enrolled =
         enrolments.isNotEmpty || history.any((a) => a['ended_at'] == null);
-    final pending = requests.any(
-      (r) => r['org_id'] == school['org_id'] && r['status'] == 'pending',
-    );
+    final pending = requests
+        .where(
+          (r) => r['org_id'] == school['org_id'] && r['status'] == 'pending',
+        )
+        .firstOrNull;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => _SchoolDetail(
@@ -324,7 +335,7 @@ class _FamilyMarketplaceState extends State<_FamilyMarketplace> {
                                           provider['kind'] == 'individual'
                                               ? copy.teacher
                                               : copy.madrasa,
-                                          '${_money(provider['rate_minor'] as int, provider['currency'] as String, locale)} ${l.monthly}',
+                                          '${formatProviderPrice(provider, locale)} ${l.monthly}',
                                         ].join(' · '),
                                         trailing: const Icon(
                                           Icons.chevron_right,
@@ -415,11 +426,23 @@ class _FamilyMarketplaceState extends State<_FamilyMarketplace> {
                                                   as String? ??
                                               l.requests,
                                         ),
-                                        subtitle: Text(
-                                          _status(
-                                            l,
-                                            request['status'] as String,
-                                          ),
+                                        subtitle: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              _status(
+                                                l,
+                                                request['status'] as String,
+                                              ),
+                                            ),
+                                            if (_requestedOffer(
+                                                  context,
+                                                  request,
+                                                )
+                                                case final String summary)
+                                              Text(summary),
+                                          ],
                                         ),
                                       ),
                                   ],
@@ -551,7 +574,8 @@ class _SchoolDetail extends StatefulWidget {
   final SupabaseClient client;
   final RowData school;
   final RowData? pupil;
-  final bool parent, enrolled, pending, eligibilityKnown;
+  final bool parent, enrolled, eligibilityKnown;
+  final RowData? pending;
   @override
   State<_SchoolDetail> createState() => _SchoolDetailState();
 }
@@ -559,6 +583,8 @@ class _SchoolDetail extends StatefulWidget {
 class _SchoolDetailState extends State<_SchoolDetail> {
   late Future<List<RowData>> reviews = _loadReviews();
   bool busy = false, sent = false, failed = false;
+  String? selectedProgramme;
+  RowData? submittedOffer;
   @override
   void initState() {
     super.initState();
@@ -588,7 +614,7 @@ class _SchoolDetailState extends State<_SchoolDetail> {
         sent ||
         !widget.parent ||
         widget.enrolled ||
-        widget.pending ||
+        widget.pending != null ||
         !widget.eligibilityKnown ||
         widget.pupil == null) {
       return;
@@ -598,14 +624,35 @@ class _SchoolDetailState extends State<_SchoolDetail> {
       failed = false;
     });
     try {
-      await widget.client.rpc(
-        'request_marketplace_join',
+      final programmeId = selectedProgramme;
+      final requestId = await widget.client.rpc(
+        programmeId == null
+            ? 'request_marketplace_join'
+            : 'request_marketplace_programme',
         params: {
           'p_student': widget.pupil!['id'],
           'p_org': widget.school['org_id'],
+          'p_programme': ?programmeId,
         },
       );
-      if (mounted) setState(() => sent = true);
+      if (!mounted) return;
+      setState(() => sent = true);
+      // Read the accepted price snapshot; the provider may have edited its price
+      // between the family opening the detail and submitting the request.
+      try {
+        final mine = _rows(
+          await widget.client.rpc(
+            'my_marketplace_requests',
+            params: {'p_student': widget.pupil!['id']},
+          ),
+        );
+        final submitted = mine
+            .where((row) => row['id'] == requestId)
+            .firstOrNull;
+        if (mounted) setState(() => submittedOffer = submitted);
+      } on Exception {
+        // The request has been saved. Reopening the directory loads the receipt.
+      }
     } catch (_) {
       if (mounted) setState(() => failed = true);
     } finally {
@@ -618,7 +665,8 @@ class _SchoolDetailState extends State<_SchoolDetail> {
     final l = MarketplaceStrings.of(context);
     final copy = FamilyMarketplaceStrings.of(context);
     final pupil = widget.pupil;
-    final requested = sent || widget.pending;
+    final requested = sent || widget.pending != null;
+    final receipt = submittedOffer ?? widget.pending;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -632,7 +680,19 @@ class _SchoolDetailState extends State<_SchoolDetail> {
                   child: ListView(
                     padding: const EdgeInsets.all(MadrasaSpace.lg),
                     children: [
-                      ProviderProfileBody(profile: widget.school),
+                      ProviderProfileBody(
+                        profile: widget.school,
+                        selectedProgramme: selectedProgramme,
+                        onProgrammeChanged:
+                            widget.parent &&
+                                widget.eligibilityKnown &&
+                                pupil != null &&
+                                !widget.enrolled &&
+                                !requested &&
+                                !busy
+                            ? (id) => setState(() => selectedProgramme = id)
+                            : null,
+                      ),
                       const SizedBox(height: 24),
                       Text(
                         l.reviews,
@@ -678,6 +738,10 @@ class _SchoolDetailState extends State<_SchoolDetail> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (failed) Text(l.actionFailed),
+                        if (receipt != null)
+                          if (_requestedOffer(context, receipt)
+                              case final String summary)
+                            Text(summary),
                         if (!widget.eligibilityKnown)
                           Text(l.loadFailed)
                         else if (widget.enrolled)
@@ -915,6 +979,9 @@ class _StaffMarketplaceState extends State<_StaffMarketplace> {
                                         context,
                                       ).textTheme.titleMedium,
                                     ),
+                                    if (_requestedOffer(context, request)
+                                        case final String summary)
+                                      Text(summary),
                                     Wrap(
                                       spacing: 8,
                                       children: [
