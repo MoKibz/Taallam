@@ -1,5 +1,7 @@
 {
   "@@locale": "ur",
+  "demoChooseAccount": "ڈیمو اکاؤنٹ منتخب کریں",
+  "demoRoleError": "اکاؤنٹ نہیں کھل سکا۔ دوبارہ کوشش کرنے کے لیے ٹیپ کریں۔",
   "familyLatest": "تازہ پیغام",
   "familyNoSent": "ابھی کوئی پیغام نہیں ہے۔",
   "familyReviewTitle": "والدین کے لیے پیغام کا جائزہ",

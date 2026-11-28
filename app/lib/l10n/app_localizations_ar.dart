@@ -9,6 +9,12 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get demoChooseAccount => 'اختر حسابًا تجريبيًا';
+
+  @override
+  String get demoRoleError => 'تعذّر فتح الحساب. اضغط للمحاولة مرة أخرى.';
+
+  @override
   String get title => 'Madrasa';
 
   @override

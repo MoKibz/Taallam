@@ -9,9 +9,19 @@ export 'session_stub.dart'
     show nativeInvitationSupported;
 
 class NativeDemoGate extends StatefulWidget {
-  const NativeDemoGate({super.key, required this.origin, required this.open});
+  const NativeDemoGate({
+    super.key,
+    required this.origin,
+    required this.open,
+    required this.signedOut,
+    this.restore = restoreInvitation,
+    this.redeem = redeemDemoRole,
+  });
   final Uri origin;
-  final Future<Widget> Function() open;
+  final Future<Widget> Function(String role, String ticket) open;
+  final Stream<void> Function() signedOut;
+  final Future<Duration?> Function(Uri) restore;
+  final Future<String> Function(Uri, String) redeem;
   @override
   State<NativeDemoGate> createState() => _NativeDemoGateState();
 }
@@ -19,8 +29,46 @@ class NativeDemoGate extends StatefulWidget {
 class _NativeDemoGateState extends State<NativeDemoGate> {
   final code = TextEditingController();
   Widget? application;
-  bool busy = false, error = false;
+  bool invited = false, busy = false, error = false;
+  String? openingRole;
+  StreamSubscription<void>? accountChanges;
   Timer? expiry;
+  @override
+  void initState() {
+    super.initState();
+    restore();
+  }
+
+  Future<void> restore() async {
+    try {
+      final remaining = await widget.restore(widget.origin);
+      if (mounted &&
+          !busy &&
+          !invited &&
+          remaining != null &&
+          remaining > Duration.zero) {
+        allow(remaining);
+      }
+    } catch (_) {
+      // A fresh invitation can still be entered if local storage is unavailable.
+    }
+  }
+
+  void allow(Duration ttl) {
+    setState(() => invited = true);
+    expiry?.cancel();
+    expiry = Timer(ttl, requestInvitation);
+  }
+
+  void requestInvitation() {
+    if (!mounted) return;
+    setState(() {
+      application = null;
+      invited = false;
+      error = false;
+    });
+  }
+
   Future<void> enter() async {
     if (busy) return;
     setState(() {
@@ -29,14 +77,9 @@ class _NativeDemoGateState extends State<NativeDemoGate> {
     });
     try {
       final ttl = await redeemInvitation(widget.origin, code.text.trim());
-      final app = await widget.open();
       if (!mounted) return;
       code.clear();
-      setState(() => application = app);
-      expiry?.cancel();
-      expiry = Timer(ttl, () {
-        if (mounted) setState(() => application = null);
-      });
+      allow(ttl);
     } catch (_) {
       if (mounted) setState(() => error = true);
     } finally {
@@ -44,9 +87,39 @@ class _NativeDemoGateState extends State<NativeDemoGate> {
     }
   }
 
+  Future<void> openRole(String role) async {
+    if (busy || !invited) return;
+    setState(() {
+      busy = true;
+      openingRole = role;
+      error = false;
+    });
+    try {
+      final ticket = await widget.redeem(widget.origin, role);
+      final app = await widget.open(role, ticket);
+      if (!mounted || !invited) return;
+      accountChanges ??= widget.signedOut().listen((_) {
+        if (mounted) setState(() => application = null);
+      });
+      setState(() => application = app);
+    } on DemoInvitationExpired {
+      requestInvitation();
+    } catch (_) {
+      if (mounted && invited) setState(() => error = true);
+    } finally {
+      if (mounted) {
+        setState(() {
+          busy = false;
+          openingRole = null;
+        });
+      }
+    }
+  }
+
   @override
   void dispose() {
     expiry?.cancel();
+    accountChanges?.cancel();
     code.dispose();
     super.dispose();
   }
@@ -74,24 +147,67 @@ class _NativeDemoGateState extends State<NativeDemoGate> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          l.title,
+                          invited ? l.demoChooseAccount : l.title,
                           style: Theme.of(c).textTheme.displaySmall,
                         ),
                         const SizedBox(height: 16),
-                        Text(l.demoInvitation),
-                        const SizedBox(height: 16),
-                        TextField(
-                          controller: code,
-                          obscureText: true,
-                          decoration: InputDecoration(labelText: l.inviteCode),
-                          onSubmitted: (_) => enter(),
-                        ),
-                        if (error) Text(l.demoInviteError),
-                        const SizedBox(height: 16),
-                        FilledButton(
-                          onPressed: busy ? null : enter,
-                          child: Text(l.continueAction),
-                        ),
+                        if (invited) ...[
+                          for (final item in [
+                            ('teacher', l.teacher, Icons.school_outlined),
+                            ('student', l.student, Icons.menu_book_outlined),
+                            (
+                              'parent',
+                              l.parent,
+                              Icons.family_restroom_outlined,
+                            ),
+                          ])
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: OutlinedButton(
+                                onPressed: busy
+                                    ? null
+                                    : () => openRole(item.$1),
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size.fromHeight(64),
+                                  backgroundColor: c.colors.surface,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(item.$3),
+                                    const SizedBox(width: 16),
+                                    Expanded(child: Text(item.$2)),
+                                    if (openingRole == item.$1)
+                                      const SizedBox.square(
+                                        dimension: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    else
+                                      const Icon(Icons.arrow_forward),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          if (error) Text(l.demoRoleError),
+                        ] else ...[
+                          Text(l.demoInvitation),
+                          const SizedBox(height: 16),
+                          TextField(
+                            controller: code,
+                            obscureText: true,
+                            decoration: InputDecoration(
+                              labelText: l.inviteCode,
+                            ),
+                            onSubmitted: (_) => enter(),
+                          ),
+                          if (error) Text(l.demoInviteError),
+                          const SizedBox(height: 16),
+                          FilledButton(
+                            onPressed: busy ? null : enter,
+                            child: Text(l.continueAction),
+                          ),
+                        ],
                         TextButton.icon(
                           onPressed: () => Navigator.of(c).push(
                             MaterialPageRoute<void>(

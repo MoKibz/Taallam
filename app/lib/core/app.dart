@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
 import '../auth/parent_lock.dart';
+import 'package:go_router/go_router.dart';
 import '../lesson/teacher_lesson_host.dart';
 import 'theme.dart';
 
@@ -25,9 +26,9 @@ Future<void> launchMadrasa({required bool family, String? demoTicket}) async {
     );
     return;
   }
-  String? freshlyAuthenticatedUser;
-  Widget buildHome() {
-    final router = makeRouter(family);
+  final routers = <bool, GoRouter>{};
+  Widget buildHome(bool family, String? freshlyAuthenticatedUser) {
+    final router = routers.putIfAbsent(family, () => makeRouter(family));
     return ProviderScope(
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,
@@ -48,9 +49,8 @@ Future<void> launchMadrasa({required bool family, String? demoTicket}) async {
   }
 
   Future<void>? connection;
-  Widget? home;
-  Future<Widget> open() async {
-    if (demoTicket != null) {
+  Future<Widget> open(bool family, String? ticket) async {
+    if (ticket != null && connection == null) {
       // Drop the previous role before the SDK tries to restore it on startup.
       final storage = SharedPreferencesLocalStorage(
         persistSessionKey:
@@ -65,20 +65,29 @@ Future<void> launchMadrasa({required bool family, String? demoTicket}) async {
           connection = null;
           throw error;
         }));
-    if (demoTicket != null) {
-      final result = await Supabase.instance.client.auth.setSession(demoTicket);
+    String? freshlyAuthenticatedUser;
+    if (ticket != null) {
+      final result = await Supabase.instance.client.auth.setSession(ticket);
       freshlyAuthenticatedUser = result.user?.id;
       if (freshlyAuthenticatedUser == null) {
         throw StateError('Missing demo session');
       }
     }
-    return home ??= buildHome();
+    return buildHome(family, freshlyAuthenticatedUser);
   }
 
   if (nativeInvitationSupported &&
       const bool.fromEnvironment('DEMO_INVITATION')) {
-    runApp(NativeDemoGate(origin: Uri.parse(url), open: open));
+    runApp(
+      NativeDemoGate(
+        origin: Uri.parse(url),
+        open: (role, ticket) => open(role != 'teacher', ticket),
+        signedOut: () => Supabase.instance.client.auth.onAuthStateChange
+            .where((event) => event.event == AuthChangeEvent.signedOut)
+            .map((_) {}),
+      ),
+    );
   } else {
-    runApp(await open());
+    runApp(await open(family, demoTicket));
   }
 }

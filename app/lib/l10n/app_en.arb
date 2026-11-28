@@ -1,5 +1,7 @@
 {
   "@@locale": "en",
+  "demoChooseAccount": "Choose a demo account",
+  "demoRoleError": "Couldn’t open this account. Tap to try again.",
   "title": "Madrasa",
   "family": "Family",
   "teacher": "Teacher",

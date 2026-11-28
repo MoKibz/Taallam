@@ -11,7 +11,8 @@ void main() {
     await tester.pumpWidget(
       NativeDemoGate(
         origin: Uri.https('example.invalid'),
-        open: () async {
+        signedOut: () => const Stream.empty(),
+        open: (_, _) async {
           openedAccount = true;
           return const SizedBox();
         },

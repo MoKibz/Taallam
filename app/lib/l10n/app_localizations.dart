@@ -97,6 +97,18 @@ abstract class AppLocalizations {
     Locale('ur')
   ];
 
+  /// No description provided for @demoChooseAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a demo account'**
+  String get demoChooseAccount;
+
+  /// No description provided for @demoRoleError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open this account. Tap to try again.'**
+  String get demoRoleError;
+
   /// No description provided for @title.
   ///
   /// In en, this message translates to:

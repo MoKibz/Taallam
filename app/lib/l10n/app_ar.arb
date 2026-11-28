@@ -1,5 +1,7 @@
 {
   "@@locale": "ar",
+  "demoChooseAccount": "اختر حسابًا تجريبيًا",
+  "demoRoleError": "تعذّر فتح الحساب. اضغط للمحاولة مرة أخرى.",
   "familyLatest": "آخر تحديث",
   "familyNoSent": "لا توجد تحديثات للدروس بعد.",
   "familyReviewTitle": "مراجعة التحديث لولي الأمر",

@@ -9,6 +9,12 @@ class AppLocalizationsUr extends AppLocalizations {
   AppLocalizationsUr([String locale = 'ur']) : super(locale);
 
   @override
+  String get demoChooseAccount => 'ڈیمو اکاؤنٹ منتخب کریں';
+
+  @override
+  String get demoRoleError => 'اکاؤنٹ نہیں کھل سکا۔ دوبارہ کوشش کرنے کے لیے ٹیپ کریں۔';
+
+  @override
   String get title => 'Madrasa';
 
   @override

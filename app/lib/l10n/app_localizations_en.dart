@@ -9,6 +9,12 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get demoChooseAccount => 'Choose a demo account';
+
+  @override
+  String get demoRoleError => 'Couldn’t open this account. Tap to try again.';
+
+  @override
   String get title => 'Madrasa';
 
   @override
