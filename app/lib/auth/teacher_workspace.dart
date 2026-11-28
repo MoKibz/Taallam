@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/avatars.dart';
+import '../core/profile_card.dart';
 import '../core/shell/shell.dart';
 import '../core/theme.dart';
 import '../data/repositories.dart';
@@ -399,29 +400,15 @@ class _TeacherState extends State<TeacherWorkspace>
   Future<void> showMore(_WorkspaceData d) async {
     final choice = await showMoreSheet<String>(
       context,
-      header: Row(
-        children: [
-          TeacherAvatar(
-            name: widget.profile.fullName,
-            photoUrl: photo,
-            picture: teacherPicture,
-            size: 40,
-          ),
-          const SizedBox(width: MadrasaSpace.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.profile.fullName,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                if (d.org != null)
-                  Text(d.org!, style: Theme.of(context).textTheme.bodySmall),
-              ],
-            ),
-          ),
-        ],
+      header: ProfileCard(
+        name: widget.profile.fullName,
+        detail: d.org,
+        avatar: TeacherAvatar(
+          name: widget.profile.fullName,
+          photoUrl: photo,
+          picture: teacherPicture,
+          size: 48,
+        ),
       ),
       items: [
         if (!wide)
