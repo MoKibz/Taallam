@@ -1372,7 +1372,7 @@ abstract class AppLocalizations {
   /// No description provided for @inviteInstructions.
   ///
   /// In en, this message translates to:
-  /// **'Share this private invitation with the named recipient. They can create an account with that email, then enter this code.'**
+  /// **'Share this private link with the person you invited. Ask them to open it and sign in with the email address you entered.'**
   String get inviteInstructions;
 
   /// No description provided for @deviceInstructions.

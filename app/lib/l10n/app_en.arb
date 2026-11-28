@@ -298,7 +298,7 @@
   "track": "Track",
   "copy": "Copy",
   "close": "Close",
-  "inviteInstructions": "Share this private invitation with the named recipient. They can create an account with that email, then enter this code.",
+  "inviteInstructions": "Share this private link with the person you invited. Ask them to open it and sign in with the email address you entered.",
   "deviceInstructions": "Enter this code on the child’s sign-in screen within ten minutes.",
   "failedAction": "Couldn’t complete this action. Check the details and try again.",
   "reader": "Quran reader",

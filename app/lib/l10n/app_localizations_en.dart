@@ -673,7 +673,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get close => 'Close';
 
   @override
-  String get inviteInstructions => 'Share this private invitation with the named recipient. They can create an account with that email, then enter this code.';
+  String get inviteInstructions => 'Share this private link with the person you invited. Ask them to open it and sign in with the email address you entered.';
 
   @override
   String get deviceInstructions => 'Enter this code on the child’s sign-in screen within ten minutes.';
