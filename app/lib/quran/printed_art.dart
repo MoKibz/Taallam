@@ -86,7 +86,7 @@ class PrintedWord extends StatelessWidget {
                 width: page.size.width,
                 height: page.size.height,
                 child: page.layout == MushafLayout.indopak15
-                    ? _IndopakInk(page: page)
+                    ? _IndopakInk(page: page, lineIndex: word.line - 1)
                     : _InkOnly(page: page.number),
               ),
             ],
@@ -129,17 +129,22 @@ class _InkOnly extends StatelessWidget {
 }
 
 class _IndopakInk extends StatelessWidget {
-  const _IndopakInk({required this.page});
+  const _IndopakInk({required this.page, this.lineIndex});
+  final int? lineIndex;
   final PrintedPage page;
   @override
   Widget build(BuildContext context) => ColorFiltered(
     colorFilter: ColorFilter.mode(context.colors.ink, BlendMode.srcIn),
-    child: CustomPaint(size: Size.infinite, painter: _IndopakPainter(page)),
+    child: CustomPaint(
+      size: Size.infinite,
+      painter: _IndopakPainter(page, lineIndex),
+    ),
   );
 }
 
 class _IndopakPainter extends CustomPainter {
-  const _IndopakPainter(this.page);
+  const _IndopakPainter(this.page, this.lineIndex);
+  final int? lineIndex;
   final PrintedPage page;
   @override
   void paint(Canvas canvas, Size size) {
@@ -150,12 +155,18 @@ class _IndopakPainter extends CustomPainter {
       (size.height - fitted.height) / 2,
     );
     canvas.scale(fitted.width / page.size.width);
-    for (final line in page.indopakLines) {
-      line.paint(canvas);
+    final selectedLine = lineIndex;
+    if (selectedLine == null) {
+      for (final line in page.indopakLines) {
+        line.paint(canvas);
+      }
+    } else {
+      page.indopakLines[selectedLine].paint(canvas);
     }
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_IndopakPainter oldDelegate) => oldDelegate.page != page;
+  bool shouldRepaint(_IndopakPainter oldDelegate) =>
+      oldDelegate.page != page || oldDelegate.lineIndex != lineIndex;
 }

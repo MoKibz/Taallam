@@ -10,6 +10,7 @@ void main() {
       await QuranData.load();
       const layout = MushafLayout.indopak15;
       expect(QuranData.availablePagesFor(layout), hasLength(610));
+      expect(QuranData.pageAspectRatio(3, layout), closeTo(255 / 410, 1e-12));
       expect(QuranData.surahsFor(layout), hasLength(114));
       final seen = <String>{};
       for (final number in QuranData.availablePagesFor(layout)) {

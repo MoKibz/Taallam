@@ -1,6 +1,9 @@
 part of 'quran_data.dart';
 
-const _indopakSize = ui.Size(1000, 1500);
+// Publisher viewport 255 × 410, page width 17,000 units, line advance
+// 1,800 units, side margins 400 units, font size = width / 16.4.
+const _indopakSize = ui.Size(1000, 1000 * 410 / 255);
+const _printedFontSize = 1000 / 16.4;
 const _indopakFont = 'MadrasaIndopakPrint';
 Future<void>? _loadedFont;
 final _indopakCache = <int, Future<PrintedPage>>{};
@@ -76,7 +79,7 @@ Future<PrintedPage> _shapeIndopakPage(int number) async {
   final rows = groupData[(number - 1) % 20] as List;
   final runs = <IndopakLine>[];
   final words = <QuranWord>[];
-  const rowHeight = 94.0;
+  const rowHeight = 1000 * 1800 / 17000;
   final top = (_indopakSize.height - rows.length * rowHeight) / 2;
   for (var index = 0; index < rows.length; index++) {
     final row = rows[index] as List;
@@ -86,13 +89,13 @@ Future<PrintedPage> _shapeIndopakPage(int number) async {
       textDirection: ui.TextDirection.rtl,
       textAlign: ui.TextAlign.left,
       fontFamily: _indopakFont,
-      fontSize: 62,
+      fontSize: _printedFontSize,
     );
     final builder = ui.ParagraphBuilder(paragraphStyle)
       ..pushStyle(
         ui.TextStyle(
           fontFamily: _indopakFont,
-          fontSize: 62,
+          fontSize: _printedFontSize,
           color: const ui.Color(0xff000000),
         ),
       )
@@ -101,13 +104,10 @@ Future<PrintedPage> _shapeIndopakPage(int number) async {
       ..layout(const ui.ParagraphConstraints(width: 4096));
     final naturalWidth = paragraph.longestLine;
     final ratio = row[2] as num;
-    final targetWidth = 920.0 * ratio;
+    final targetWidth = 1000 * (1 - 2 * 400 / 17000) * ratio;
     // The source specifies line breaks and a maximum line width. Fit long
     // lines uniformly; a short line keeps the font's natural proportions.
-    final scale = math.min(
-      1.0,
-      math.min(rowHeight / paragraph.height, targetWidth / naturalWidth),
-    );
+    final scale = math.min(1.0, targetWidth / naturalWidth);
     final origin = ui.Offset(
       (_indopakSize.width - naturalWidth * scale) / 2,
       top + index * rowHeight + (rowHeight - paragraph.height * scale) / 2,
@@ -122,7 +122,7 @@ Future<PrintedPage> _shapeIndopakPage(int number) async {
           span[0] as String,
           text.substring(start, end),
           index + 1,
-          line.bounds(start, end),
+          line.bounds(start, end).intersect(ui.Offset.zero & _indopakSize),
         ),
       );
     }
