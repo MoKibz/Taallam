@@ -141,6 +141,7 @@ class _RegisterState extends State<RegisterScreen> {
             .toList()
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return Card(
+      key: ValueKey(lesson.id),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(

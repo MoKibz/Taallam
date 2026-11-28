@@ -134,6 +134,7 @@ class _UpdatesState extends State<_Updates> {
             else
               for (final item in drafts)
                 ListTile(
+                  key: ValueKey(item.message.id),
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.rate_review_outlined),
                   title: Text(l.familyReviewTitle),

@@ -203,3 +203,5 @@ A teacher approves and sends a parent update through send_parent_update in one t
 The security-invoker views repeated_words, repeated_types and needs_help derive practice and prioritisation. correct_attendance preserves each transition in attendance_edits. change_teacher closes the old assignment and opens the new one atomically. end_lesson locks the session, grades the tasks, writes the next work, saves the note and creates one message draft. A retry returns the completed session.
 
 parent_messages.requested_language records the first consenting guardian’s language for draft review. The language column identifies the actual saved wording. An English fallback is never labelled as an Urdu or Arabic translation.
+
+Each teacher–student pair may have one open session per lesson mode. The client can resume that session after a retry. The Realtime publication includes `sessions`, `parent_messages` and `tasks`. An invalid, expired or already used staff/family invitation produces the same application error. The private invitation store is never returned to an app.

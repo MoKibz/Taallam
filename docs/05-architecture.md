@@ -135,3 +135,9 @@ The Mac and Family apps share a Flutter project. Use the Mac teacher entry point
 The renderer may use the King Fahd Complex vector edition and its attributed word geometry in place of QCF font files. Keep the public QuranPage input, stable word IDs, offline page loading and exact page artwork. Load the asset index with `await QuranData.load()` before the synchronous lookups. An English verse translation is separate from a word meaning. Display an unavailable state for missing licensed meanings.
 
 Live lesson broadcasts use private channels with server policies. Only the session teacher with a current assignment may broadcast or mark. The pupil calls `join_lesson(p_session)` on answer to record presence. Parent listeners never affect pupil attendance.
+
+### Hosted demo entry points
+
+The invited demo serves the Flutter app at `/app/`. The view query chooses `teacher` or `family`. The same origin exposes Supabase at `/api` and LiveKit signaling at `/call`. An invitation cookie guards all three routes, including WebSocket upgrades. Native demo builds exchange the invitation over HTTPS before opening Supabase. Each user then signs into their own role. The hosted demo accepts the pre-created fictional accounts. Local development also supports signup for onboarding tests.
+
+The `end-session` function forwards the caller’s identity to the transactional `end_lesson` RPC. `livekit-token` takes a session ID and derives media privileges from the current assignment and family relationship. `child-login` exchanges a parent's one-use device code for a child’s auth verification token.
