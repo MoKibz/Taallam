@@ -14,25 +14,25 @@ npm run preview    # serve the built site
 
 The build uses a relative base, so `dist/` can be served from any folder.
 
-Add `?theme=dark` or `?theme=light` to the URL to override the system colour setting (useful for reviews and screenshots). Add `?chapter=1` … `?chapter=7` (or a hash such as `#call`) to jump straight to a part of the story.
+Add `?theme=dark` or `?theme=light` to the URL to override the system colour setting. While the look is being chosen, `?bg=mosque|stars|clouds` and `?hero=indigo|paper|night` pick the ASCII background and the hero colour; the small switcher in the bottom corner does the same and is removed once one is chosen.
 
 ## How the page is built
 
 One scroll story, "Ahmed's week", stated as one message at the top and the end:
 
 0. Hero: the message, one supporting sentence, the two buttons.
-1. Saturday at the mosque (`#sat`) · 2. Home (`#home`) · 3. Wednesday call (`#call`, the live two-phone demo) · 4. After the call (`#after`) · 5. Next September, a new teacher (`#next-year`).
+1. Saturday at the mosque (`#sat`) · 2. Home (`#home`) · 3. Wednesday call (`#call`, teacher and pupil side by side) · 4. After the call (`#after`) · 5. Next September, a new teacher (`#next-year`).
 6. What never happens (`#safety`). 7. Pilot (`#pilot`).
 
-On wide screens (1000px and up, motion allowed) the device sticks beside the chapter text and changes as each chapter crosses the middle of the screen. On narrow screens, and whenever reduced motion is on, each chapter shows its screen inline under its text. A chapter rail (left edge from 1180px, a floating bar of chips below that) shows where you are.
+On wide screens (1000px and up, motion allowed) one phone stays pinned beside the chapter text. Between chapters it turns on its vertical axis and the screenshot is swapped while it is edge-on. On narrow screens, and whenever reduced motion is on, each chapter shows its screenshot flat under its text. The nav is one bar fixed to the top at every width.
 
-Code: `src/App.tsx` (page, rail, safety, pilot), `src/story/Story.tsx` (chapters and layout), `src/story/screens.tsx` (mock screens), `src/story/shell.tsx` (the app shell drawn in the mocks), `src/LiveDemo.tsx` (the call demo).
+Code: `src/App.tsx` (nav, hero, safety, pilot, switcher), `src/Ascii.tsx` (the canvas background, plain symbols only), `src/Week.tsx`, `src/story/Story.tsx` (chapters and the pinned phone), `src/story/shots.tsx` (phone frame). Screenshots are real captures of the app in `public/screens/`.
 
 ## The two buttons
 
 Both targets live in `src/config.ts` and are placeholders:
 
-- `DEMO_URL` is `'#demo'`, which scrolls to the live demo on the page. Replace it with the hosted demo URL.
+- `DEMO_URL` is `'#demo'`, which scrolls to the story on the page. Replace it with the hosted demo URL.
 - `PILOT_CONTACT` is `''`. While it is empty, "Pilot with your madrasa" scrolls to the pilot section. Put a real `mailto:` address or form URL here when there is one.
 
 ## Where the assets came from
