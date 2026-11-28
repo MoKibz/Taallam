@@ -44,7 +44,7 @@ class TeacherLessonFeature extends StatelessWidget {
               end: 0,
               top: 0,
               bottom: 0,
-              width: 120,
+              width: MediaQuery.sizeOf(context).width >= 840 ? 176 : 108,
               child: IgnorePointer(
                 child: CustomPaint(
                   painter: _LessonRibbon(
@@ -205,33 +205,38 @@ class _LessonRibbon extends CustomPainter {
     canvas.scale(size.width / 120, size.height / 220);
     final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
+      ..strokeWidth = 1.4
       ..strokeCap = StrokeCap.round;
-    for (var line = 0; line < 19; line++) {
-      final offset = line * 1.55;
-      paint.color = Color.lerp(
-        accent,
-        brass,
-        line / 18,
-      )!.withValues(alpha: .36);
+    for (var line = 0; line < 26; line++) {
+      final phase = line / 25;
+      final fold = 31 * phase;
+      paint.color = Color.lerp(accent, brass, phase)!.withValues(alpha: .65);
       canvas.drawPath(
         Path()
-          ..moveTo(132, 9 + offset)
+          ..moveTo(130, 18 + fold)
           ..cubicTo(
-            107,
-            24 + offset,
-            125 - offset,
-            80,
-            71 - offset * .5,
-            106 + offset * .32,
+            75 + fold * .40,
+            14 + fold,
+            56 - fold,
+            105,
+            58 - fold * .75,
+            123 + fold * .5,
           )
           ..cubicTo(
-            35 - offset * .38,
-            131 + offset * .45,
-            76 + offset,
-            167 - offset,
-            132,
-            124 + offset,
+            61 - fold * .55,
+            160 + fold * .45,
+            106 + fold * .45,
+            87 - fold,
+            101 + fold * .12,
+            107 - fold * .40,
+          )
+          ..cubicTo(
+            99 - fold * .35,
+            137 - fold * .15,
+            73 - fold,
+            175 + fold * .45,
+            129,
+            158 + fold,
           ),
         paint,
       );
