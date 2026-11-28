@@ -13,7 +13,7 @@ values (:'single_mark',:'lesson','00000000-0000-4000-8000-000000000201',auth.uid
 create function pg_temp.assert_count(actual bigint, expected int) returns void language plpgsql as $$
 begin if actual <> expected then raise exception 'Expected %, got %',expected,actual; end if; end $$;
 select pg_temp.assert_count(count(*),2) from public.marks where session_id=:'lesson' and word_id='1:1:2';
-delete from public.marks where session_id=:'lesson' and id in (select id from public.marks where session_id=:'lesson' and annotation_id=:'phrase');
+delete from public.marks where session_id=:'lesson' and annotation_id=:'phrase';
 select pg_temp.assert_count(count(*),1) from public.marks where session_id=:'lesson';
 select pg_temp.assert_count(count(*),1) from public.marks where id=:'single_mark';
 rollback;

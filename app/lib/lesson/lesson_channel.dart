@@ -270,11 +270,13 @@ class LessonChannel extends ChangeNotifier {
         for (final markId in ids) ('mark.remove', {'id': markId}),
       ],
       () async {
-        await client
-            .from('marks')
-            .delete()
-            .eq('session_id', id)
-            .inFilter('id', ids);
+        final group = annotation.first['annotation_id'];
+        final query = client.from('marks').delete().eq('session_id', id);
+        if (group is String) {
+          await query.eq('annotation_id', group);
+        } else {
+          await query.eq('id', ids.single);
+        }
       },
     );
   }
