@@ -25,6 +25,7 @@ Future<void> openReading(
   BuildContext context,
   MushafLayout layout, {
   String? wordId,
+  String? endWord,
   String? studentId,
 }) async {
   await QuranData.load();
@@ -44,6 +45,7 @@ Future<void> openReading(
               ? null
               : (edition) => saveReadingEdition(studentId, edition),
           wordId: wordId,
+          rangeEnd: endWord,
         ),
       ),
     ),
@@ -170,6 +172,7 @@ class _StudentHomeState extends State<StudentHome> {
                   context,
                   layout,
                   wordId: task?.fromWord,
+                  endWord: task?.toWord,
                   studentId: widget.student.id,
                 ),
                 onDone: task == null || saving ? null : () => markRead(task),

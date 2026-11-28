@@ -1,3 +1,4 @@
+import 'reader_marker_colors.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +18,7 @@ class ReaderScreen extends StatefulWidget {
     super.key,
     this.page = 1,
     this.wordId,
+    this.rangeEnd,
     this.onLayoutChanged,
     this.title,
     this.highlights = const {},
@@ -25,7 +27,7 @@ class ReaderScreen extends StatefulWidget {
     this.layout = MushafLayout.madani15,
   });
   final int page;
-  final String? wordId;
+  final String? wordId, rangeEnd;
   final Future<void> Function(MushafLayout)? onLayoutChanged;
   final String? title, initialVerse;
   final bool showPagePicker;
@@ -150,6 +152,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     _wake();
                   },
                 ),
+              ListTile(
+                leading: const Icon(Icons.brush_outlined),
+                title: Text(ReaderDisplayStrings.of(sheet).markers),
+                onTap: () => chooseReaderMarkers(sheet),
+              ),
               const Divider(),
               for (final item in [
                 MushafLayout.madani15,
@@ -392,6 +399,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                       layout: _layout,
                                       fontScale: _fontScale,
                                       initialWord: widget.wordId,
+                                      rangeStart: widget.wordId,
+                                      rangeEnd: widget.rangeEnd,
                                       highlightedVerse: _verse,
                                       highlights: {
                                         ?widget.wordId: WordHighlight.start,
@@ -407,6 +416,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                       initialPage: _page,
                                       layout: _layout,
                                       wordId: widget.wordId,
+                                      rangeEnd: widget.rangeEnd,
                                       highlights: widget.highlights,
                                       highlightedVerse: _verse,
                                       fitWidth: !wide,

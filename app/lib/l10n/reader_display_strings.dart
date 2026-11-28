@@ -15,4 +15,21 @@ class ReaderDisplayStrings {
   String get smaller => _text('Make smaller', 'تصغير', 'چھوٹا کریں');
   String get larger => _text('Make larger', 'تكبير', 'بڑا کریں');
   String get size => _text('Reading size', 'حجم القراءة', 'پڑھنے کا سائز');
+  String get markers =>
+      _text('Reading markers', 'ألوان علامات القراءة', 'پڑھنے کے نشان');
+  String get yellowRed => _text(
+    'Yellow start · Red end',
+    'بداية صفراء · نهاية حمراء',
+    'پیلا آغاز · سرخ اختتام',
+  );
+  String get greenRed => _text(
+    'Green start · Red end',
+    'بداية خضراء · نهاية حمراء',
+    'سبز آغاز · سرخ اختتام',
+  );
+  String get redYellow => _text(
+    'Red start · Yellow end',
+    'بداية حمراء · نهاية صفراء',
+    'سرخ آغاز · پیلا اختتام',
+  );
 }

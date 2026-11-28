@@ -19,6 +19,7 @@ class ContinuousQuranPages extends StatefulWidget {
     required this.onPageChanged,
     required this.onZoomChanged,
     this.wordId,
+    this.rangeEnd,
     this.highlightedVerse,
     this.highlights = const {},
   });
@@ -26,7 +27,7 @@ class ContinuousQuranPages extends StatefulWidget {
   final int initialPage;
   final MushafLayout layout;
   final bool fitWidth;
-  final String? wordId, highlightedVerse;
+  final String? wordId, highlightedVerse, rangeEnd;
   final Map<String, WordHighlight> highlights;
   final ValueChanged<int> onPageChanged;
   final ValueChanged<bool> onZoomChanged;
@@ -313,6 +314,8 @@ class ContinuousQuranPagesState extends State<ContinuousQuranPages>
               readerArtWidth: _baseWidth * _scale,
               readerPanX: _panX,
               highlightedVerse: widget.highlightedVerse,
+              rangeStart: widget.wordId,
+              rangeEnd: widget.rangeEnd,
               highlights: {
                 ?widget.wordId: WordHighlight.start,
                 ...widget.highlights,

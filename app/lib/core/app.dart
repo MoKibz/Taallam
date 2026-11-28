@@ -1,3 +1,4 @@
+import '../quran/reader_marker_colors.dart';
 import 'invitation/native_gate.dart';
 import 'local_ui_review.dart';
 import 'appearance.dart';
@@ -74,12 +75,14 @@ Future<void> launchMadrasa({required bool family, String? demoTicket}) async {
           themeMode: beige ? ThemeMode.light : ThemeMode.system,
           darkTheme: madrasaTheme(Brightness.dark),
           routerConfig: router,
-          builder: (context, child) => family
-              ? ParentLock(
-                  freshlyAuthenticatedUser: freshlyAuthenticatedUser,
-                  child: child!,
-                )
-              : TeacherLessonHost(child: child!),
+          builder: (context, child) => ReaderMarkerColors(
+            child: family
+                ? ParentLock(
+                    freshlyAuthenticatedUser: freshlyAuthenticatedUser,
+                    child: child!,
+                  )
+                : TeacherLessonHost(child: child!),
+          ),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           onGenerateTitle: (c) => AppLocalizations.of(c)!.title,

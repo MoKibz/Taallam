@@ -121,6 +121,7 @@ class HifzToday extends StatelessWidget {
                         title: rangeReference(l, task.fromWord, task.toWord),
                         page: page,
                         wordId: task.fromWord,
+                        rangeEnd: task.toWord,
                         layout: layout,
                         onLayoutChanged: family
                             ? (next) => saveReadingEdition(student.id, next)
