@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Isolated fictional public-origin acceptance. Run only against the dedicated demo.
-// Dependencies: Playwright and livekit-client. Set MADRASA_NODE_MODULES to their node_modules.
+// Dependencies: Playwright, livekit-client and @supabase/supabase-js.
 // Set MADRASA_NODE_MODULES, MADRASA_INVITE_FILE and MADRASA_SSH_SOCKET.
 // SSH must have a pre-authorised control socket; credentials never appear in output.
 const fs = require("node:fs");

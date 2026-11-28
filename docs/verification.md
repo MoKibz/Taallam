@@ -59,3 +59,18 @@ Three browser roles completed a call on the public Cloudflare route. Each remote
 The final four native rehearsals rendered a new mark after 68, 47, 39 and 142 milliseconds. The last run verified recovery after a missed incoming event, restored video, word mark and range after re-entry, and a normal lesson-ended screen when the server closed the room. The [52-second recording](../outputs/Madrasa-simulator-demo.mp4) contains synthetic video and no audio. The browser RTP checks supply the separate audio evidence.
 
 The final Android APK opened the first page and the word at 1:1:1 from a fresh installation in airplane mode. After networking returned, the first invitation attempt showed the retry message. A second entry in the same running app succeeded, and the pupil’s task loaded. The test could not distinguish a transient network delay from an input-entry issue. The final iOS Simulator app launched to the invitation and offline-reader controls, and the ad-hoc signed Mac release passed strict bundle verification and launched.
+
+## Hosted backend acceptance · 28 November 2026
+
+The invited OVH demo runs database migrations 0015 and 0016 and the matching child-login function. A clean, isolated Supabase installation applied migrations 0001–0016 and the fictional seed. The access, foundation, media-closure, device-code and profile SQL checks passed. Onboarding exercised guardian consent, a one-use pupil sign-in, transfer, withdrawal and re-enrolment. A separate two-transaction test checked simultaneous lesson creation and assignment closure.
+
+Three consecutive runs of `scripts/test_hosted_lesson.cjs` passed on the public hostname using separate teacher, pupil and parent browser sessions. Each run used its own fictional accounts and removed them after verification.
+
+| Stage | Observed result |
+|---|---|
+| Sign-in | A guardian created a device code. It opened the correct pupil account once and refused a second use. |
+| Shared Quran | Both family roles received the teacher's word mark on a private channel. The pupil could recover the stored mark after reconnecting. |
+| Call permissions | The teacher sent camera and microphone tracks, the pupil sent audio, and the parent listened silently. Each browser received media packets from its expected sources. |
+| Wrap-up | Ending the lesson disconnected all three roles, marked the pupil present, and created a draft. The parent could read the update after the teacher approved it. |
+
+Daily database and configuration snapshots are scheduled on the origin with seven-day retention. Recovery from both the pre-upgrade and post-upgrade snapshots was tested in network-isolated containers. Each restore included the role definitions, both databases, pupil relationships, marks and access policies. Copies of the verified snapshots were also saved privately on the operator's Mac. Automatic off-host replication, production load capacity and failover remain unverified.
