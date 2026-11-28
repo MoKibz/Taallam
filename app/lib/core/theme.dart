@@ -367,6 +367,7 @@ Future<T?> showMadrasaSheet<T>({
   required WidgetBuilder builder,
   bool isScrollControlled = false,
   bool showDragHandle = true,
+  bool dismissOnOutsideOrDrag = true,
   bool useSafeArea = true,
 }) {
   if (!MediaQuery.disableAnimationsOf(context)) {
@@ -374,6 +375,8 @@ Future<T?> showMadrasaSheet<T>({
       context: context,
       builder: builder,
       isScrollControlled: isScrollControlled,
+      isDismissible: dismissOnOutsideOrDrag,
+      enableDrag: dismissOnOutsideOrDrag,
       showDragHandle: showDragHandle,
       useSafeArea: useSafeArea,
       sheetAnimationStyle: const AnimationStyle(
@@ -391,7 +394,7 @@ Future<T?> showMadrasaSheet<T>({
   return showGeneralDialog<T>(
     context: context,
     useRootNavigator: false,
-    barrierDismissible: true,
+    barrierDismissible: dismissOnOutsideOrDrag,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     transitionDuration: MadrasaMotion.press,
     pageBuilder: (sheet, _, _) => captured.wrap(
