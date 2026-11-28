@@ -166,13 +166,22 @@ class _QuranPageState extends State<QuranPage> {
 
 BoxDecoration _highlight(BuildContext context, WordHighlight? style) {
   final c = context.colors;
+  // Range edges are thin bars, so only mistakes are boxed. The printed page
+  // is always right-to-left: the range starts on the right edge of its first
+  // word and ends on the left edge of its last word.
+  if (style == WordHighlight.start) {
+    return BoxDecoration(
+      border: Border(right: BorderSide(color: c.accent, width: 2.5)),
+    );
+  }
+  if (style == WordHighlight.end) {
+    return BoxDecoration(
+      border: Border(left: BorderSide(color: c.second, width: 2.5)),
+    );
+  }
   final isMark =
       style == WordHighlight.mistake || style == WordHighlight.repeated;
-  final color = isMark
-      ? c.mark
-      : style == WordHighlight.end
-      ? c.second
-      : c.accent;
+  final color = isMark ? c.mark : c.accent;
   return BoxDecoration(
     color: isMark ? null : color.withValues(alpha: .08),
     border: Border.all(
