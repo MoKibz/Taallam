@@ -210,33 +210,85 @@ export function Ascii() {
     };
 
     /** Stars that fall across the sky and burst where they meet the mountains. */
-    const meteors = (t: number, count: number) => {
+    const SPLASH = 2.2; // seconds from a star landing until the words have closed over again
+    /** Where falling star `k` is at time `t`: how long it has been going, how long its flight is, and where it lands. */
+    const fall = (k: number, t: number) => {
       const halfW = w / 2 / h;
+      const period = 3.6 + 4.2 * hash(k, 1);
+      const at = t + period * hash(k, 2);
+      const n = Math.floor(at / period), u = at - n * period;
+      const speed = 0.6 + 0.5 * hash(k + 5, n);
+      const x0 = (hash(k * 7 + n, 3) * 2.5 - 1.0) * halfW;
+      let end = 0.6;
+      for (let pass = 0; pass < 3; pass++) end = horizon(x0 - (0.42 * (end + 0.05)) / 0.9); // where its path meets the peaks
+      const flight = (end + 0.05) / (0.9 * speed);
+      return { n, u, speed, x0, end, flight, life: Math.min(SPLASH, period - flight), ex: x0 - 0.42 * speed * flight };
+    };
+
+    /**
+     * Where a star lands it breaks the writing: a hole opens in the words, a ripple runs outwards knocking
+     * out the words it passes, and then the words close over again. Drawn by rubbing out part of the picture,
+     * so it has to run before the stars and sparks are drawn on top.
+     */
+    const breaks = (t: number, count: number) => {
       for (let k = 0; k < count; k++) {
-        const period = 3.2 + 4.2 * hash(k, 1);
-        const at = t + period * hash(k, 2);
-        const n = Math.floor(at / period), u = at - n * period;
-        const speed = 0.6 + 0.5 * hash(k + 5, n);
-        const x0 = (hash(k * 7 + n, 3) * 2.5 - 1.0) * halfW;
-        let end = 0.6;
-        for (let pass = 0; pass < 3; pass++) end = horizon(x0 - (0.42 * (end + 0.05)) / 0.9); // where its path meets the peaks
-        const flight = (end + 0.05) / (0.9 * speed);
+        const f = fall(k, t);
+        const e = (f.u - f.flight) / f.life;
+        if (e < 0 || e >= 1) continue;
+        const big = (0.13 + 0.07 * hash(f.n, k + 21)) * h * dpr; // how far the ripple runs
+        const cx = (f.ex * h + w / 2) * dpr, cy = (f.end + 0.06) * h * dpr;
+        const out = 1 - Math.pow(1 - e, 3);
+        const hole = big * 0.42 * Math.min(1, e * 9) * (1 - Math.pow(e, 2.2)); // opens at once, heals slowly
+        const ring = big * (0.2 + 0.8 * out), band = Math.max(6 * dpr, big * 0.16);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, 0.7); // wider than tall, like a ripple seen from the side
+        ctx.globalCompositeOperation = 'destination-out';
+        if (hole > 1) {
+          const g = ctx.createRadialGradient(0, 0, 0, 0, 0, hole);
+          g.addColorStop(0, 'rgba(0,0,0,1)');
+          g.addColorStop(0.7, 'rgba(0,0,0,1)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(0, 0, hole, 0, 6.2832);
+          ctx.fill();
+        }
+        const g = ctx.createRadialGradient(0, 0, Math.max(0, ring - band), 0, 0, ring + band);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(0.5, `rgba(0,0,0,${0.95 * (1 - e) * (1 - e)})`);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, ring + band, 0, 6.2832);
+        ctx.fill();
+        ctx.restore();
+        const reach = big + band + 2;
+        dirty.push(Math.floor(cx - reach), Math.floor(cy - reach), Math.ceil(cx + reach), Math.ceil(cy + reach));
+      }
+    };
+
+    /** Stars that fall across the sky. Where one lands, bits are thrown up and fall back. */
+    const meteors = (t: number, count: number) => {
+      for (let k = 0; k < count; k++) {
+        const f = fall(k, t);
+        const { n, u } = f;
         box = [Infinity, Infinity, -Infinity, -Infinity];
-        if (u < flight) {
-          const hx = x0 - 0.42 * speed * u, hy = -0.05 + 0.9 * speed * u;
+        if (u < f.flight) {
+          const hx = f.x0 - 0.42 * f.speed * u, hy = -0.05 + 0.9 * f.speed * u;
           const len = 0.2 + 0.16 * hash(n, k + 9);
           const steps = Math.max(6, Math.round((len * h) / 15)); // about one symbol apart
           for (let j = steps; j >= 0; j--) {
-            const f = j / steps;
-            free(hx + 0.42 * len * f, hy - 0.9 * len * f, Math.max(1, Math.round((N - 1) * Math.pow(1 - f, 1.25))));
+            const q = j / steps;
+            free(hx + 0.42 * len * q, hy - 0.9 * len * q, Math.max(1, Math.round((N - 1) * Math.pow(1 - q, 1.25))));
           }
-        } else if (u < flight + 0.55) {
-          const e = (u - flight) / 0.55, out = 1 - (1 - e) * (1 - e); // quick at first, then settling
-          const ex = x0 - 0.42 * speed * flight, ey = end;
-          const i = Math.round((N - 1) * (1 - e) * 0.85);
-          for (let a = 0; a < 12; a++) {
-            const reach = (0.01 + 0.05 * out) * (0.7 + 0.6 * hash(a, n + k));
-            free(ex + Math.cos(a * 0.5236) * reach, ey + Math.sin(a * 0.5236) * reach * 0.8, i);
+        } else if (u < f.flight + 1.1) {
+          const s = u - f.flight, e = s / 1.1;
+          for (let a = 0; a < 16; a++) {
+            // Each bit is thrown up and outwards, then falls back under its own weight.
+            const side = (hash(a, n + k) - 0.5) * 0.34, up = 0.16 + 0.22 * hash(a + 40, n + k);
+            const level = Math.round((N - 1) * (1 - e) * (0.55 + 0.45 * hash(a + 80, n)));
+            free(f.ex + side * s, f.end + 0.02 - up * s + 0.42 * s * s, level);
           }
         }
         if (box[2] > box[0]) dirty.push(box[0], box[1], box[2], box[3]);
@@ -323,11 +375,13 @@ export function Ascii() {
         const x = X(key % cols), y = Y(Math.floor(key / cols));
         restore(x, y, x + sw, y + sh);
       }
+      const falling = halfW < 0.5 ? 3 : 7;
       pointerLight();
+      breaks(t, falling);
       for (const [key, i] of next) stamp(ctx, i, key % cols, Math.floor(key / cols));
       drawn = next;
       pointerSparks(t);
-      meteors(t, halfW < 0.5 ? 3 : 7);
+      meteors(t, falling);
     };
 
     const size = () => {
