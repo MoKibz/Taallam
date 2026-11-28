@@ -286,49 +286,59 @@ class PracticeWords extends StatelessWidget {
             ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: MadrasaSpace.sm),
-          Row(
-            children: [
-              for (final (i, id) in words.take(3).indexed) ...[
-                if (i > 0) const SizedBox(width: MadrasaSpace.sm),
-                Expanded(
-                  child: FutureBuilder<PrintedPage>(
-                    future: QuranData.page(QuranData.pageOf(id, layout)),
-                    builder: (context, snap) {
-                      final page = snap.data;
-                      final word = page?.words
-                          .where((w) => w.id == id)
-                          .firstOrNull;
-                      return SizedBox(
-                        height: 72,
-                        child: Card(
-                          margin: EdgeInsets.zero,
-                          clipBehavior: Clip.antiAlias,
-                          child: Semantics(
-                            label: word == null
-                                ? id
-                                : l.quranWordLabel(word.text, id),
-                            button: true,
-                            child: InkWell(
-                              onTap: () =>
-                                  openReading(context, layout, wordId: id),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: MadrasaSpace.md,
-                                  vertical: MadrasaSpace.md,
+          LayoutBuilder(
+            builder: (context, box) {
+              // Three tiles share a narrow phone; one or two keep this width.
+              final tile = ((box.maxWidth - 2 * MadrasaSpace.sm) / 3).clamp(
+                MadrasaSpace.tap,
+                132.0,
+              );
+              return Row(
+                children: [
+                  for (final (i, id) in words.take(3).indexed) ...[
+                    if (i > 0) const SizedBox(width: MadrasaSpace.sm),
+                    SizedBox(
+                      width: tile,
+                      child: FutureBuilder<PrintedPage>(
+                        future: QuranData.page(QuranData.pageOf(id, layout)),
+                        builder: (context, snap) {
+                          final page = snap.data;
+                          final word = page?.words
+                              .where((w) => w.id == id)
+                              .firstOrNull;
+                          return SizedBox(
+                            height: 72,
+                            child: Card(
+                              margin: EdgeInsets.zero,
+                              clipBehavior: Clip.antiAlias,
+                              child: Semantics(
+                                label: word == null
+                                    ? id
+                                    : l.quranWordLabel(word.text, id),
+                                button: true,
+                                child: InkWell(
+                                  onTap: () =>
+                                      openReading(context, layout, wordId: id),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: MadrasaSpace.md,
+                                      vertical: MadrasaSpace.md,
+                                    ),
+                                    child: word == null
+                                        ? const SizedBox.shrink()
+                                        : PrintedWord(page: page!, word: word),
+                                  ),
                                 ),
-                                child: word == null
-                                    ? const SizedBox.shrink()
-                                    : PrintedWord(page: page!, word: word),
                               ),
                             ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ],
+              );
+            },
           ),
         ],
       ),

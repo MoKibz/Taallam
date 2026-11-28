@@ -67,14 +67,42 @@ class PrintedWord extends StatelessWidget {
                 top: -bounds.top,
                 width: page.size.width,
                 height: page.size.height,
-                child: PrintedArt(
-                  page: page.number,
-                  background: context.colors.surface,
-                ),
+                child: _InkOnly(page: page.number),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Draw only the ink of a page raster, in the theme ink colour, with the
+/// paper fully transparent so a cropped word sits on any surface behind it.
+class _InkOnly extends StatelessWidget {
+  const _InkOnly({required this.page});
+  final int page;
+
+  // Page rasters are dark ink (about 32 of 255) on white; lift that ink to
+  // full opacity so words keep their weight.
+  static const _gain = 255 / 223;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = context.colors.ink;
+    const r = -.2126 * _gain, g = -.7152 * _gain, b = -.0722 * _gain;
+    return ColorFiltered(
+      colorFilter: ColorFilter.matrix([
+        0, 0, 0, 0, ink.r * 255, //
+        0, 0, 0, 0, ink.g * 255, //
+        0, 0, 0, 0, ink.b * 255, //
+        r, g, b, 0, 255 * _gain,
+      ]),
+      child: Image.asset(
+        QuranData.imageAsset(page),
+        fit: BoxFit.fill,
+        excludeFromSemantics: true,
+        filterQuality: FilterQuality.medium,
       ),
     );
   }
