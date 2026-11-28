@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/avatars.dart';
 import '../core/reading_timer.dart';
+import '../core/shell/empty_state.dart';
 import '../core/theme.dart';
 import '../data/schedule.dart';
 import '../l10n/app_localizations.dart';
@@ -168,7 +169,8 @@ class _StudentHomeState extends State<StudentHome> {
           stream: lessons,
           builder: (context, snap) {
             if (snap.hasError) return Text(l.unavailable);
-            return PracticeWords(words: snap.data ?? const [], layout: layout);
+            if (!snap.hasData) return const SizedBox.shrink();
+            return PracticeWords(words: snap.requireData, layout: layout);
           },
         ),
         const SizedBox(height: MadrasaSpace.xl),
@@ -257,8 +259,17 @@ class PracticeWords extends StatelessWidget {
   final MushafLayout layout;
   @override
   Widget build(BuildContext context) {
-    if (words.isEmpty) return const SizedBox.shrink();
     final l = AppLocalizations.of(context)!;
+    if (words.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(top: MadrasaSpace.sm),
+        child: EmptyState(
+          icon: LucideIcons.sparkles,
+          title: l.shellNothingToGoOver,
+          message: l.shellGoOverHint,
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(top: MadrasaSpace.xl),
       child: Column(
@@ -351,18 +362,56 @@ class IdleLesson extends ConsumerWidget {
       AsyncData() => l.homeNoLessonTime,
       _ => null,
     };
-    return Card(
-      margin: EdgeInsets.zero,
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: MadrasaSpace.lg,
-          vertical: MadrasaSpace.xs,
+    if (next case AsyncData(value: null)) {
+      return EmptyState(
+        icon: LucideIcons.calendarClock,
+        title: l.homeNoLessonTime,
+        message: teachers.isEmpty ? l.shellNoLessonHint : teachers.join(' · '),
+      );
+    }
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.all(MadrasaSpace.lg),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border.all(color: c.line),
+        borderRadius: BorderRadius.circular(MadrasaRadius.card),
+      ),
+      child: MergeSemantics(
+        child: Row(
+          children: [
+            if (teachers.length == 1)
+              TeacherAvatar(name: teachers.first, size: 44)
+            else
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: c.surface2,
+                  borderRadius: BorderRadius.circular(MadrasaRadius.card),
+                ),
+                child: Icon(LucideIcons.clock, color: c.ink2, size: 22),
+              ),
+            const SizedBox(width: MadrasaSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.homeNextLesson,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  Text(
+                    [?when, ...teachers].join(' · '),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: c.ink2),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-        leading: teachers.length == 1
-            ? TeacherAvatar(name: teachers.first, size: 48)
-            : const Icon(LucideIcons.clock),
-        title: Text(l.homeNextLesson),
-        subtitle: Text([?when, ...teachers].join(' · ')),
       ),
     );
   }
