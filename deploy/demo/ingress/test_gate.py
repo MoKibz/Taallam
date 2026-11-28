@@ -69,7 +69,8 @@ def verify(host, origin, invitation, expired):
         ("GET", "/api/rest/v1/students", 401), ("GET", "/api/auth/v1/admin/users", 403),
     ]:
         status, headers, _ = call(verb, path)
-        check(status == deny and (deny != 303 or headers.get("Location", "").endswith("/invite")),
+        redirect = "/family/" if path == "/app/?view=family" else "/invite"
+        check(status == deny and (deny != 303 or headers.get("Location", "").endswith(redirect)),
               f"Anonymous {verb} {path} denied ({status})")
     for path in ["/api/realtime/v1/websocket", "/call/rtc"]:
         status, _, _ = call("GET", path, websocket=True)

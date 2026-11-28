@@ -4,6 +4,16 @@ Open [the invitation page](https://madrasa.khubaib.me/invite), enter the code su
 
 The gate runs on loopback port 18442. Nginx checks its signed cookie before serving the Flutter bundle or forwarding an API request or WebSocket upgrade. Supabase receives the caller's bearer token. Upstream services never receive the invitation cookie. The public API exposes the Auth, REST, Realtime and Functions paths used by the demo. Nginx denies Auth admin requests. Responses carry private, no-store cache directives.
 
+## Family enrolment
+
+The teacher copies a link from **Students → Invite a family**. The public `/family/` page opens in a fresh browser. Its fragment carries the one-time invitation. An older `/app/?view=family#/invite/…` link reaches the same form. A family app URL without an invitation fragment leads to the normal showcase gate.
+
+The guardian signs in with the confirmed fictional account matching the invited email. The form shows the teacher’s pupil name. **Save progress** stores a partial draft. The guardian can close the browser and sign in again with the same link to continue. **Complete signup** requires the guardian’s name, pupil name and explicit consent in the chosen language. Reopening a completed link shows a receipt. New guardians who have never enrolled can use an existing confirmed login. The showcase has no outbound verification email service and an organiser must provision a guardian login for someone who has no account.
+
+Only the enrolment page and its small form API are public. The family endpoint signs in through Supabase with the public client key and calls the three authenticated `family_signup_*` RPCs. It issues a secure, HttpOnly browser cookie scoped to `/family/` after the RPC has verified the recipient. The app, demonstration accounts, realtime and call services retain their separate invitation gate. Deploy database migration `0018_family_signup.sql` before the web form.
+
+The public-origin browser regression is `scripts/test_hosted_family.cjs`. Generate a fresh disposable pupil named `Demo …` from the teacher interface with a unique fictional `qa.…@madrasa.test` recipient. Save that link privately. Use `MADRASA_FAMILY_LINK_FILE`, `MADRASA_FAMILY_FIXTURE_EMAIL`, `MADRASA_NODE_MODULES` (Playwright) and `MADRASA_SSH_SOCKET` (the authorised OVH SSH control socket) to run the script with Node. It creates and cleans up the fictional verified account and pupil. It checks a new browser, the teacher’s prefilled name, a saved draft, a second browser using the old link format, explicit consent, a single assignment and the completion receipt.
+
 ## Restore on a dedicated origin
 
 These instructions assume Linux, Python 3, systemd, nginx with the HTTP auth-request module, and certbot. Run the origin commands as an administrator, from this directory. The templates use the public hostname shown above. To change it, also change the accepted form origin in `gate.py`. Use an unused hostname and confirm ownership before creating a DNS record.
@@ -30,7 +40,9 @@ These instructions assume Linux, Python 3, systemd, nginx with the HTTP auth-req
    ```sh
    install -d -m 0700 /etc/madrasa-demo-gate
    install -d -m 0755 /usr/local/lib/madrasa-demo-gate /var/www/madrasa-demo-landing /var/lib/madrasa-demo-acme
-   install -m 0644 gate.py invite.html /usr/local/lib/madrasa-demo-gate/
+   install -d -m 0755 /var/www/madrasa-demo-family
+   install -m 0644 family/index.html family/intake.js /var/www/madrasa-demo-family/
+   install -m 0644 gate.py family_intake.py invite.html /usr/local/lib/madrasa-demo-gate/
    install -m 0644 index.html /var/www/madrasa-demo-landing/
    install -m 0644 madrasa-demo-gate.service /etc/systemd/system/
    (
