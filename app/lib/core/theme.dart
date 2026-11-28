@@ -29,6 +29,7 @@ abstract final class MadrasaMotion {
   static const screen = Duration(milliseconds: 350);
   static const pageTurn = Duration(milliseconds: 320);
   static const mark = Duration(milliseconds: 280);
+  static const incomingPulse = Duration(milliseconds: 1600);
   static const chromeTimeout = Duration(seconds: 3);
   static const standardCurve = Cubic(.2, 0, 0, 1);
   static const enterCurve = Cubic(.05, .7, .1, 1);

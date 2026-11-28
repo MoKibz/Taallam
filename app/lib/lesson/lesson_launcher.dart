@@ -425,7 +425,7 @@ class _IncomingCallState extends State<_IncomingCall> {
                 future: name,
                 builder: (c, s) => Column(
                   children: [
-                    TeacherAvatar(name: s.data ?? l.teacher, size: 96),
+                    _RingingAvatar(name: s.data ?? l.teacher),
                     const SizedBox(height: 24),
                     Text(
                       s.data ?? l.teacher,
@@ -458,6 +458,48 @@ class _IncomingCallState extends State<_IncomingCall> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _RingingAvatar extends StatelessWidget {
+  const _RingingAvatar({required this.name});
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final avatar = TeacherAvatar(name: name, size: 96);
+    final quiet = MediaQuery.disableAnimationsOf(context);
+    return SizedBox.square(
+      dimension: 112,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (!quiet)
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 3),
+              duration: MadrasaMotion.incomingPulse * 3,
+              builder: (context, cycles, child) {
+                final half = 1 - (2 * (cycles % 1) - 1).abs();
+                return Opacity(
+                  opacity: .7 * Curves.easeInOut.transform(half),
+                  child: child,
+                );
+              },
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: context.colors.callForeground,
+                    width: 2,
+                  ),
+                ),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          avatar,
+        ],
       ),
     );
   }
