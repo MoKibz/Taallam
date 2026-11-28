@@ -3,6 +3,36 @@ import 'package:madrasa_platform/lesson/lesson_channel.dart';
 
 void main() {
   test(
+    'overlapping annotations stay separate and group undo preserves older marks',
+    () {
+      final page = LessonPageState();
+      final rows = [
+        {'id': 'old', 'word_id': '1:4:1'},
+        {
+          'id': 'b',
+          'word_id': '1:4:2',
+          'annotation_id': 'phrase',
+          'annotation_word_index': 1,
+        },
+        {
+          'id': 'a',
+          'word_id': '1:4:1',
+          'annotation_id': 'phrase',
+          'annotation_word_index': 0,
+        },
+      ];
+      for (final row in rows) {
+        page.apply('mark.add', row);
+      }
+      final phrase = page.annotations.first;
+      expect(phrase.map((row) => row['id']), ['a', 'b']);
+      for (final row in phrase) {
+        page.apply('mark.remove', {'id': row['id']});
+      }
+      expect(page.annotations.single.single['id'], 'old');
+    },
+  );
+  test(
     'duplicated broadcasts preserve a single mark and removal is idempotent',
     () {
       final page = LessonPageState();

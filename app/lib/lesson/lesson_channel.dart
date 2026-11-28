@@ -13,6 +13,22 @@ class LessonPageState {
   String? from, to;
   final Map<String, LessonPayload> marks = {};
 
+  List<List<LessonPayload>> get annotations {
+    final grouped = <String, List<LessonPayload>>{};
+    for (final mark in marks.values) {
+      final key = (mark['annotation_id'] ?? mark['id']) as String;
+      (grouped[key] ??= []).add(mark);
+    }
+    for (final group in grouped.values) {
+      group.sort(
+        (a, b) => ((a['annotation_word_index'] ?? 0) as int).compareTo(
+          (b['annotation_word_index'] ?? 0) as int,
+        ),
+      );
+    }
+    return grouped.values.toList().reversed.toList();
+  }
+
   void apply(String event, LessonPayload payload) {
     switch (event) {
       case 'page.goto':
@@ -115,8 +131,12 @@ class LessonChannel extends ChangeNotifier {
       final row = await client.from('sessions').select().eq('id', id).single();
       final marks = await client
           .from('marks')
-          .select('id,word_id,type,note')
-          .eq('session_id', id);
+          .select(
+            'id,word_id,type,note,annotation_id,annotation_word_index,created_at',
+          )
+          .eq('session_id', id)
+          .order('created_at')
+          .order('id');
       if (_closed || revision != _revision) return;
       session = LessonSession.fromJson(row);
       page
@@ -240,6 +260,23 @@ class LessonChannel extends ChangeNotifier {
           },
       ]);
     });
+  }
+
+  Future<void> removeAnnotation(List<LessonPayload> annotation) async {
+    if (annotation.isEmpty) return;
+    final ids = annotation.map((mark) => mark['id'] as String).toList();
+    await _commit(
+      [
+        for (final markId in ids) ('mark.remove', {'id': markId}),
+      ],
+      () async {
+        await client
+            .from('marks')
+            .delete()
+            .eq('session_id', id)
+            .inFilter('id', ids);
+      },
+    );
   }
 
   Future<void> removeMark(String markId) => change(

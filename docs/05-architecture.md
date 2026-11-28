@@ -93,7 +93,7 @@ Live lesson state is sent over a **Supabase Realtime broadcast channel** named `
 |---|---|---|
 | `page.goto` | `{ "page": 582 }` | Show this page |
 | `range.set` | `{ "from_word": "90:1:1", "to_word": "90:10:4" }` | Start and end markers |
-| `mark.add` | `{ "id": "<uuid>", "word_id": "90:4:3", "type": "pronunciation", "note": null }` | Show a red box |
+| `mark.add` | `{ "id": "<uuid>", "word_id": "90:4:3", "type": "pronunciation", "note": null }` | Show a translucent correction |
 | `mark.remove` | `{ "id": "<uuid>" }` | Remove it |
 | `text.hidden` | `{ "hidden": true }` | Hifz: hide or show the student's text |
 | `session.end` | `{}` | Lesson is over; close the call screen |
@@ -118,6 +118,17 @@ Practice lists and "Needs help" are computed from the tables when read (a SQL vi
 
 - Templates live in the app's localisation files, one set per language, with placeholders: student name, surah name, ayah range, mistake count, most common mistake type, next task, next lesson day.
 - No machine translation and no AI at runtime. If a language has no checked template, fall back to English and show the teacher a clear notice.
+
+## Manual parent updates (future teacher flow)
+
+Manual updates are drafts with `session_id = null`; lesson-generated drafts retain their source session. Every row records `author_id`. Existing lesson drafts are attributed to the session teacher. A manual save binds authorship to the authenticated teacher, and retries reuse the same message UUID.
+
+| RPC | Request and result |
+|---|---|
+| `save_manual_parent_update(p_message uuid, p_student uuid, p_language text, p_body text, p_simple text)` | Teacher-only. Requires an active assignment to the pupil and a supported locale (`en`, `ur`, `ar`). Creates or updates that teacher's own unsent manual draft and returns the same `p_message` UUID. It cannot change the pupil, author, session linkage, or status. |
+| `discard_parent_update(p_message uuid)` | Teacher-only. Deletes only the caller's own manual draft while they remain assigned to the pupil. Lesson drafts and approved/sent rows cannot be discarded. |
+
+`send_parent_update` remains the explicit approve-and-send action. It now accepts only a draft authored by the calling teacher while that teacher has an active assignment. It rejects already-sent rows and drafts owned by a prior teacher. Teachers can read their own drafts; current providers can read sent history, and parents can read sent rows only. An organisation admin retains the existing administrative visibility.
 
 ## Environments and secrets
 
@@ -163,3 +174,5 @@ The family signup endpoints require an authenticated, confirmed email matching t
 A draft response contains `status: draft`, `draft_id`, `version`, `student_name`, the teacher's `track`, `guardian_name`, `guardian_phone` and `language`. The client saves final edits before finishing. A stale version raises `Draft changed; reopen it`. An unknown, expired, transferred or unauthorized invitation raises `Invitation unavailable`. The same verified account can reopen a successfully completed link or retry a completed draft and receives only the completion status. Legacy staff/family acceptance and transfer RPCs retain their existing signatures and single-use behavior.
 
 The [marketplace backend contract](marketplace.md) defines the pupil-scoped listing, join and leave calls. Clients should use those calls for discovery and enrolment. Support confirmation runs on a trusted server.
+
+Lesson annotation broadcasts keep the existing per-word add/remove event names so older clients can follow a lesson. Current add payloads also include `annotation_id` and `annotation_word_index`. The database commits the full set before the teacher broadcasts. After reconnect the client reconstructs each annotation from the stored rows, including multiple annotations on one word.
