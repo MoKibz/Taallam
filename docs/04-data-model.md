@@ -174,7 +174,7 @@ Write these as Postgres RLS policies. In plain words:
 - **Teacher:** can read and write a student's data only while they have an active assignment for that student.
 - **Admin:** can read everything for students with an active assignment in their organisation.
 - **Parent:** can read their own children's data (via `guardians`), and only `parent_messages` with status `sent`. Cannot write marks, tasks or notes.
-- **Student:** can read their own profile, marks and tasks. Can set `self_read_at` on their own tasks. Nothing else.
+- **Student:** can read their own profile, marks, tasks and sessions (needed for calls and practice). Can set `self_read_at` on their own tasks. Teacher notes, knowledge assessments and attendance edit logs are visible to authorised adults only.
 - Nobody outside these can read a student's data. Past teachers lose access when their assignment ends.
 
 ## Seed data (made-up)
@@ -209,4 +209,4 @@ Each teacher–student pair may have one open session per lesson mode. The clien
 
 A consenting guardian can call `stop_teaching_assignment(p_assignment)` with no replacement. It ends open lessons for that teacher and pupil, closes the assignment, and preserves the pupil’s record. New lessons take a lock on the active assignment. A later `accept_transfer_invite` can set `p_previous` to null when the pupil has no teacher.
 
-An online session changing from an open lesson to an ended lesson inserts a durable row in `private.media_closures` in the same transaction. Only the service role can reserve or finish a room opening, claim pending closures, or acknowledge a confirmed deletion. Short-lived rows in `private.media_openers` let a closing worker wait for an in-flight creation or recover after an interrupted request. Ending an assignment must end its active sessions in the same transaction.
+An online session changing from an open lesson to an ended lesson inserts a durable row in `private.media_closures` in the same transaction. Only the service role can reserve or finish a room opening, claim pending closures, or acknowledge a confirmed deletion. Short-lived rows in `private.media_openers` let a closing worker wait for an in-flight creation or recover after an interrupted request. Ending an assignment must first end its active sessions in the same transaction. Assignment closure is serialized with session creation and rejected while an open session remains.
