@@ -93,7 +93,7 @@ Two students with different marks must get visibly different practice lists. Thi
 
 ## 8. Finding a teacher
 
-- **[SHOULD]** A simple directory: organisations with name, country, languages and tracks. A parent sends a join request.
+- **[SHOULD]** A guardian can browse published madrasa listings, rates and parent reviews for an unenrolled pupil and request a place. The backend checks eligibility separately for each pupil. See the [marketplace contract](marketplace.md).
 - **[LATER]** Search, filters, reviews, payments, scheduling.
 
 ## 9. Languages and accessibility

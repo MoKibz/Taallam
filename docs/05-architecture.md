@@ -161,3 +161,5 @@ The family signup endpoints require an authenticated, confirmed email matching t
 | `family_signup_finish(p_draft uuid, p_version integer, p_consent boolean)` | Requires the latest version, both names, supported language and explicit consent. Atomically enrolls the family. Returns `{"status":"completed"}`. |
 
 A draft response contains `status: draft`, `draft_id`, `version`, `student_name`, the teacher's `track`, `guardian_name`, `guardian_phone` and `language`. The client saves final edits before finishing. A stale version raises `Draft changed; reopen it`. An unknown, expired, transferred or unauthorized invitation raises `Invitation unavailable`. The same verified account can reopen a successfully completed link or retry a completed draft and receives only the completion status. Legacy staff/family acceptance and transfer RPCs retain their existing signatures and single-use behavior.
+
+The [marketplace backend contract](marketplace.md) defines the pupil-scoped listing, join and leave calls. Clients should use those calls for discovery and enrolment. Support confirmation runs on a trusted server.
