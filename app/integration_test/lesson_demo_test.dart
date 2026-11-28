@@ -330,6 +330,8 @@ void main() {
       await t.tap(find.byType(CallPanel));
       await t.pump();
       await ui.tap(find.byKey(const ValueKey('lesson-leave')));
+      await ui.tap(find.byKey(const ValueKey('call-continue-exit')));
+      await ui.tap(find.byKey(const ValueKey('call-confirm-exit')));
       await ui.tap(find.text('Rejoin lesson'));
       await ui.wait(find.text('Call connected'));
       await ui.wait(find.byType(lk.VideoTrackRenderer));

@@ -9,6 +9,27 @@ class AppLocalizationsUr extends AppLocalizations {
   AppLocalizationsUr([String locale = 'ur']) : super(locale);
 
   @override
+  String get callLeaveQuestion => 'کیا آپ سبق چھوڑنا چاہتے ہیں؟';
+
+  @override
+  String get callLeaveNow => 'کیا آپ ابھی کال چھوڑنا چاہتے ہیں؟';
+
+  @override
+  String get callLeaveDetail => 'سبق جاری رہے گا۔ آپ جاری سبق میں دوبارہ شامل ہو سکتے ہیں۔';
+
+  @override
+  String get callStay => 'سبق میں رہیں';
+
+  @override
+  String get callContinue => 'آگے بڑھیں';
+
+  @override
+  String get callEndEveryone => 'کیا سب کے لیے سبق ختم کریں؟';
+
+  @override
+  String get callEndDetail => 'کال ختم ہو جائے گی اور آپ کا خلاصہ محفوظ ہو جائے گا۔';
+
+  @override
   String get leaveTitle => 'داخلہ';
 
   @override

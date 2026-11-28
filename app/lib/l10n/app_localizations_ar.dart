@@ -9,6 +9,27 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get callLeaveQuestion => 'هل تريد مغادرة الدرس؟';
+
+  @override
+  String get callLeaveNow => 'هل تريد مغادرة المكالمة الآن؟';
+
+  @override
+  String get callLeaveDetail => 'يبقى الدرس مفتوحًا. يمكنك العودة إليه ما دام جاريًا.';
+
+  @override
+  String get callStay => 'البقاء في الدرس';
+
+  @override
+  String get callContinue => 'متابعة';
+
+  @override
+  String get callEndEveryone => 'هل تريد إنهاء الدرس للجميع؟';
+
+  @override
+  String get callEndDetail => 'سيتم إنهاء المكالمة وحفظ ملخصك.';
+
+  @override
   String get leaveTitle => 'الالتحاق';
 
   @override

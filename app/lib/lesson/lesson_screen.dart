@@ -19,6 +19,7 @@ import '../profile/record_word.dart';
 import '../quran/quran_page.dart';
 import '../quran/references.dart';
 import 'call_panel.dart';
+import 'confirm_exit.dart';
 import 'compact_call_header.dart';
 import 'teacher_page_swipe.dart';
 import 'lesson_channel.dart';
@@ -55,6 +56,7 @@ class _LessonScreenState extends State<LessonScreen> {
   Timer? chromeTimer;
   bool chrome = true;
   bool readerZoomed = false;
+  bool askingToLeave = false;
   String? teacherName;
   List<String> repeats = [];
   Offset wordPosition = Offset.zero;
@@ -270,6 +272,19 @@ class _LessonScreenState extends State<LessonScreen> {
           );
   }
 
+  Future<void> requestLeave() async {
+    if (askingToLeave || exiting) return;
+    askingToLeave = true;
+    try {
+      if (await confirmLessonExit(context) && mounted && !exiting) {
+        exiting = true;
+        Navigator.of(context).pop();
+      }
+    } finally {
+      askingToLeave = false;
+    }
+  }
+
   Future<void> finish() async {
     final s = channel.session!;
     final rows = await client
@@ -333,7 +348,7 @@ class _LessonScreenState extends State<LessonScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final isTeacher = widget.role == UserRole.teacher;
-    return Scaffold(
+    final screen = Scaffold(
       backgroundColor: context.colors.paper,
       body: SafeArea(
         child: FutureBuilder<Student>(
@@ -374,14 +389,17 @@ class _LessonScreenState extends State<LessonScreen> {
                 : null;
             final next = IconButton(
               tooltip: l.lessonNextPage,
-              icon: const Icon(LucideIcons.chevronLeftDir),
+              icon: const Icon(LucideIcons.chevronRight),
               onPressed: turn(1),
             );
             final previous = IconButton(
               tooltip: l.lessonPrevPage,
-              icon: const Icon(LucideIcons.chevronRightDir),
+              icon: const Icon(LucideIcons.chevronLeft),
               onPressed: turn(-1),
             );
+            final ltr = Directionality.of(context) == TextDirection.ltr;
+            final leadingPage = ltr ? previous : next;
+            final trailingPage = ltr ? next : previous;
             final finishButton = FilledButton(
               onPressed: busy ? null : () => perform(finish),
               style: FilledButton.styleFrom(
@@ -506,7 +524,7 @@ class _LessonScreenState extends State<LessonScreen> {
                                 ...mediaButtons(),
                                 TextButton.icon(
                                   key: const ValueKey('lesson-leave'),
-                                  onPressed: () => Navigator.maybePop(context),
+                                  onPressed: requestLeave,
                                   icon: const Icon(LucideIcons.phoneOff),
                                   label: Text(l.lessonLeave),
                                 ),
@@ -634,7 +652,7 @@ class _LessonScreenState extends State<LessonScreen> {
                         icon: const Icon(LucideIcons.chevronDown),
                       ),
                     if (wide) const Spacer(),
-                    if (wide) next,
+                    if (wide) leadingPage,
                     Expanded(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -657,7 +675,7 @@ class _LessonScreenState extends State<LessonScreen> {
                         ],
                       ),
                     ),
-                    if (wide) previous,
+                    if (wide) trailingPage,
                     if (wide) const Spacer(),
                     if (!wide) LessonTimer(start: s.startedAt),
                     if (!wide)
@@ -720,9 +738,9 @@ class _LessonScreenState extends State<LessonScreen> {
                             const Divider(),
                             Row(
                               children: [
-                                next,
+                                leadingPage,
                                 Expanded(child: Center(child: Text(marks))),
-                                previous,
+                                trailingPage,
                                 Padding(
                                   padding: const EdgeInsetsDirectional.only(
                                     end: 8,
@@ -740,9 +758,11 @@ class _LessonScreenState extends State<LessonScreen> {
             return CallbackShortcuts(
               bindings: {
                 if (turn(1) != null)
-                  const SingleActivator(LogicalKeyboardKey.arrowLeft): turn(1)!,
-                if (turn(-1) != null)
                   const SingleActivator(LogicalKeyboardKey.arrowRight): turn(
+                    1,
+                  )!,
+                if (turn(-1) != null)
+                  const SingleActivator(LogicalKeyboardKey.arrowLeft): turn(
                     -1,
                   )!,
                 if (online)
@@ -765,6 +785,16 @@ class _LessonScreenState extends State<LessonScreen> {
           },
         ),
       ),
+    );
+    return PopScope<void>(
+      canPop:
+          (isTeacher && widget.onMinimise != null) ||
+          exiting ||
+          channel.session?.endedAt != null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(requestLeave());
+      },
+      child: screen,
     );
   }
 }

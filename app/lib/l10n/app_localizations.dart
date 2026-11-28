@@ -97,6 +97,48 @@ abstract class AppLocalizations {
     Locale('ur')
   ];
 
+  /// No description provided for @callLeaveQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this lesson?'**
+  String get callLeaveQuestion;
+
+  /// No description provided for @callLeaveNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the call now?'**
+  String get callLeaveNow;
+
+  /// No description provided for @callLeaveDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The lesson stays open. You can rejoin while it is running.'**
+  String get callLeaveDetail;
+
+  /// No description provided for @callStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay in lesson'**
+  String get callStay;
+
+  /// No description provided for @callContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get callContinue;
+
+  /// No description provided for @callEndEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'End the lesson for everyone?'**
+  String get callEndEveryone;
+
+  /// No description provided for @callEndDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'This closes the call and saves your wrap-up.'**
+  String get callEndDetail;
+
   /// No description provided for @leaveTitle.
   ///
   /// In en, this message translates to:
