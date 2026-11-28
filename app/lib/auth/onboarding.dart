@@ -296,6 +296,7 @@ class _FormState extends State<OnboardingForm> {
                   ],
                   onChanged: (v) => setState(() => track = v!),
                 ),
+                const SizedBox(height: 12),
                 FutureBuilder(
                   future: staff,
                   builder: (c, s) {

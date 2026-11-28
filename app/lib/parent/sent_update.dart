@@ -95,9 +95,6 @@ class _SentUpdateState extends State<SentUpdate> {
               padding: const EdgeInsets.symmetric(vertical: MadrasaSpace.sm),
               child: SegmentedButton<bool>(
                 showSelectedIcon: false,
-                style: SegmentedButton.styleFrom(
-                  minimumSize: const Size(64, MadrasaSpace.tap),
-                ),
                 segments: [
                   ButtonSegment(value: false, label: Text(l.homeFull)),
                   ButtonSegment(value: true, label: Text(l.homeSimple)),

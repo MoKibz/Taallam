@@ -139,7 +139,12 @@ class ProviderAvatar extends StatelessWidget {
         url.host.isNotEmpty &&
         url.userInfo.isEmpty;
     if (individual && !valid && name.trim().isNotEmpty) {
-      return ExcludeSemantics(child: ParentAvatar(name: name));
+      // Initials from the teacher's own name, not from the title in front of it.
+      final own = name.trim().replaceFirst(
+        RegExp(r'^(Ustadha?|Shaykha?|Sheikha?|Qari|Qaria|Hafiz|Hafiza)\s+'),
+        '',
+      );
+      return ExcludeSemantics(child: ParentAvatar(name: own));
     }
     if (individual) {
       return ExcludeSemantics(
