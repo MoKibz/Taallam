@@ -70,8 +70,23 @@ void main() {
     await wait(find.text('Needs you'));
     await wait(find.text('In person'));
     await capture('teacher-workspace-wide');
+    await tap(find.byTooltip('Settings'));
+    await wait(find.text('Choose picture'));
+    expect(find.text('Sign out'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(MoreSheet<String>),
+        matching: find.text('Register'),
+      ),
+      findsNothing,
+    );
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     await tap(find.text('Students').first);
     await wait(find.text('Search students'));
+    await tap(find.byTooltip('Sort pupils'));
+    await tap(find.text('Recent lesson').last);
+    await wait(find.byTooltip('Sort pupils'));
     await tap(find.widgetWithText(ShellRow, 'Maryam').first);
     await wait(find.text('Hifz'));
     await capture('teacher-students-wide');
