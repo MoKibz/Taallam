@@ -30,3 +30,5 @@ docker compose -f compose.json up -d --no-deps --force-recreate calls functions 
 ```
 
 Check that the worker is healthy, that a teacher can start a lesson, and that closing it disconnects participants. Preserve the database and dedicated volume state during rollback. The local Mac runner in `scripts/serve_calls_local.sh` starts its own cleanup loop and uses Docker's host gateway to reach the loopback call server.
+
+For the Apple Silicon demo built locally with Xcode 27, set `ARCHS = arm64` in a temporary Xcode build-settings file and pass its path through `XCODE_XCCONFIG_FILE` if Flutter cannot unpack both architectures. Copy the finished Mac bundle into a fresh output directory. For an ad-hoc local build, seal the outer bundle after packaging with `codesign --force --sign - --timestamp=none --entitlements app/macos/Runner/Release.entitlements "/path/to/Madrasa Teacher.app"`, then run `codesign --verify --deep --strict "/path/to/Madrasa Teacher.app"`. Store or Developer ID distribution requires its own signing configuration.
