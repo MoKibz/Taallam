@@ -1,6 +1,6 @@
 # Invited browser demo
 
-Open [the invitation page](https://madrasa.khubaib.me/invite), enter the code supplied by the demo host, then choose the teacher or family app. Each app requires its own fictional account. The invitation lasts eight hours in that browser.
+Open [the invitation page](https://madrasa.khubaib.me/invite), enter the code supplied by the demo host, then select Teacher, Student or Parent to sign into the corresponding fictional account. The invitation lasts eight hours in that browser.
 
 The gate runs on loopback port 18442. Nginx checks its signed cookie before serving the Flutter bundle or forwarding an API request or WebSocket upgrade. Supabase receives the caller's bearer token. Upstream services never receive the invitation cookie. The public API exposes the Auth, REST, Realtime and Functions paths used by the demo. Nginx denies Auth admin requests. Responses carry private, no-store cache directives.
 
@@ -23,7 +23,9 @@ These instructions assume Linux, Python 3, systemd, nginx with the HTTP auth-req
    PY
    ```
 
-4. On the origin, install the service and static pages. Supply the digest from step 3 when prompted. Rotate the signing key to invalidate all existing invitations' browser sessions following a compromise.
+4. Place the three seeded demo email addresses under the keys `teacher`, `student` and `parent` in the `accounts` object of a private JSON file. Include the shared demo `password` and the Supabase anonymous `public_key` as top-level fields. Install the file as `/etc/madrasa-demo-gate/demo-accounts.json` with root ownership and mode 0600. The gate uses these credentials for normal password sign-in over loopback after it verifies the browser invitation.
+
+   On the origin, install the service and static pages. Supply the digest from step 3 when prompted. Rotate the signing key to invalidate all existing invitations' browser sessions following a compromise.
 
    ```sh
    install -d -m 0700 /etc/madrasa-demo-gate
