@@ -208,81 +208,26 @@ extension _TeacherPhone on _TeacherState {
 
     final drafts = count(_Section.updates, d);
     final main = <Widget>[
-      if (!wide) ...[
-        ActionTiles(
-          tiles: [
-            ActionTile(
-              primary: true,
-              icon: live == null ? LucideIcons.phone : LucideIcons.bookOpen,
-              label: live == null ? l.lessonCall : l.lessonReturn,
-              onPressed: next == null
-                  ? null
-                  : () => startTeacherLesson(context, next, online: true),
-            ),
-            ActionTile(
-              icon: LucideIcons.mosque,
-              label: l.lessonInPerson,
-              onPressed: next == null || live != null
-                  ? null
-                  : () => startTeacherLesson(context, next, online: false),
-            ),
-            ActionTile(
-              icon: _Section.register.icon,
-              label: l.register,
-              onPressed: () => nav(_Section.register),
-            ),
-          ],
-        ),
-      ],
-      label(live == null ? l.twUpNext : l.lessonActive),
       if (next == null)
         EmptyState(
           icon: LucideIcons.usersRound,
           title: l.empty,
           message: l.shellInviteHint,
         )
-      else if (!wide)
-        block(inset: true, [
-          heroIdentity(next, taskFor(d, next)),
-          if (booked != null && live == null) ...[
-            const SizedBox(height: MadrasaSpace.md),
-            small('${l.homeNextLesson} · ${lessonTimeLabel(context, booked)}'),
-          ],
-          if (last != null) ...[
-            const SizedBox(height: MadrasaSpace.xs),
-            small('${l.twLast} · ${lastSummary(last)}'),
-          ],
-        ])
       else ...[
-        LayoutBuilder(
-          builder: (context, space) {
-            final identity = heroIdentity(next, trackName(next.track));
-            final actions = live != null
-                ? returnButton(next)
-                : Wrap(
-                    spacing: 8,
-                    children: [personButton(next), callButton(next)],
-                  );
-            return space.maxWidth < 440
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [identity, const SizedBox(height: 8), actions],
-                  )
-                : Row(
-                    children: [
-                      Expanded(child: identity),
-                      actions,
-                    ],
-                  );
-          },
+        TeacherLessonFeature(
+          pupil: next,
+          task: taskFor(d, next),
+          active: live != null,
+          appointment: booked != null && live == null
+              ? lessonTimeLabel(context, booked)
+              : null,
+          onPupil: () => select(next),
+          onCall: () => startTeacherLesson(context, next, online: true),
+          onInPerson: () => startTeacherLesson(context, next, online: false),
         ),
-        const SizedBox(height: 8),
-        const Divider(),
-        property(l.twTask, Text(taskFor(d, next))),
-        if (booked != null && live == null)
-          property(l.homeNextLesson, Text(lessonTimeLabel(context, booked))),
         if (last != null) property(l.twLast, Text(lastSummary(last))),
-        if (repeated != null)
+        if (wide && repeated != null)
           property(
             l.twComingBack,
             InkWell(
@@ -302,6 +247,13 @@ extension _TeacherPhone on _TeacherState {
             ),
           ),
       ],
+      if (!wide)
+        ShellRow(
+          leading: Icon(_Section.register.icon, color: context.colors.accent),
+          title: l.register,
+          trailing: const Icon(LucideIcons.chevronRightDir, size: 18),
+          onTap: () => nav(_Section.register),
+        ),
       label(callsToday ? l.twTodayCalls : l.twLater),
       if (callsToday) ...[
         for (final session in currentCalls)
@@ -425,49 +377,6 @@ extension _TeacherPhone on _TeacherState {
     );
   }
 
-  Widget heroIdentity(Student pupil, String subtitle) => InkWell(
-    borderRadius: BorderRadius.circular(MadrasaRadius.card),
-    onTap: () => select(pupil),
-    child: Row(
-      children: [
-        PupilAvatar(student: pupil, size: wide ? 40 : 48),
-        const SizedBox(width: MadrasaSpace.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                pupil.fullName,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
-
-  /// Calling opens the running lesson again; there is only one at a time.
-  Widget returnButton(Student s) => FilledButton.icon(
-    onPressed: () => startTeacherLesson(context, s, online: true),
-    icon: const Icon(LucideIcons.bookOpen, size: 18),
-    label: Text(l.lessonReturn),
-  );
-  Widget callButton(Student s) => FilledButton.icon(
-    onPressed: () => startTeacherLesson(context, s, online: true),
-    icon: const Icon(LucideIcons.phone, size: 18),
-    label: Text(l.lessonCall),
-  );
-  Widget personButton(Student s) => FilledButton.tonal(
-    style: FilledButton.styleFrom(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      backgroundColor: context.colors.surface2,
-      foregroundColor: context.colors.ink,
-    ),
-    onPressed: () => startTeacherLesson(context, s, online: false),
-    child: Text(l.lessonInPerson),
-  );
   Widget property(String name, Widget value) => Column(
     children: [
       Padding(
