@@ -12,7 +12,7 @@ matches=[d["udid"] for runtime,devices in json.load(sys.stdin)["devices"].items(
 if len(matches)!=1: sys.exit("Expected one available iPhone simulator named Madrasa Family QA")
 print(matches[0])')
     xcrun simctl bootstatus "$device" -b
-    open -a Simulator
+    open "$(xcode-select -p)/Applications/Simulator.app"
     entry=main_family; args=() ;;
   macos) device=macos; entry=main_teacher; args=() ;;
   *) echo "Usage: scripts/ui_review.sh web|ios|macos" >&2; exit 2 ;;
