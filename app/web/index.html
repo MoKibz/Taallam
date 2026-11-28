@@ -9,5 +9,13 @@
   <title>Madrasa</title>
   <style>html,body{min-height:100%;margin:0;background:#f8f6ef;color:#244538}body{display:grid;place-items:center;font:24px Georgia,serif}</style>
 </head>
-<body><p role="status">Opening Madrasa…</p><script src="flutter_bootstrap.js" async></script></body>
+<body>
+  <p id="loading" role="status">Opening Madrasa…</p>
+  <script>
+    window.addEventListener('flutter-first-frame', () => {
+      document.getElementById('loading')?.remove();
+    }, { once: true });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
 </html>
