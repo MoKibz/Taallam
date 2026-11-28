@@ -1,3 +1,4 @@
+import '../core/side_notice.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -181,9 +182,7 @@ Future<void> startTeacherLesson(
     }
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l.lessonJoinError)));
+      showSideNotice(context, l.lessonJoinError);
     }
   } finally {
     if (host != null) host.launching = false;

@@ -1,3 +1,4 @@
+import '../core/side_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -61,16 +62,12 @@ class _UpdatesState extends State<_Updates> {
         ),
       );
       if (mounted && approved == true) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.familySent)),
-        );
+        showSideNotice(context, AppLocalizations.of(context)!.familySent);
         refresh();
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.failedAction)),
-        );
+        showSideNotice(context, AppLocalizations.of(context)!.failedAction);
       }
     } finally {
       if (mounted) setState(() => opening = false);

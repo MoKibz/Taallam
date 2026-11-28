@@ -1,3 +1,4 @@
+import '../core/side_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -70,9 +71,7 @@ class _RegisterState extends State<RegisterScreen> {
       );
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.unavailable)),
-        );
+        showSideNotice(context, AppLocalizations.of(context)!.unavailable);
       }
     } finally {
       if (mounted) {

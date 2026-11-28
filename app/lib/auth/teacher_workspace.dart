@@ -1,3 +1,4 @@
+import '../core/side_notice.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -392,9 +393,7 @@ class _TeacherState extends State<TeacherWorkspace>
       if (mounted) setState(() {});
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.failedAction)));
+        showSideNotice(context, l.failedAction);
       }
     }
   }
@@ -511,16 +510,12 @@ class _TeacherState extends State<TeacherWorkspace>
         ),
       );
       if (approved == true && mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.familySent)));
+        showSideNotice(context, l.familySent);
         reload();
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.unavailable)));
+        showSideNotice(context, l.unavailable);
       }
     } finally {
       openingReview = false;
