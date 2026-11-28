@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
+import '../models/models.dart';
 import 'quran_data.dart';
 
 /// Tint the supplied page raster between its paper and ink endpoints.
 class PrintedArt extends StatelessWidget {
-  const PrintedArt({super.key, required this.page, this.background});
+  const PrintedArt({
+    super.key,
+    required this.page,
+    this.background,
+    this.layout = MushafLayout.madani15,
+  });
+  final MushafLayout layout;
   final int page;
   final Color? background;
 
@@ -12,6 +19,17 @@ class PrintedArt extends StatelessWidget {
   Widget build(BuildContext context) {
     final ink = context.colors.ink;
     final paper = background ?? context.colors.quranPage;
+    if (layout == MushafLayout.indopak15) {
+      return ColoredBox(
+        color: paper,
+        child: FutureBuilder<PrintedPage>(
+          future: QuranData.page(page, layout),
+          builder: (context, snapshot) => snapshot.hasData
+              ? _IndopakInk(page: snapshot.requireData)
+              : const SizedBox.expand(),
+        ),
+      );
+    }
     return ColorFiltered(
       colorFilter: ColorFilter.matrix([
         paper.r - ink.r,
@@ -67,7 +85,9 @@ class PrintedWord extends StatelessWidget {
                 top: -bounds.top,
                 width: page.size.width,
                 height: page.size.height,
-                child: _InkOnly(page: page.number),
+                child: page.layout == MushafLayout.indopak15
+                    ? _IndopakInk(page: page)
+                    : _InkOnly(page: page.number),
               ),
             ],
           ),
@@ -106,4 +126,31 @@ class _InkOnly extends StatelessWidget {
       ),
     );
   }
+}
+
+class _IndopakInk extends StatelessWidget {
+  const _IndopakInk({required this.page});
+  final PrintedPage page;
+  @override
+  Widget build(BuildContext context) => ColorFiltered(
+    colorFilter: ColorFilter.mode(context.colors.ink, BlendMode.srcIn),
+    child: CustomPaint(size: Size.infinite, painter: _IndopakPainter(page)),
+  );
+}
+
+class _IndopakPainter extends CustomPainter {
+  const _IndopakPainter(this.page);
+  final PrintedPage page;
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / page.size.width, size.height / page.size.height);
+    for (final line in page.indopakLines) {
+      line.paint(canvas);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_IndopakPainter oldDelegate) => oldDelegate.page != page;
 }

@@ -1,9 +1,13 @@
 import 'dart:convert';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../models/models.dart';
+
+part 'indopak_page.dart';
 
 class QuranWord {
   const QuranWord(this.id, this.text, this.line, this.box);
@@ -17,7 +21,15 @@ class QuranWord {
 }
 
 class PrintedPage {
-  const PrintedPage(this.number, this.size, this.words);
+  const PrintedPage(
+    this.number,
+    this.size,
+    this.words, {
+    this.indopakLines = const [],
+  });
+  final List<IndopakLine> indopakLines;
+  MushafLayout get layout =>
+      indopakLines.isEmpty ? MushafLayout.madani15 : MushafLayout.indopak15;
   final int number;
   final Size size;
   final List<QuranWord> words;
@@ -85,10 +97,18 @@ class QuranData {
     final files = await Future.wait([
       rootBundle.loadString('$_directory/index.json'),
       rootBundle.loadString('$_directory/verses.json'),
+      rootBundle.loadString('$_directory/indopak-index.json'),
     ]);
     final index = jsonDecode(files.first) as Map<String, dynamic>;
     _ayahs = index['ayahs'] as Map<String, dynamic>;
-    _verses = jsonDecode(files.last) as Map<String, dynamic>;
+    _verses = jsonDecode(files[1]) as Map<String, dynamic>;
+    final alternate = jsonDecode(files[2]) as Map<String, dynamic>;
+    _indopakAyahs = alternate['ayahs'] as Map<String, dynamic>;
+    _indopakPages = List<int>.generate(
+      alternate['pages'] as int,
+      (i) => i + 1,
+      growable: false,
+    );
     _pages = List<int>.unmodifiable(index['availablePages'] as List);
     _surahs = List.unmodifiable(
       (index['surahs'] as List).map(
@@ -99,7 +119,29 @@ class QuranData {
         ),
       ),
     );
+    final starts = alternate['surahPages'] as List;
+    _indopakSurahs = List.unmodifiable(
+      _surahs.map(
+        (s) => QuranSurah(s.number, s.name, starts[s.number - 1] as int),
+      ),
+    );
   }
+
+  static List<int> _indopakPages = [];
+  static Map<String, dynamic> _indopakAyahs = {};
+  static List<QuranSurah> _indopakSurahs = [];
+  static List<int> availablePagesFor(MushafLayout layout) => switch (layout) {
+    MushafLayout.madani15 => _pages,
+    MushafLayout.indopak15 => _indopakPages,
+    MushafLayout.indopak13 => const [],
+  };
+  static List<QuranSurah> surahsFor(MushafLayout layout) => switch (layout) {
+    MushafLayout.madani15 => _surahs,
+    MushafLayout.indopak15 => _indopakSurahs,
+    MushafLayout.indopak13 => const [],
+  };
+  static double pageAspectRatio(int page, MushafLayout layout) =>
+      layout == MushafLayout.indopak15 ? _indopakSize.aspectRatio : 345 / 550;
 
   static List<int> get availablePages => _pages;
   static List<QuranSurah> get surahs => _surahs;
@@ -118,10 +160,12 @@ class QuranData {
   /// Returns the printed page, even if that page is outside the installed selection.
   /// Zero denotes an unknown word or unavailable layout.
   static int pageOf(String wordId, MushafLayout layout) {
-    if (layout != MushafLayout.madani15) return 0;
+    if (layout == MushafLayout.indopak13) return 0;
     final key = _parse(wordId);
     if (key == null) return 0;
-    final segments = _ayahs[key.verse] as List?;
+    final segments =
+        (layout == MushafLayout.indopak15 ? _indopakAyahs : _ayahs)[key.verse]
+            as List?;
     if (segments == null) return 0;
     for (final segment in segments) {
       if (key.word <= (segment[1] as int)) return segment[0] as int;
@@ -163,7 +207,14 @@ class QuranData {
     return [];
   }
 
-  static Future<PrintedPage> page(int number) {
+  static Future<PrintedPage> page(
+    int number, [
+    MushafLayout layout = MushafLayout.madani15,
+  ]) {
+    if (layout == MushafLayout.indopak15) return _indopakPage(number);
+    if (layout != MushafLayout.madani15) {
+      return Future.error(UnsupportedError(layout.name));
+    }
     final cached = _pageCache[number];
     if (cached != null) return SynchronousFuture(cached);
     return _loadPage(number);

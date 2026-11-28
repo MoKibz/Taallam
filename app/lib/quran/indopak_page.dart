@@ -1,0 +1,134 @@
+part of 'quran_data.dart';
+
+const _indopakSize = ui.Size(1000, 1500);
+const _indopakFont = 'MadrasaIndopakPrint';
+Future<void>? _loadedFont;
+final _indopakCache = <int, Future<PrintedPage>>{};
+final _chunks = <int, Future<List>>{};
+
+/// Geometry and painting share the same shaped line, including connected letters.
+class IndopakLine {
+  const IndopakLine(this.paragraph, this.origin, this.scaleX, this.scaleY);
+  final ui.Paragraph paragraph;
+  final ui.Offset origin;
+  final double scaleX, scaleY;
+
+  void paint(ui.Canvas canvas) {
+    canvas.save();
+    canvas.translate(origin.dx, origin.dy);
+    canvas.scale(scaleX, scaleY);
+    canvas.drawParagraph(paragraph, ui.Offset.zero);
+    canvas.restore();
+  }
+
+  ui.Rect bounds(int start, int end) {
+    final boxes = paragraph.getBoxesForRange(start, end);
+    if (boxes.isEmpty) throw StateError('Missing printed word bounds');
+    final union = boxes
+        .map((box) => box.toRect())
+        .reduce((a, b) => a.expandToInclude(b));
+    return ui.Rect.fromLTRB(
+      origin.dx + union.left * scaleX,
+      origin.dy + union.top * scaleY,
+      origin.dx + union.right * scaleX,
+      origin.dy + union.bottom * scaleY,
+    );
+  }
+}
+
+Future<PrintedPage> _indopakPage(int number) {
+  if (number < 1 || number > 610) {
+    return Future.error(RangeError.value(number, 'page'));
+  }
+  final existing = _indopakCache[number];
+  if (existing != null) return existing;
+  if (_indopakCache.length >= 8) _indopakCache.remove(_indopakCache.keys.first);
+  return _indopakCache[number] = _shapeIndopakPage(number).onError((
+    error,
+    stack,
+  ) {
+    _indopakCache.remove(number);
+    Error.throwWithStackTrace(error!, stack);
+  });
+}
+
+Future<PrintedPage> _shapeIndopakPage(int number) async {
+  _loadedFont ??=
+      (FontLoader(_indopakFont)
+            ..addFont(rootBundle.load('assets/fonts/DigitalKhattIndoPak.ttf')))
+          .load()
+          .onError((error, stack) {
+            _loadedFont = null;
+            Error.throwWithStackTrace(error!, stack);
+          });
+  await _loadedFont;
+  final group = (number - 1) ~/ 20 + 1;
+  if (!_chunks.containsKey(group) && _chunks.length >= 3) {
+    _chunks.remove(_chunks.keys.first);
+  }
+  final groupData = await (_chunks[group] ??= rootBundle
+      .loadString('assets/quran/indopak/$group.json', cache: false)
+      .then((raw) => jsonDecode(raw) as List)
+      .onError((error, stack) {
+        _chunks.remove(group);
+        Error.throwWithStackTrace(error!, stack);
+      }));
+  final rows = groupData[(number - 1) % 20] as List;
+  final runs = <IndopakLine>[];
+  final words = <QuranWord>[];
+  const rowHeight = 94.0;
+  final top = (_indopakSize.height - rows.length * rowHeight) / 2;
+  for (var index = 0; index < rows.length; index++) {
+    final row = rows[index] as List;
+    final text = row[0] as String;
+    final spans = row[1] as List;
+    final paragraphStyle = ui.ParagraphStyle(
+      textDirection: ui.TextDirection.rtl,
+      textAlign: ui.TextAlign.left,
+      fontFamily: _indopakFont,
+      fontSize: 62,
+    );
+    final builder = ui.ParagraphBuilder(paragraphStyle)
+      ..pushStyle(
+        ui.TextStyle(
+          fontFamily: _indopakFont,
+          fontSize: 62,
+          color: const ui.Color(0xff000000),
+        ),
+      )
+      ..addText(text);
+    final paragraph = builder.build()
+      ..layout(const ui.ParagraphConstraints(width: 4096));
+    final naturalWidth = paragraph.longestLine;
+    final ratio = row[2] as num;
+    final targetWidth = 920.0 * ratio;
+    final scaleY = math.min(1.0, rowHeight / paragraph.height);
+    final scaleX = spans.isEmpty
+        ? math.min(scaleY, targetWidth / naturalWidth)
+        : targetWidth / naturalWidth;
+    final origin = ui.Offset(
+      (_indopakSize.width - naturalWidth * scaleX) / 2,
+      top + index * rowHeight + (rowHeight - paragraph.height * scaleY) / 2,
+    );
+    final line = IndopakLine(paragraph, origin, scaleX, scaleY);
+    runs.add(line);
+    for (final span in spans) {
+      final start = span[1] as int;
+      final end = span[2] as int;
+      words.add(
+        QuranWord(
+          span[0] as String,
+          text.substring(start, end),
+          index + 1,
+          line.bounds(start, end),
+        ),
+      );
+    }
+  }
+  return PrintedPage(
+    number,
+    _indopakSize,
+    List.unmodifiable(words),
+    indopakLines: List.unmodifiable(runs),
+  );
+}
