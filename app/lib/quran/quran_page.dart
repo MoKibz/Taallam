@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -26,6 +27,9 @@ class QuranPage extends StatefulWidget {
     this.hidden = false,
     this.onWordTap,
     this.onWordLongPress,
+    this.onMarkSelection,
+    this.onRangeGestureStarted,
+    this.onSetReadingRange,
     this.highlightedVerse,
     this.fitWidth = false,
     this.enlarged = false,
@@ -38,9 +42,13 @@ class QuranPage extends StatefulWidget {
   final Map<String, WordHighlight> highlights;
   final bool hidden;
   final ValueChanged<String>? onWordTap, onWordLongPress;
+  final ValueChanged<List<String>>? onMarkSelection;
+  final VoidCallback? onRangeGestureStarted;
+  final void Function(String first, String last)? onSetReadingRange;
   final String? highlightedVerse;
   final bool fitWidth, enlarged;
   final ValueChanged<bool>? onZoomChanged;
+
   /// A continuous reader owns the shared zoom scale and scroll position.
   final double? readerArtWidth;
   final double readerPanX;
@@ -54,7 +62,10 @@ class _QuranPageState extends State<QuranPage> {
 
   final _transform = TransformationController();
   final _viewport = GlobalKey();
-  QuranWord? _selected;
+  final _printedArea = GlobalKey();
+  ScrollPosition? _scroll;
+  QuranWord? _selected, _end;
+  bool _dragging = false, _actions = false;
   Offset _anchor = Offset.zero;
   bool _zoomed = false;
 
@@ -74,7 +85,9 @@ class _QuranPageState extends State<QuranPage> {
   @override
   void didUpdateWidget(QuranPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.page != widget.page || oldWidget.hidden != widget.hidden) {
+    if (oldWidget.page != widget.page ||
+        oldWidget.layout != widget.layout ||
+        oldWidget.hidden != widget.hidden) {
       _page = null;
       _selected = null;
       _transform.value = Matrix4.identity();
@@ -92,7 +105,18 @@ class _QuranPageState extends State<QuranPage> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final scroll = Scrollable.maybeOf(context)?.position;
+    if (scroll == _scroll) return;
+    _scroll?.removeListener(_dismissMeaning);
+    _scroll = scroll;
+    _scroll?.addListener(_dismissMeaning);
+  }
+
+  @override
   void dispose() {
+    _scroll?.removeListener(_dismissMeaning);
     _transform.dispose();
     super.dispose();
   }
@@ -114,23 +138,104 @@ class _QuranPageState extends State<QuranPage> {
       _anchor = viewport.globalToLocal(
         box.localToGlobal(box.size.center(Offset.zero)),
       );
+      _end = null;
+      _actions = false;
+      _dragging = false;
       _selected = _selected?.id == word.id ? null : word;
     });
   }
 
   void _dismissMeaning() {
-    if (_selected != null) setState(() => _selected = null);
+    if (_selected == null || !mounted) return;
+    setState(() {
+      _selected = null;
+      _end = null;
+      _actions = false;
+      _dragging = false;
+    });
+  }
+
+  void _startSelection(QuranWord word, Offset global) {
+    widget.onRangeGestureStarted?.call();
+    final box = _viewport.currentContext!.findRenderObject() as RenderBox;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _selected = _end = word;
+      _dragging = true;
+      _actions = false;
+      _anchor = box.globalToLocal(global);
+    });
+  }
+
+  void _extendSelection(
+    Offset global,
+    PrintedPage page,
+    Map<String, Rect> hits,
+  ) {
+    if (!_dragging || _selected == null) return;
+    final ink = _printedArea.currentContext!.findRenderObject() as RenderBox;
+    final point =
+        ink.globalToLocal(global) / (ink.size.width / page.size.width);
+    final end = page.words
+        .where((word) => hits[word.id]!.contains(point))
+        .firstOrNull;
+    if (end == null || end.id == _end?.id) return;
+    final viewport = _viewport.currentContext!.findRenderObject() as RenderBox;
+    setState(() {
+      _end = end;
+      _anchor = viewport.globalToLocal(global);
+    });
+  }
+
+  void _finishSelection() {
+    if (!_dragging) return;
+    setState(() {
+      _dragging = false;
+      _actions =
+          widget.onMarkSelection != null || widget.onSetReadingRange != null;
+    });
+  }
+
+  _MeaningPosition _popupPosition(List<QuranWord> words, double scale) {
+    final viewport = _viewport.currentContext!.findRenderObject() as RenderBox;
+    final ink = _printedArea.currentContext!.findRenderObject() as RenderBox;
+    final bounds = words
+        .map((w) => w.box)
+        .reduce((a, b) => a.expandToInclude(b));
+    Offset local(Offset corner) =>
+        viewport.globalToLocal(ink.localToGlobal(corner * scale));
+    final selection = Rect.fromPoints(
+      local(bounds.topLeft),
+      local(bounds.bottomRight),
+    );
+    var visible = Offset.zero & viewport.size;
+    final scroll = Scrollable.maybeOf(context)?.context.findRenderObject();
+    if (scroll is RenderBox && scroll.hasSize) {
+      visible = visible.intersect(
+        Rect.fromPoints(
+          viewport.globalToLocal(scroll.localToGlobal(Offset.zero)),
+          viewport.globalToLocal(
+            scroll.localToGlobal(scroll.size.bottomRight(Offset.zero)),
+          ),
+        ),
+      );
+    }
+    return _MeaningPosition(
+      _anchor,
+      selection,
+      visible.isEmpty ? Offset.zero & viewport.size : visible,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context)!;
     if (widget.hidden) return Center(child: Text(labels.quranTextHidden));
-    if (widget.layout != MushafLayout.madani15) {
+    if (widget.layout == MushafLayout.indopak13) {
       return Center(child: Text(labels.quranLayoutUnavailable));
     }
     return FutureBuilder<PrintedPage>(
-      future: _page ??= QuranData.page(widget.page),
+      future: _page ??= QuranData.page(widget.page, widget.layout),
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Center(child: CircularProgressIndicator());
@@ -146,6 +251,17 @@ class _QuranPageState extends State<QuranPage> {
         }
         final page = snapshot.requireData;
         final hits = _wordHitAreas(page.words);
+        final firstIndex = _selected == null
+            ? -1
+            : page.words.indexOf(_selected!);
+        final endIndex = _end == null ? firstIndex : page.words.indexOf(_end!);
+        final selection = firstIndex < 0 || endIndex < 0
+            ? const <QuranWord>[]
+            : page.words.sublist(
+                math.min(firstIndex, endIndex),
+                math.max(firstIndex, endIndex) + 1,
+              );
+        final selectedIds = selection.map((word) => word.id).toSet();
         return LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
@@ -153,7 +269,9 @@ class _QuranPageState extends State<QuranPage> {
             final height = constraints.hasBoundedHeight
                 ? constraints.maxHeight
                 : width / ratio;
-            final artWidth = widget.readerArtWidth ?? (widget.fitWidth ? width : math.min(width, height * ratio));
+            final artWidth =
+                widget.readerArtWidth ??
+                (widget.fitWidth ? width : math.min(width, height * ratio));
             final artHeight = artWidth / ratio;
             final scale = artWidth / page.size.width;
             Rect scaled(Rect box) => Rect.fromLTRB(
@@ -163,8 +281,23 @@ class _QuranPageState extends State<QuranPage> {
               box.bottom * scale,
             );
             final art = Stack(
+              key: _printedArea,
               children: [
-                Positioned.fill(child: PrintedArt(page: page.number)),
+                Positioned.fill(
+                  child: PrintedArt(page: page.number, layout: widget.layout),
+                ),
+                for (final word in selection)
+                  Positioned.fromRect(
+                    rect: scaled(word.box).inflate(1),
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: context.colors.accent.withValues(alpha: .16),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                  ),
                 for (final word in page.words)
                   if (widget.highlights.containsKey(word.id) ||
                       widget.highlightedVerse == word.verse)
@@ -189,6 +322,7 @@ class _QuranPageState extends State<QuranPage> {
                     ),
                 for (final word in page.words)
                   Positioned.fromRect(
+                    key: ValueKey(('word', word.id)),
                     rect: scaled(hits[word.id]!),
                     child: Semantics(
                       label: labels.quranWordLabel(
@@ -198,65 +332,151 @@ class _QuranPageState extends State<QuranPage> {
                       button: true,
                       child: Builder(
                         builder: (target) => GestureDetector(
-                          key: ValueKey('quran-word-${word.id}'),
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => _select(word, target, widget.onWordTap),
-                          onLongPress: () =>
-                              _select(word, target, widget.onWordLongPress),
+                          supportedDevices: const {PointerDeviceKind.mouse},
+                          dragStartBehavior: DragStartBehavior.down,
+                          onPanStart: (e) =>
+                              _startSelection(word, e.globalPosition),
+                          onPanUpdate: (e) =>
+                              _extendSelection(e.globalPosition, page, hits),
+                          onPanEnd: (_) => _finishSelection(),
+                          onPanCancel: () {
+                            if (_dragging) _dismissMeaning();
+                          },
+                          child: GestureDetector(
+                            key: ValueKey('quran-word-${word.id}'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () =>
+                                _select(word, target, widget.onWordTap),
+                            onLongPressStart: (e) =>
+                                _startSelection(word, e.globalPosition),
+                            onLongPressMoveUpdate: (e) =>
+                                _extendSelection(e.globalPosition, page, hits),
+                            onLongPressEnd: (_) {
+                              if (_selected == _end &&
+                                  widget.onWordLongPress != null) {
+                                _dismissMeaning();
+                                widget.onWordLongPress!(word.id);
+                              } else {
+                                _finishSelection();
+                              }
+                            },
+                          ),
                         ),
                       ),
                     ),
                   ),
               ],
             );
-            return SizedBox(
-              width: width,
-              height: height,
-              child: Stack(
-                key: _viewport,
-                children: [
-                  if (widget.readerArtWidth != null)
-                    Positioned(
-                      left: (width - artWidth) / 2 + widget.readerPanX,
-                      top: 0,
-                      width: artWidth, height: artHeight, child: art,
-                    )
-                  else
-                  Positioned.fill(
-                    child: InteractiveViewer(
-                      transformationController: _transform,
-                      minScale: 1,
-                      maxScale: 5,
-                      constrained: false,
-                      onInteractionStart: (_) => _dismissMeaning(),
-                      child: SizedBox(
-                        width: width,
-                        height: math.max(height, artHeight),
-                        child: Center(
+            return Listener(
+              onPointerSignal: (_) => _dismissMeaning(),
+              onPointerCancel: (_) {
+                if (_dragging) _dismissMeaning();
+              },
+              child: SizedBox(
+                width: width,
+                height: height,
+                child: Stack(
+                  key: _viewport,
+                  children: [
+                    if (widget.readerArtWidth != null)
+                      Positioned(
+                        left: (width - artWidth) / 2 + widget.readerPanX,
+                        top: 0,
+                        width: artWidth,
+                        height: artHeight,
+                        child: art,
+                      )
+                    else
+                      Positioned.fill(
+                        child: InteractiveViewer(
+                          transformationController: _transform,
+                          minScale: 1,
+                          maxScale: 5,
+                          constrained: false,
+                          onInteractionStart: (_) => _dismissMeaning(),
                           child: SizedBox(
-                            width: artWidth,
-                            height: artHeight,
-                            child: art,
+                            width: width,
+                            height: math.max(height, artHeight),
+                            child: Center(
+                              child: SizedBox(
+                                width: artWidth,
+                                height: artHeight,
+                                child: art,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                  if (_selected case final word?)
-                    Positioned.fill(
-                      child: CustomSingleChildLayout(
-                        delegate: _MeaningPosition(_anchor),
-                        child: TapRegion(
-                          onTapOutside: (_) => _dismissMeaning(),
-                          child: _WordMeaning(
-                            word: word,
-                            page: page.number,
-                            onClose: _dismissMeaning,
+                    if (!_dragging && selection.isNotEmpty)
+                      Positioned.fill(
+                        child: CustomSingleChildLayout(
+                          delegate: _popupPosition(selection, scale),
+                          child: TapRegion(
+                            onTapOutside: (_) => _dismissMeaning(),
+                            child: _actions
+                                ? Material(
+                                    color: context.colors.surface,
+                                    elevation: 5,
+                                    borderRadius: BorderRadius.circular(18),
+                                    child: SingleChildScrollView(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          if (widget.onMarkSelection != null)
+                                            ListTile(
+                                              leading: const Icon(
+                                                LucideIcons.penLine,
+                                              ),
+                                              title: Text(labels.lessonMistake),
+                                              onTap: () {
+                                                _dismissMeaning();
+                                                widget.onMarkSelection!(
+                                                  selectedIds.toList(),
+                                                );
+                                              },
+                                            ),
+                                          if (widget.onSetReadingRange != null)
+                                            ListTile(
+                                              leading: const Icon(
+                                                LucideIcons.textSelect,
+                                              ),
+                                              title: Text(labels.lessonRange),
+                                              onTap: () {
+                                                _dismissMeaning();
+                                                widget.onSetReadingRange!(
+                                                  selection.first.id,
+                                                  selection.last.id,
+                                                );
+                                              },
+                                            ),
+                                          ListTile(
+                                            leading: const Icon(
+                                              LucideIcons.languages,
+                                            ),
+                                            title: Text(
+                                              labels.quranEnglishTranslation,
+                                            ),
+                                            onTap: () => setState(
+                                              () => _actions = false,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  )
+                                : _WordMeaning(
+                                    key: ValueKey((
+                                      selection.first.id,
+                                      selection.last.id,
+                                    )),
+                                    words: selection,
+                                    onClose: _dismissMeaning,
+                                  ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             );
           },
@@ -267,45 +487,77 @@ class _QuranPageState extends State<QuranPage> {
 }
 
 class _MeaningPosition extends SingleChildLayoutDelegate {
-  const _MeaningPosition(this.anchor);
+  const _MeaningPosition(this.anchor, this.selection, this.visible);
   final Offset anchor;
+  final Rect selection, visible;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
       BoxConstraints(
-        maxWidth: math.max(0, math.min(320, constraints.maxWidth - 16)),
-        maxHeight: math.max(0, constraints.maxHeight - 16),
+        maxWidth: math.max(0, math.min(320, visible.width - 16)),
+        maxHeight: math.max(0, math.min(300, visible.height - 16)),
       );
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
-    final above = anchor.dy - childSize.height - 20;
-    final top = above >= 8 ? above : anchor.dy + 20;
+    final area = visible.deflate(8);
+    var left = anchor.dx - childSize.width / 2;
+    var top = selection.top - childSize.height - 8;
+    if (top < area.top) {
+      if (selection.bottom + 8 + childSize.height <= area.bottom) {
+        top = selection.bottom + 8;
+      } else {
+        top = anchor.dy + 8;
+        if (selection.right + 8 + childSize.width <= area.right) {
+          left = selection.right + 8;
+        } else if (selection.left - 8 - childSize.width >= area.left) {
+          left = selection.left - 8 - childSize.width;
+        }
+      }
+    }
     return Offset(
-      (anchor.dx - childSize.width / 2)
-          .clamp(8, math.max(8, size.width - childSize.width - 8))
+      left
+          .clamp(area.left, math.max(area.left, area.right - childSize.width))
           .toDouble(),
-      top.clamp(8, math.max(8, size.height - childSize.height - 8)).toDouble(),
+      top
+          .clamp(area.top, math.max(area.top, area.bottom - childSize.height))
+          .toDouble(),
     );
   }
 
   @override
-  bool shouldRelayout(_MeaningPosition oldDelegate) =>
-      anchor != oldDelegate.anchor;
+  bool shouldRelayout(_MeaningPosition old) =>
+      anchor != old.anchor ||
+      selection != old.selection ||
+      visible != old.visible;
 }
 
-class _WordMeaning extends StatelessWidget {
-  const _WordMeaning({
-    required this.word,
-    required this.page,
-    required this.onClose,
-  });
-  final QuranWord word;
-  final int page;
+class _WordMeaning extends StatefulWidget {
+  const _WordMeaning({super.key, required this.words, required this.onClose});
+  final List<QuranWord> words;
   final VoidCallback onClose;
 
   @override
+  State<_WordMeaning> createState() => _WordMeaningState();
+}
+
+class _WordMeaningState extends State<_WordMeaning> {
+  late final Future<Map> meanings = _load();
+
+  Future<Map> _load() async {
+    final pages = widget.words
+        .map((w) => QuranData.pageOf(w.id, MushafLayout.madani15))
+        .toSet();
+    final data = await Future.wait([
+      for (final p in pages)
+        if (p > 0) FoundationPage.read(p),
+    ]);
+    return {for (final response in data) ...?response['meanings'] as Map?};
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final words = widget.words;
     final labels = AppLocalizations.of(context)!;
     final colors = context.colors;
     final type = Theme.of(context).textTheme;
@@ -339,8 +591,16 @@ class _WordMeaning extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            word.text,
-                            textDirection: TextDirection.rtl,
+                            words.length == 1
+                                ? words.first.text
+                                : rangeReference(
+                                    labels,
+                                    words.first.id,
+                                    words.last.id,
+                                  ),
+                            textDirection: words.length == 1
+                                ? TextDirection.rtl
+                                : null,
                             textAlign: TextAlign.start,
                             style: type.titleLarge?.copyWith(
                               fontSize: 26,
@@ -351,32 +611,55 @@ class _WordMeaning extends StatelessWidget {
                         IconButton(
                           tooltip: labels.quranClose,
                           icon: const Icon(LucideIcons.x, size: 17),
-                          onPressed: onClose,
+                          onPressed: widget.onClose,
                         ),
                       ],
                     ),
                     FutureBuilder<Map>(
-                      key: ValueKey(word.id),
-                      future: FoundationPage.read(page),
+                      key: ValueKey((words.first.id, words.last.id)),
+                      future: meanings,
                       builder: (context, snapshot) {
                         if (!snapshot.hasData) {
                           return const LinearProgressIndicator(minHeight: 2);
                         }
-                        final meaning = snapshot.data?['meanings']?[word.id];
+                        final meanings = snapshot.requireData;
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              meaning is String
-                                  ? meaning
-                                  : labels.quranMeaningUnavailable,
-                              style: type.bodyLarge?.copyWith(
-                                fontSize: 18,
-                                height: 1.4,
-                              ),
-                            ),
-                            if (meaning is String)
+                            if (words.every(
+                              (word) => meanings[word.id] is! String,
+                            ))
+                              Text(
+                                labels.quranMeaningUnavailable,
+                                style: type.bodyLarge,
+                              )
+                            else ...[
+                              for (final word in words)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 3),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      if (words.length > 1)
+                                        Text(
+                                          word.text,
+                                          textDirection: TextDirection.rtl,
+                                          style: type.titleLarge,
+                                        ),
+                                      Text(
+                                        meanings[word.id] as String? ??
+                                            labels.quranMeaningUnavailable,
+                                        style: type.bodyLarge?.copyWith(
+                                          fontSize: 18,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               Text('Quran Foundation', style: type.labelSmall),
+                            ],
                           ],
                         );
                       },

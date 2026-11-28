@@ -133,42 +133,55 @@ class LessonChannel extends ChangeNotifier {
     }
   }
 
+  Future<void> _send(String event, LessonPayload payload) async {
+    final channel = _channel;
+    if (channel == null) return;
+    try {
+      if (subscribed) {
+        await channel
+            .sendBroadcastMessage(event: event, payload: {'payload': payload})
+            .timeout(const Duration(seconds: 1));
+      } else {
+        await channel.httpSend(
+          event: event,
+          payload: payload,
+          timeout: const Duration(seconds: 1),
+        );
+      }
+    } catch (_) {
+      // A disconnected client restores committed changes from the database.
+    }
+  }
+
   Future<void> change(
     String event,
     LessonPayload payload,
+    Future<void> Function() persist,
+  ) => _commit([(event, payload)], persist);
+
+  Future<void> _commit(
+    List<(String, LessonPayload)> events,
     Future<void> Function() persist,
   ) async {
     if (_writing) throw StateError('Lesson change pending');
     _writing = true;
     _revision++;
+    final ending = events.first.$1 == 'session.end';
     try {
-      final channel = _channel;
-      if (channel != null) {
-        // The Dart SDK's transport envelope has its own "type". Keep the mark's
-        // mistake type inside the application payload.
-        try {
-          if (subscribed) {
-            await channel
-                .sendBroadcastMessage(
-                  event: event,
-                  payload: {'payload': payload},
-                )
-                .timeout(const Duration(seconds: 1));
-          } else {
-            await channel.httpSend(
-              event: event,
-              payload: payload,
-              timeout: const Duration(seconds: 1),
-            );
-          }
-        } catch (_) {
-          // Persist even when the live transport drops; listeners reload on reconnect.
-        }
-      }
+      // Ending invalidates the private channel grant, so announce it while the
+      // lesson is open. Receivers confirm the end against the database.
+      if (ending) await _send(events.first.$1, events.first.$2);
       await persist();
       if (!_closed) {
-        page.apply(event, payload);
+        for (final (event, payload) in events) {
+          page.apply(event, payload);
+        }
         notifyListeners();
+      }
+      if (!ending) {
+        await Future.wait([
+          for (final (event, payload) in events) _send(event, payload),
+        ]);
       }
     } finally {
       _revision++;
@@ -208,15 +221,26 @@ class LessonChannel extends ChangeNotifier {
             .single();
       });
 
-  Future<void> addMark(LessonPayload mark) =>
-      change('mark.add', mark, () async {
-        await client.from('marks').insert({
-          ...mark,
-          'session_id': id,
-          'student_id': session!.studentId,
-          'created_by': client.auth.currentUser!.id,
-        });
-      });
+  Future<void> addMark(LessonPayload mark) => addMarks([mark]);
+
+  Future<void> addMarks(List<LessonPayload> marks) async {
+    if (marks.isEmpty) return;
+    final pupil = session!.studentId;
+    final teacher = client.auth.currentUser!.id;
+    await _commit([for (final mark in marks) ('mark.add', mark)], () async {
+      // A phrase is one transaction. A refused or interrupted insert must not
+      // leave the first half of the phrase marked on the pupil's device.
+      await client.from('marks').insert([
+        for (final mark in marks)
+          {
+            ...mark,
+            'session_id': id,
+            'student_id': pupil,
+            'created_by': teacher,
+          },
+      ]);
+    });
+  }
 
   Future<void> removeMark(String markId) => change(
     'mark.remove',

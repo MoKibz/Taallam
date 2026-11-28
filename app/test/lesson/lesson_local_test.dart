@@ -109,6 +109,26 @@ void main() {
       await waitFor(() => listening.subscribed);
       await teaching.removeMark(mark['id']!);
       await waitFor(() => listening.page.marks.isEmpty);
+      final phrase = [
+        for (final word in ['1:4:1', '1:4:2'])
+          {...mark, 'id': const Uuid().v4(), 'word_id': word},
+      ];
+      await expectLater(
+        teaching.addMarks([
+          phrase.first,
+          {...phrase.last, 'type': 'invalid'},
+        ]),
+        throwsA(isA<PostgrestException>()),
+      );
+      await listening.refresh();
+      expect(listening.page.marks, isEmpty);
+      await teaching.addMarks(phrase);
+      await waitFor(() => listening.page.marks.length == 2);
+      await listening.refresh();
+      expect(
+        listening.page.marks.keys,
+        containsAll(phrase.map((mark) => mark['id'])),
+      );
       // A failed wrap-up may already have broadcast session.end. Both screens
       // must retain their call until the persisted lesson has ended.
       await expectLater(
