@@ -3,6 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLSchemes</key><array><string>madrasafamily</string></array></dict></array>
+	<key>MadrasaPushEnvironment</key><string>$(MADRASA_PUSH_ENVIRONMENT)</string>
 	<key>NSMicrophoneUsageDescription</key><string>Speak during your Quran lesson.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>

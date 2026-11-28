@@ -1,0 +1,17 @@
+services:
+  call-alerts:
+    image: node:22-alpine
+    restart: unless-stopped
+    user: node
+    read_only: true
+    mem_limit: 80m
+    environment:
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY:?}
+      APNS_TEAM_ID: ${APNS_TEAM_ID:?}
+      APNS_KEY_ID: ${APNS_KEY_ID:?}
+      APNS_TOPIC: uk.synthetiq.madrasa.madrasaPlatform
+    volumes:
+      - ./call-alerts/worker.mjs:/app/worker.mjs:ro
+      - ./call-alerts/apns.p8:/run/secrets/madrasa-apns.p8:ro
+    command: ["node", "/app/worker.mjs"]
+    depends_on: [api-gw]
