@@ -115,6 +115,7 @@
   "homeSimple": "آسان",
   "homeListen": "سنیں",
   "homeAyahs": "آیت {range}",
+  "homeAyahRange": "آیت {range}",
   "homeReadAlready": "پڑھ لیا",
   "homeOptions": "اختیارات",
   "homeNextLesson": "اگلا سبق",

@@ -177,8 +177,10 @@ extension _TeacherPhone on _TeacherState {
       for (final e in d.nextLessons.entries)
         if (DateUtils.isSameDay(e.value.toLocal(), today)) e,
     ]..sort((a, b) => a.value.compareTo(b.value));
-    final upcoming = d.nextLessons.entries.toList()
-      ..sort((a, b) => a.value.compareTo(b.value));
+    // The hero card already carries the first pupil's next lesson.
+    final upcoming =
+        d.nextLessons.entries.where((e) => e.key != next?.id).toList()
+          ..sort((a, b) => a.value.compareTo(b.value));
     final others = <String, StudentTask>{};
     for (final task in d.tasks) {
       final deadline = task.dueDate;

@@ -16,7 +16,7 @@ void main() {
 
   test('a range within one surah names the ayahs', () {
     expect(rangeReference(l, '86:1:1', '86:17:4'), 'At-Tariq, ayahs 1–17');
-    expect(passageParts(l, '86:1:1', '86:17:4'), ('At-Tariq', 'Ayah 1–17'));
+    expect(passageParts(l, '86:1:1', '86:17:4'), ('At-Tariq', 'Ayahs 1–17'));
   });
 
   test('a range inside one ayah names that ayah once', () {

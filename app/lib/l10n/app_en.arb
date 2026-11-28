@@ -525,6 +525,14 @@
   "homeSimple": "Simple",
   "homeListen": "Listen",
   "homeAyahs": "Ayah {range}",
+  "homeAyahRange": "Ayahs {range}",
+  "@homeAyahRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
   "homeReadAlready": "Marked as read",
   "homeOptions": "Options",
   "homeNextLesson": "Next lesson",

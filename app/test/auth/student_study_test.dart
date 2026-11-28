@@ -101,7 +101,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text(QuranData.surahs.first.name), findsOneWidget);
-      expect(find.text('Ayah 4–7'), findsOneWidget);
+      expect(find.text('Ayahs 4–7'), findsOneWidget);
       await tester.tap(find.text('Read'));
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();

@@ -92,15 +92,16 @@ class _ProfileState extends State<ProfileScreen> {
             children: [
               Row(
                 children: [
-                  PupilAvatar(student: student, size: 48),
-                  const SizedBox(width: 12),
+                  PupilAvatar(student: student, size: 56),
+                  const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           student.fullName,
-                          style: Theme.of(context).textTheme.headlineSmall,
+                          style: Theme.of(context).textTheme.headlineMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         Text(
                           trackLabel(student.track),
@@ -130,10 +131,7 @@ class _ProfileState extends State<ProfileScreen> {
               ...tasks(data),
               if (previous != null) ...lastLesson(data, previous),
               ...words(data),
-              const SizedBox(height: 16),
-              const Divider(),
               ...details(data),
-              const Divider(),
               ...history(data),
             ],
           );
@@ -201,6 +199,47 @@ class _ProfileState extends State<ProfileScreen> {
         fontSize: MadrasaType.small,
       ),
     ),
+  );
+
+  /// Rows gathered on one surface, the same card as the teacher's Today.
+  Widget group(List<Widget> rows) => Container(
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      color: context.colors.surface,
+      border: Border.all(color: context.colors.line),
+      borderRadius: BorderRadius.circular(MadrasaRadius.card),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, row) in rows.indexed) ...[
+          if (i > 0)
+            const Divider(
+              height: 1,
+              indent: MadrasaSpace.md,
+              endIndent: MadrasaSpace.md,
+            ),
+          row,
+        ],
+      ],
+    ),
+  );
+
+  Widget quiet(String text) => Text(
+    text,
+    style: Theme.of(
+      context,
+    ).textTheme.bodyMedium?.copyWith(color: context.colors.ink2),
+  );
+
+  Widget badge(IconData icon) => Container(
+    width: 40,
+    height: 40,
+    decoration: BoxDecoration(
+      color: context.colors.surface2,
+      shape: BoxShape.circle,
+    ),
+    child: Icon(icon, size: 20, color: context.colors.ink2),
   );
 
   String trackLabel(StudentTrack track) => switch (track) {
@@ -314,7 +353,7 @@ class _ProfileState extends State<ProfileScreen> {
     String? detail,
     String? note,
   }) => ListTile(
-    contentPadding: EdgeInsets.zero,
+    contentPadding: const EdgeInsets.symmetric(horizontal: MadrasaSpace.md),
     leading: RecordWord(wordId: wordId, layout: widget.student.mushafLayout),
     title: Text(verseReference(l, wordId)),
     subtitle: detail == null && note == null
@@ -325,15 +364,21 @@ class _ProfileState extends State<ProfileScreen> {
 
   List<Widget> words(StudentProgress data) => [
     heading(l.repeatedWords),
-    if (data.repeatedWords.isEmpty) Text(l.noPractice),
-    for (final item in data.repeatedWords.entries)
-      wordTile(data, item.key, detail: l.wordInLessons(item.value)),
+    if (data.repeatedWords.isEmpty)
+      quiet(l.noPractice)
+    else
+      group([
+        for (final item in data.repeatedWords.entries)
+          wordTile(data, item.key, detail: l.wordInLessons(item.value)),
+      ]),
     heading(l.lastLessonWords),
-    if (data.lastLessonWords.isEmpty) Text(l.noPractice),
-    for (final word in data.lastLessonWords) wordTile(data, word),
+    if (data.lastLessonWords.isEmpty)
+      quiet(l.noPractice)
+    else
+      group([for (final word in data.lastLessonWords) wordTile(data, word)]),
     if (data.repeatedTypes.isNotEmpty) heading(l.repeatedTypes),
     for (final row in data.repeatedTypes)
-      Text(
+      quiet(
         l.typeCount(
           mistakeLabel(
             l,
@@ -418,27 +463,42 @@ class _ProfileState extends State<ProfileScreen> {
     return [
       heading(l.profileDetails),
       if (!widget.teacherWorkspace) Text(trackLabel(student.track)),
-      Text(switch (student.mushafLayout) {
-        MushafLayout.madani15 => l.madani15,
-        MushafLayout.indopak15 => l.indopak15,
-        MushafLayout.indopak13 => l.indopak13,
-      }, style: Theme.of(context).textTheme.bodySmall),
-      for (final person in data.contacts)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(person['full_name'] as String),
-          subtitle: Text(
-            person['role'] == 'teacher' ? l.currentTeachers : l.currentParents,
-          ),
-          trailing: person['may_change'] == true
-              ? TextButton(
-                  onPressed: saving
-                      ? null
-                      : () => selectTeacher(person['assignment_id'] as String),
-                  child: Text(l.changeTeacher),
-                )
-              : null,
-        ),
+      if (!widget.teacherWorkspace)
+        Text(switch (student.mushafLayout) {
+          MushafLayout.madani15 => l.madani15,
+          MushafLayout.indopak15 => l.indopak15,
+          MushafLayout.indopak13 => l.indopak13,
+        }, style: Theme.of(context).textTheme.bodySmall),
+      if (data.contacts.isNotEmpty)
+        group([
+          for (final person in data.contacts)
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: MadrasaSpace.md,
+              ),
+              leading: badge(
+                person['role'] == 'teacher'
+                    ? LucideIcons.graduationCap
+                    : LucideIcons.usersRound,
+              ),
+              title: Text(person['full_name'] as String),
+              subtitle: Text(
+                person['role'] == 'teacher'
+                    ? l.currentTeachers
+                    : l.currentParents,
+              ),
+              trailing: person['may_change'] == true
+                  ? TextButton(
+                      onPressed: saving
+                          ? null
+                          : () => selectTeacher(
+                              person['assignment_id'] as String,
+                            ),
+                      child: Text(l.changeTeacher),
+                    )
+                  : null,
+            ),
+        ]),
       heading(l.profileNotes),
       if (teacher)
         Align(
@@ -449,15 +509,22 @@ class _ProfileState extends State<ProfileScreen> {
             label: Text(l.addNote),
           ),
         ),
-      if (data.notes.isEmpty) Text(l.noNotes),
-      for (final note in data.notes)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(note.body),
-          subtitle: Text(
-            '${noteLabel(l, note.kind)} · ${localDay(context, note.createdAt)}',
-          ),
-        ),
+      if (data.notes.isEmpty) quiet(l.noNotes),
+      if (data.notes.isNotEmpty) const SizedBox(height: MadrasaSpace.sm),
+      if (data.notes.isNotEmpty)
+        group([
+          for (final note in data.notes)
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: MadrasaSpace.md,
+                vertical: MadrasaSpace.xs,
+              ),
+              title: Text(note.body),
+              subtitle: Text(
+                '${noteLabel(l, note.kind)} · ${localDay(context, note.createdAt)}',
+              ),
+            ),
+        ]),
       heading(l.knowledge),
       if (teacher)
         Align(

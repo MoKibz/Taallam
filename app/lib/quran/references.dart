@@ -53,7 +53,7 @@ String rangeReference(AppLocalizations l, String from, String to) {
 }
 
 /// A passage split for a large title and a smaller line, e.g.
-/// ("At-Tariq", "Ayah 1–17") or ("Al-A'la to Al-Ghashiyah",
+/// ("At-Tariq", "Ayahs 1–17") or ("Al-A'la to Al-Ghashiyah",
 /// "Al-A'la 1 – Al-Ghashiyah 5").
 (String, String) passageParts(AppLocalizations l, String from, String to) {
   final first = _verseOf(from), last = _verseOf(to);
@@ -67,8 +67,8 @@ String rangeReference(AppLocalizations l, String from, String to) {
   }
   return (
     surah,
-    l.homeAyahs(
-      first.ayah == last.ayah ? '${first.ayah}' : '${first.ayah}–${last.ayah}',
-    ),
+    first.ayah == last.ayah
+        ? l.homeAyahs('${first.ayah}')
+        : l.homeAyahRange('${first.ayah}–${last.ayah}'),
   );
 }

@@ -45,15 +45,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signOut => 'Sign out';
 
   @override
-  String get signInFailed =>
-      'Sign-in failed. Check your details and try again.';
+  String get signInFailed => 'Sign-in failed. Check your details and try again.';
 
   @override
   String get wrongApp => 'Open the other Madrasa app to use this account.';
 
   @override
-  String get missingConfig =>
-      'Set the Supabase connection in the app environment and rebuild.';
+  String get missingConfig => 'Set the Supabase connection in the app environment and rebuild.';
 
   @override
   String get pupils => 'My pupils';
@@ -227,8 +225,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lessonUnavailable => 'Couldn’t save this change. Try again.';
 
   @override
-  String get lessonMediaError =>
-      'Call media is unavailable. Check device permissions and try again.';
+  String get lessonMediaError => 'Call media is unavailable. Check device permissions and try again.';
 
   @override
   String get lessonConnecting => 'Connecting the call…';
@@ -497,16 +494,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get quranMeaningUnavailable =>
-      'An English meaning for this word is unavailable in this edition.';
+  String get quranMeaningUnavailable => 'An English meaning for this word is unavailable in this edition.';
 
   @override
-  String get quranPageUnavailable =>
-      'This page is outside the installed selection.';
+  String get quranPageUnavailable => 'This page is outside the installed selection.';
 
   @override
-  String get quranLayoutUnavailable =>
-      'This layout is unavailable in the installed edition.';
+  String get quranLayoutUnavailable => 'This layout is unavailable in the installed edition.';
 
   @override
   String get quranClose => 'Close';
@@ -515,8 +509,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranTextHidden => 'Text hidden';
 
   @override
-  String get quranTranslationCredit =>
-      'Translation by Talal Itani, ClearQuran.com';
+  String get quranTranslationCredit => 'Translation by Talal Itani, ClearQuran.com';
 
   @override
   String get quranZoomIn => 'Enlarge page';
@@ -560,8 +553,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get country => 'Country code';
 
   @override
-  String get consentBody =>
-      'يشارك طفلك بالصوت فقط. يظهر المعلم وحده على الكاميرا. يمكنك مشاهدة أي درس والاستماع إليه بصمت، والاطلاع على كل علامة وملاحظة، وإيقاف الدروس في أي وقت. لا تُسجّل الدروس في هذه النسخة التجريبية. سيُحذف أي تسجيل مستقبلي بعد 48 ساعة.';
+  String get consentBody => 'يشارك طفلك بالصوت فقط. يظهر المعلم وحده على الكاميرا. يمكنك مشاهدة أي درس والاستماع إليه بصمت، والاطلاع على كل علامة وملاحظة، وإيقاف الدروس في أي وقت. لا تُسجّل الدروس في هذه النسخة التجريبية. سيُحذف أي تسجيل مستقبلي بعد 48 ساعة.';
 
   @override
   String get consentAccept => 'أنا ولي الأمر وأوافق على هذه الترتيبات للدروس.';
@@ -597,16 +589,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get close => 'Close';
 
   @override
-  String get inviteInstructions =>
-      'Share this private invitation with the named recipient. They can create an account with that email, then enter this code.';
+  String get inviteInstructions => 'Share this private invitation with the named recipient. They can create an account with that email, then enter this code.';
 
   @override
-  String get deviceInstructions =>
-      'Enter this code on the child’s sign-in screen within ten minutes.';
+  String get deviceInstructions => 'Enter this code on the child’s sign-in screen within ten minutes.';
 
   @override
-  String get failedAction =>
-      'Couldn’t complete this action. Check the details and try again.';
+  String get failedAction => 'Couldn’t complete this action. Check the details and try again.';
 
   @override
   String get reader => 'Quran reader';
@@ -666,8 +655,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get familyStop => 'إيقاف القراءة';
 
   @override
-  String get familyVoiceUnavailable =>
-      'لا يتوفر صوت لهذه اللغة على هذا الجهاز.';
+  String get familyVoiceUnavailable => 'لا يتوفر صوت لهذه اللغة على هذا الجهاز.';
 
   @override
   String familyFallback(String language) {
@@ -675,12 +663,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get familyUnsupported =>
-      'لا يتوفر قالب بلغة الأسرة المفضلة بعد. راجع النسخة الإنجليزية.';
+  String get familyUnsupported => 'لا يتوفر قالب بلغة الأسرة المفضلة بعد. راجع النسخة الإنجليزية.';
 
   @override
-  String get familyPreviewWarning =>
-      'هذه معاينة. يمكن لمعلم يتقن اللغة كتابة النسختين بصياغته ثم تأكيدهما قبل الإرسال.';
+  String get familyPreviewWarning => 'هذه معاينة. يمكن لمعلم يتقن اللغة كتابة النسختين بصياغته ثم تأكيدهما قبل الإرسال.';
 
   @override
   String get familyConfirmWording => 'أتقن هذه اللغة وراجعت صياغة النسختين.';
@@ -805,8 +791,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get replacingTeacher => 'Current teacher';
 
   @override
-  String get confirmTransfer =>
-      'I agree to end this assignment and share the existing learning record with the invited teacher.';
+  String get confirmTransfer => 'I agree to end this assignment and share the existing learning record with the invited teacher.';
 
   @override
   String get joinFamily => 'Create a family account';
@@ -815,8 +800,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readOnly => 'Open Quran';
 
   @override
-  String get lessonHeardTasks =>
-      'Grade the parts heard today. Leave the others open.';
+  String get lessonHeardTasks => 'Grade the parts heard today. Leave the others open.';
 
   @override
   String get lessonExtraRevision => 'Also set revision';
@@ -825,12 +809,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lessonNextTasks => 'Next tasks';
 
   @override
-  String get demoInvitation =>
-      'Enter your invitation to open the Madrasa demo.';
+  String get demoInvitation => 'Enter your invitation to open the Madrasa demo.';
 
   @override
-  String get demoInviteError =>
-      'Could not open the demo. Check the invitation and your connection.';
+  String get demoInviteError => 'Could not open the demo. Check the invitation and your connection.';
 
   @override
   String get manageTeachers => 'Manage teachers';
@@ -839,12 +821,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stopLessons => 'Stop lessons with this teacher';
 
   @override
-  String get stopLessonsDetail =>
-      'Any lesson with this teacher will end. They will lose access to your child’s record. Your family will keep all progress and can choose another teacher later.';
+  String get stopLessonsDetail => 'Any lesson with this teacher will end. They will lose access to your child’s record. Your family will keep all progress and can choose another teacher later.';
 
   @override
-  String get shareWithTeacher =>
-      'I agree to share this pupil’s existing learning record with the invited teacher.';
+  String get shareWithTeacher => 'I agree to share this pupil’s existing learning record with the invited teacher.';
 
   @override
   String get twStudents => 'الطلاب';
@@ -1024,6 +1004,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String homeAyahRange(String range) {
+    return 'الآيات $range';
+  }
+
+  @override
   String get homeReadAlready => 'تمت القراءة';
 
   @override
@@ -1051,12 +1036,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get twUpNext => 'التالي';
 
   @override
-  String rangeAcrossSurahs(
-    String firstSurah,
-    String firstAyah,
-    String lastSurah,
-    String lastAyah,
-  ) {
+  String rangeAcrossSurahs(String firstSurah, String firstAyah, String lastSurah, String lastAyah) {
     return '$firstSurah $firstAyah – $lastSurah $lastAyah';
   }
 
@@ -1109,14 +1089,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String updateFocus(String type) {
-    String _temp0 = intl.Intl.selectLogic(type, {
-      'tajweed': 'tajweed',
-      'pronunciation': 'pronunciation',
-      'forgot': 'remembering the words',
-      'wrongWord': 'reading the right word',
-      'stop': 'where to stop and start',
-      'other': '$type',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      type,
+      {
+        'tajweed': 'tajweed',
+        'pronunciation': 'pronunciation',
+        'forgot': 'remembering the words',
+        'wrongWord': 'reading the right word',
+        'stop': 'where to stop and start',
+        'other': '$type',
+      },
+    );
     return '$_temp0';
   }
 
