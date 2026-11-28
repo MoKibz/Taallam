@@ -153,7 +153,16 @@ void main() {
         'test',
         httpClient: MockClient((request) async {
           calls.add(request.url.path);
+          if (request.url.path.endsWith('/invite_pupil')) {
+            expect(jsonDecode(request.body), {
+              'p_name': 'Fictional learner',
+              'p_email': 'guardian@example.test',
+              'p_teacher': 't1',
+              'p_track': 'reading',
+            });
+          }
           final result = switch (request.url.path) {
+            '/rest/v1/rpc/invite_pupil' => '0123456789abcdef0123456789abcdef',
             '/rest/v1/rpc/marketplace_requests_for_org' => [
               {
                 'id': 'r1',
@@ -195,6 +204,20 @@ void main() {
           home: MarketplaceScreen(role: UserRole.admin, client: client),
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Invite a family'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).at(0), 'Fictional learner');
+      await tester.enterText(
+        find.byType(TextField).at(1),
+        'guardian@example.test',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      expect(calls, contains('/rest/v1/rpc/invite_pupil'));
+      expect(find.textContaining('/invite/0123456789abcdef'), findsOneWidget);
+      await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Your listing'));
       await tester.pumpAndSettle();

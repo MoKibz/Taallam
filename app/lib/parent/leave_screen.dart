@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/request_list.dart';
 import '../core/shell/shell.dart';
 import '../core/theme.dart';
 import '../l10n/app_localizations.dart';
@@ -23,10 +24,25 @@ class EnrolmentStore {
           .order('created_at', ascending: false)
           .limit(1);
 
-  Future<List<Map<String, dynamic>>> pending() async =>
-      List<Map<String, dynamic>>.from(
-        await _db.rpc('pending_enrolment_leaves') as List,
-      );
+  Future<List<Map<String, dynamic>>> pending() async {
+    final queue = List<Map<String, dynamic>>.from(
+      await _db.rpc('pending_enrolment_leaves') as List,
+    );
+    if (queue.isEmpty) return queue;
+    // RLS hides pupil details after a safety stop. The opaque reference
+    // still lets the responsible teacher confirm a departure.
+    final visible = await _db
+        .from('enrolments')
+        .select('id,students(full_name)')
+        .inFilter('id', queue.map((r) => r['enrolment_id'] as String).toList());
+    final names = {
+      for (final row in visible) row['id']: row['students']?['full_name'],
+    };
+    return [
+      for (final row in queue)
+        {...row, 'student_name': names[row['enrolment_id']]},
+    ];
+  }
 
   Future<void> request(String studentId) async {
     await _db.rpc('request_enrolment_leave', params: {'p_student': studentId});
@@ -89,7 +105,7 @@ class _LeaveScreen extends StatefulWidget {
 }
 
 class _LeaveScreenState extends State<_LeaveScreen> {
-  late var records = load();
+  final queue = GlobalKey<RequestListState<List<Map<String, dynamic>>>>();
   bool busy = false;
 
   Future<List<Map<String, dynamic>>> load() {
@@ -97,12 +113,7 @@ class _LeaveScreenState extends State<_LeaveScreen> {
     return id == null ? widget.store.pending() : widget.store.enrolment(id);
   }
 
-  void refresh() {
-    final next = load();
-    setState(() {
-      records = next;
-    });
-  }
+  void refresh() => queue.currentState?.refresh();
 
   Future<void> confirmAction(
     String label,
@@ -245,12 +256,15 @@ class _LeaveScreenState extends State<_LeaveScreen> {
 
   Widget teacher(Map<String, dynamic> row, AppLocalizations l) {
     final id = row['enrolment_id'] as String;
+    final name = row['student_name'] as String?;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(MadrasaSpace.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (name != null)
+              Text(name, style: Theme.of(context).textTheme.titleLarge),
             Text(
               localDayTime(
                 context,
@@ -264,7 +278,7 @@ class _LeaveScreenState extends State<_LeaveScreen> {
                   ? null
                   : () => confirmAction(
                       l.leaveConfirm,
-                      '${l.leaveConfirmDetail}\n\n${l.leaveReference}\n$id',
+                      '${l.leaveConfirmDetail}\n\n${name ?? l.leaveReference}\n$id',
                       () => widget.store.confirm(id),
                     ),
               child: Text(l.leaveConfirm),
@@ -287,19 +301,13 @@ class _LeaveScreenState extends State<_LeaveScreen> {
               back: true,
               title: isParent ? l.leaveTitle : l.leaveQueue,
               caption: widget.name,
-              actions: [
-                HeaderAction(
-                  icon: LucideIcons.refreshCw,
-                  tooltip: l.refresh,
-                  onPressed: busy ? null : refresh,
-                ),
-              ],
             ),
             Expanded(
-              child: FutureBuilder<List<Map<String, dynamic>>>(
-                future: records,
+              child: RequestList<List<Map<String, dynamic>>>(
+                key: queue,
+                load: load,
                 builder: (context, snap) {
-                  if (snap.connectionState != ConnectionState.done) {
+                  if (!snap.hasData && !snap.hasError) {
                     return const Center(child: CircularProgressIndicator());
                   }
                   if (snap.hasError) {
