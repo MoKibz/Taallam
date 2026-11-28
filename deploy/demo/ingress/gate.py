@@ -85,6 +85,9 @@ class Gate(BaseHTTPRequestHandler):
     do_HEAD = do_GET
 
     def do_POST(self):
+        if self.path.startswith("/family/"):
+            from family_intake import handle
+            return handle(self, demo_accounts["public_key"], site_origin)
         if self.path != "/invite":
             return self.answer(404)
         if self.headers.get("Origin") not in (None, site_origin):
