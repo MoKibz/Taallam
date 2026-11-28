@@ -231,15 +231,13 @@ class ContinuousQuranPagesState extends State<ContinuousQuranPages>
   }
 
   void _signal(PointerSignalEvent e) {
-    if (e is! PointerScrollEvent ||
-        e.scrollDelta.dx.abs() <= e.scrollDelta.dy.abs()) {
-      return;
-    }
+    if (e is! PointerScrollEvent) return;
     final dx = -e.scrollDelta.dx;
     if (_scale > 1.01) {
       _horizontalPan(dx);
       return;
     }
+    if (dx.abs() <= e.scrollDelta.dy.abs()) return;
     _wheelReset?.cancel();
     _wheelReset = Timer(const Duration(milliseconds: 180), () {
       _turned = false;

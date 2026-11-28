@@ -14,6 +14,9 @@ class ReflowQuranPage extends StatefulWidget {
     required this.layout,
     this.fontScale = 1,
     this.highlights = const {},
+    this.rangeStart,
+    this.rangeEnd,
+    this.markCounts = const {},
     this.hidden = false,
     this.highlightedVerse,
     this.onWordTap,
@@ -28,6 +31,8 @@ class ReflowQuranPage extends StatefulWidget {
   final double fontScale;
   final String? highlightedVerse, initialWord;
   final Map<String, WordHighlight> highlights;
+  final String? rangeStart, rangeEnd;
+  final Map<String, int> markCounts;
   final bool hidden;
   final ValueChanged<String>? onWordTap;
   final ValueChanged<List<String>>? onMarkSelection;
@@ -315,19 +320,15 @@ class _ReflowQuranPageState extends State<ReflowQuranPage>
                                     move(e.globalPosition, words),
                                 onLongPressEnd: (_) =>
                                     setState(() => dragging = false),
-                                child: DecoratedBox(
-                                  decoration:
-                                      widget.highlights.containsKey(
-                                            words[i].id,
-                                          ) ||
-                                          words[i].verse ==
-                                              widget.highlightedVerse ||
-                                          (i >= lo && i <= hi)
-                                      ? quranHighlightDecoration(
-                                          context,
-                                          widget.highlights[words[i].id],
-                                        )
-                                      : const BoxDecoration(),
+                                child: QuranWordOverlay(
+                                  style: widget.highlights[words[i].id],
+                                  start: words[i].id == widget.rangeStart,
+                                  end: words[i].id == widget.rangeEnd,
+                                  selected:
+                                      words[i].verse ==
+                                          widget.highlightedVerse ||
+                                      (i >= lo && i <= hi),
+                                  count: widget.markCounts[words[i].id] ?? 0,
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 3,

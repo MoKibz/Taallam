@@ -13,6 +13,9 @@ class LessonReadingPage extends StatefulWidget {
     required this.layout,
     required this.hidden,
     required this.highlights,
+    this.rangeStart,
+    this.rangeEnd,
+    this.markCounts = const {},
     required this.onZoomChanged,
     this.onWordTap,
     this.onMarkSelection,
@@ -23,6 +26,8 @@ class LessonReadingPage extends StatefulWidget {
   final MushafLayout layout;
   final bool hidden;
   final Map<String, WordHighlight> highlights;
+  final String? rangeStart, rangeEnd;
+  final Map<String, int> markCounts;
   final ValueChanged<bool> onZoomChanged;
   final ValueChanged<String>? onWordTap;
   final ValueChanged<List<String>>? onMarkSelection;
@@ -79,6 +84,9 @@ class _LessonReadingPageState extends State<LessonReadingPage> {
                   fontScale: scale,
                   onFontScaleChanged: resize,
                   highlights: widget.highlights,
+                  rangeStart: widget.rangeStart,
+                  rangeEnd: widget.rangeEnd,
+                  markCounts: widget.markCounts,
                   hidden: widget.hidden,
                   onWordTap: widget.onWordTap,
                   onMarkSelection: widget.onMarkSelection,
@@ -88,6 +96,9 @@ class _LessonReadingPageState extends State<LessonReadingPage> {
                   page: widget.page,
                   layout: widget.layout,
                   highlights: widget.highlights,
+                  rangeStart: widget.rangeStart,
+                  rangeEnd: widget.rangeEnd,
+                  markCounts: widget.markCounts,
                   hidden: widget.hidden,
                   onWordTap: widget.onWordTap,
                   onZoomChanged: widget.onZoomChanged,
