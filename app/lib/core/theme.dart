@@ -25,7 +25,7 @@ abstract final class MadrasaType {
 }
 
 abstract final class MadrasaRadius {
-  static const double small = 6, button = 8, card = 12, sheet = 18;
+  static const double small = 8, button = 16, card = 22, sheet = 30;
 }
 
 abstract final class MadrasaMotion {
@@ -174,12 +174,16 @@ ThemeData madrasaTheme([Brightness brightness = Brightness.light]) {
       .apply(bodyColor: c.ink, displayColor: c.ink)
       .copyWith(
         displaySmall: heading.copyWith(
-          fontSize: MadrasaType.display,
-          letterSpacing: -.5,
+          fontSize: MadrasaType.display + 3,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -1.15,
+          height: 1.1,
         ),
         headlineMedium: heading.copyWith(
-          fontSize: MadrasaType.display,
-          letterSpacing: -.5,
+          fontSize: MadrasaType.display + 3,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -1.15,
+          height: 1.1,
         ),
         headlineSmall: heading.copyWith(
           fontSize: MadrasaType.heading,
@@ -209,9 +213,7 @@ ThemeData madrasaTheme([Brightness brightness = Brightness.light]) {
         ),
       )
       .apply(fontFamily: MadrasaType.family);
-  final shape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(MadrasaRadius.button),
-  );
+  const shape = StadiumBorder();
   const target = Size(MadrasaSpace.tap, MadrasaSpace.tap);
   final border = OutlineInputBorder(
     borderRadius: BorderRadius.circular(MadrasaRadius.button),

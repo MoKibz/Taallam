@@ -60,14 +60,16 @@ class ChipRow<T> extends StatelessWidget {
                 child: AnimatedContainer(
                   duration: duration,
                   curve: MadrasaMotion.standardCurve,
-                  height: 36,
+                  height: 38,
                   padding: const EdgeInsets.symmetric(
                     horizontal: MadrasaSpace.lg,
                   ),
                   alignment: Alignment.center,
                   decoration: ShapeDecoration(
                     color: active ? c.accent : c.surface2,
-                    shape: shellCapsule,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(active ? 22 : 13),
+                    ),
                   ),
                   child: AnimatedDefaultTextStyle(
                     duration: duration,
