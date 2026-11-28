@@ -1,6 +1,6 @@
 # Madrasa Platform — product requirements
 
-27 November 2026 · Product proposal for review before implementation
+28 November 2026 · Product requirements and proposed pilot pricing. The [verification report](docs/verification.md) records what the demo delivers.
 
 ## Purpose
 

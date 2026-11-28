@@ -18,7 +18,7 @@ An app that connects madrasas and Quran teachers with students online, in the UK
 
 ## Status
 
-Flutter runs the teacher workspace on macOS and the family workspace on iOS and Android. The invitation-only browser edition exposes both roles. The [product brief](BRIEF.md) describes the working lessons and pilot limits.
+Flutter runs the teacher workspace on macOS and the family workspace on iOS and Android. The invitation-only browser edition exposes both roles. The [product brief](BRIEF.md) describes the working lessons and pilot limits. The [acceptance report](docs/verification.md) records device, media and access checks.
 
 ## Run the local demo
 
