@@ -7,6 +7,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/shell/shell.dart';
 import '../core/theme.dart';
 import '../l10n/marketplace_strings.dart';
+import '../l10n/app_localizations.dart';
+import '../parent/leave_screen.dart';
 import '../models/models.dart';
 
 class MarketplaceScreen extends StatelessWidget {
@@ -167,6 +169,21 @@ class _FamilyMarketplaceState extends State<_FamilyMarketplace> {
     if (mounted) await _loadSelected();
   }
 
+  Future<void> _manageEnrolment() async {
+    final pupil = pupils?.where((row) => row['id'] == selected).firstOrNull;
+    if (pupil == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ParentLeaveScreen(
+          studentId: pupil['id'] as String,
+          studentName: pupil['full_name'] as String,
+          store: EnrolmentStore(db),
+        ),
+      ),
+    );
+    if (mounted) await _loadSelected();
+  }
+
   Future<void> _review(String org) async {
     if (selected == null) return;
     await showDialog<void>(
@@ -228,6 +245,10 @@ class _FamilyMarketplaceState extends State<_FamilyMarketplace> {
                   ] else if (selected != null) ...[
                     if (enrolments.isNotEmpty) ...[
                       Text(l.blocked),
+                      OutlinedButton(
+                        onPressed: _manageEnrolment,
+                        child: Text(AppLocalizations.of(context)!.leaveTitle),
+                      ),
                     ] else ...[
                       if (schools.isEmpty) Text(l.noSchools),
                       for (final school in schools)

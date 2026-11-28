@@ -4,6 +4,7 @@ import '../core/shell/shell.dart';
 import '../core/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
+import '../parent/leave_screen.dart';
 import '../marketplace/marketplace_screen.dart';
 
 class DirectoryScreen extends StatelessWidget {
@@ -24,7 +25,8 @@ class TransferScreen extends StatefulWidget {
 
 class _TransferState extends State<TransferScreen> {
   final db = Supabase.instance.client, code = TextEditingController();
-  late final contacts = db.rpc(
+  late var contacts = loadContacts();
+  Future<dynamic> loadContacts() async => await db.rpc(
     'student_contacts',
     params: {'p_student': widget.student.id},
   );
@@ -49,32 +51,24 @@ class _TransferState extends State<TransferScreen> {
     );
   }
 
-  Future<void> stop(String assignment) async {
-    final l = AppLocalizations.of(context)!;
-    final accepted = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(l.stopLessons),
-        content: Text(l.stopLessonsDetail),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: Text(MaterialLocalizations.of(c).cancelButtonLabel),
+  Future<void> manageEnrolment() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ParentLeaveScreen(
+          studentId: widget.student.id,
+          studentName: widget.student.fullName,
+          browsePage: (_) => DirectoryScreen(
+            role: UserRole.parent,
+            initialStudentId: widget.student.id,
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(l.stopLessons),
-          ),
-        ],
+        ),
       ),
     );
-    if (accepted == true && mounted) {
-      await act(
-        () => db.rpc(
-          'stop_teaching_assignment',
-          params: {'p_assignment': assignment},
-        ),
-      );
+    if (mounted) {
+      setState(() {
+        previous = null;
+        contacts = loadContacts();
+      });
     }
   }
 
@@ -154,10 +148,8 @@ class _TransferState extends State<TransferScreen> {
                         Align(
                           alignment: AlignmentDirectional.centerStart,
                           child: TextButton(
-                            onPressed: selected == null || busy
-                                ? null
-                                : () => stop(selected),
-                            child: Text(l.stopLessons),
+                            onPressed: busy ? null : manageEnrolment,
+                            child: Text(l.leaveStop),
                           ),
                         ),
                         const Divider(),

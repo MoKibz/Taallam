@@ -9,6 +9,60 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get leaveTitle => 'Enrolment';
+
+  @override
+  String get leaveQueue => 'Departure requests';
+
+  @override
+  String get leaveNoRequests => 'No departures awaiting confirmation.';
+
+  @override
+  String get leaveNone => 'No open enrolment for this pupil.';
+
+  @override
+  String get leaveActive => 'Currently enrolled';
+
+  @override
+  String get leaveRequest => 'Request to leave';
+
+  @override
+  String get leaveRequestDetail => 'Ask to end this enrolment. Lessons may continue until the departure is confirmed. Your child keeps their learning record.';
+
+  @override
+  String get leavePending => 'Awaiting departure confirmation';
+
+  @override
+  String get leavePendingDetail => 'The teacher or authorised support must confirm before this pupil can browse other madrasas.';
+
+  @override
+  String get leaveClosed => 'Departure confirmed';
+
+  @override
+  String get leaveClosedDetail => 'Your child keeps their learning record. Use Find a madrasa to look for a new place.';
+
+  @override
+  String get leaveStop => 'Stop lessons now';
+
+  @override
+  String get leaveStopDetail => 'End live lessons now and remove teaching access to this pupil’s record. The family keeps access. The enrolment stays open until departure is requested and confirmed.';
+
+  @override
+  String get leaveStopped => 'Lessons stopped. Teaching access has ended.';
+
+  @override
+  String get leaveHelp => 'For help, share this enrolment reference with your madrasa or your usual platform support contact.';
+
+  @override
+  String get leaveReference => 'Enrolment reference';
+
+  @override
+  String get leaveConfirm => 'Confirm departure';
+
+  @override
+  String get leaveConfirmDetail => 'Close this enrolment and end any remaining lessons and teaching access. The family keeps the pupil’s record and can look for a new place.';
+
+  @override
   String get demoChooseAccount => 'Choose a demo account';
 
   @override

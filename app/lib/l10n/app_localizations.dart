@@ -97,6 +97,114 @@ abstract class AppLocalizations {
     Locale('ur')
   ];
 
+  /// No description provided for @leaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enrolment'**
+  String get leaveTitle;
+
+  /// No description provided for @leaveQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure requests'**
+  String get leaveQueue;
+
+  /// No description provided for @leaveNoRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No departures awaiting confirmation.'**
+  String get leaveNoRequests;
+
+  /// No description provided for @leaveNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No open enrolment for this pupil.'**
+  String get leaveNone;
+
+  /// No description provided for @leaveActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently enrolled'**
+  String get leaveActive;
+
+  /// No description provided for @leaveRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request to leave'**
+  String get leaveRequest;
+
+  /// No description provided for @leaveRequestDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to end this enrolment. Lessons may continue until the departure is confirmed. Your child keeps their learning record.'**
+  String get leaveRequestDetail;
+
+  /// No description provided for @leavePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting departure confirmation'**
+  String get leavePending;
+
+  /// No description provided for @leavePendingDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The teacher or authorised support must confirm before this pupil can browse other madrasas.'**
+  String get leavePendingDetail;
+
+  /// No description provided for @leaveClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure confirmed'**
+  String get leaveClosed;
+
+  /// No description provided for @leaveClosedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Your child keeps their learning record. Use Find a madrasa to look for a new place.'**
+  String get leaveClosedDetail;
+
+  /// No description provided for @leaveStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop lessons now'**
+  String get leaveStop;
+
+  /// No description provided for @leaveStopDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'End live lessons now and remove teaching access to this pupil’s record. The family keeps access. The enrolment stays open until departure is requested and confirmed.'**
+  String get leaveStopDetail;
+
+  /// No description provided for @leaveStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons stopped. Teaching access has ended.'**
+  String get leaveStopped;
+
+  /// No description provided for @leaveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For help, share this enrolment reference with your madrasa or your usual platform support contact.'**
+  String get leaveHelp;
+
+  /// No description provided for @leaveReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Enrolment reference'**
+  String get leaveReference;
+
+  /// No description provided for @leaveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm departure'**
+  String get leaveConfirm;
+
+  /// No description provided for @leaveConfirmDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Close this enrolment and end any remaining lessons and teaching access. The family keeps the pupil’s record and can look for a new place.'**
+  String get leaveConfirmDetail;
+
   /// No description provided for @demoChooseAccount.
   ///
   /// In en, this message translates to:
