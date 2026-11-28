@@ -1,6 +1,6 @@
-# Madrasa landing page
+# Ta’allam landing page
 
-A one-page site for Madrasa (working name), built with Vite, React and TypeScript.
+A one-page site for Ta’allam, built with Vite, React and TypeScript.
 
 ## Run and build
 

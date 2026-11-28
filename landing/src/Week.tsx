@@ -40,7 +40,7 @@ export function Week() {
       <h2 id="week-title">One lesson a week is a long gap.</h2>
       <div className="wk-rows">
         <Row title="Now" days={NOW} note="A lesson at the mosque, then six days until the next." />
-        <Row title="With Madrasa" days={WITH} note="The same teacher on the days between, and one record that stays with the child." filled />
+        <Row title="With Ta’allam" days={WITH} note="The same teacher on the days between, and one record that stays with the child." filled />
       </div>
     </section>
   );
