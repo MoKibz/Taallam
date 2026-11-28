@@ -250,9 +250,7 @@ extension _TeacherPhone on _TeacherState {
           if (pupil(session.studentId) case final s?)
             queueRow(
               s,
-              TimeOfDay.fromDateTime(
-                session.startedAt.toLocal(),
-              ).format(context),
+              localTime(context, session.startedAt),
               attendanceLabel(l, session.attendance),
             ),
       ] else if (others.isNotEmpty)

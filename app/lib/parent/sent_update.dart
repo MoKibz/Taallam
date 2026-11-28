@@ -6,6 +6,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import '../core/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
+import '../profile/profile_labels.dart';
 import 'update_templates.dart';
 
 class SentUpdate extends StatefulWidget {
@@ -83,7 +84,7 @@ class _SentUpdateState extends State<SentUpdate> {
       children: [
         if (stamp != null)
           Text(
-            MaterialLocalizations.of(context).formatMediumDate(stamp),
+            localDay(context, stamp),
             style: Theme.of(context).textTheme.bodySmall,
           ),
         if (message.bodySimple?.trim().isNotEmpty == true)

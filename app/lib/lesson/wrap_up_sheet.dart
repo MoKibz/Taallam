@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
+import '../profile/profile_labels.dart';
 import '../quran/quran_data.dart';
 
 String taskLabel(AppLocalizations l, TaskKind kind) => switch (kind) {
@@ -118,9 +119,7 @@ class _WrapState extends State<WrapUpSheet> {
       ListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(l.lessonDue),
-        subtitle: Text(
-          MaterialLocalizations.of(context).formatMediumDate(task.due),
-        ),
+        subtitle: Text(localDay(context, task.due)),
         trailing: IconButton(
           tooltip: l.lessonDate,
           icon: const Icon(LucideIcons.calendar),

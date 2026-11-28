@@ -96,7 +96,6 @@ class _UpdatesState extends State<_Updates> {
         final drafts = rows.where(
           (m) => m.message.status == MessageStatus.draft,
         );
-        final material = MaterialLocalizations.of(context);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -139,10 +138,7 @@ class _UpdatesState extends State<_Updates> {
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(LucideIcons.messageSquareText),
                   title: Text(l.familyReviewTitle),
-                  subtitle: Text(
-                    '${material.formatMediumDate(item.message.createdAt.toLocal())} · '
-                    '${material.formatTimeOfDay(TimeOfDay.fromDateTime(item.message.createdAt.toLocal()))}',
-                  ),
+                  subtitle: Text(localDayTime(context, item.message.createdAt)),
                   trailing: const Icon(LucideIcons.chevronRightDir),
                   enabled: !opening,
                   onTap: () => review(item),

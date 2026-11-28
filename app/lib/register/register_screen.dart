@@ -148,9 +148,7 @@ class _RegisterState extends State<RegisterScreen> {
             .toList()
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final pupil = row['students']['full_name'] as String;
-    final time = TimeOfDay.fromDateTime(
-      lesson.startedAt.toLocal(),
-    ).format(context);
+    final time = localTime(context, lesson.startedAt);
     final mode = lesson.mode == LessonMode.online ? l.onlineLesson : l.inPerson;
     final choose = Wrap(
       spacing: 8,
@@ -218,9 +216,7 @@ class _RegisterState extends State<RegisterScreen> {
                       title: Text(
                         '${attendanceLabel(l, change.previous)} → ${attendanceLabel(l, change.replacement)}',
                       ),
-                      subtitle: Text(
-                        '${localDay(context, change.createdAt)} · ${TimeOfDay.fromDateTime(change.createdAt.toLocal()).format(context)}',
-                      ),
+                      subtitle: Text(localDayTime(context, change.createdAt)),
                     ),
                 ],
               ),
