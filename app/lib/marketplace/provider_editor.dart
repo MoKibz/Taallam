@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/profile_card.dart';
@@ -9,6 +8,8 @@ import '../core/theme.dart';
 import '../l10n/marketplace_strings.dart';
 import '../l10n/provider_profile_strings.dart';
 import 'provider_profile.dart';
+import 'provider_price.dart';
+import 'provider_programmes.dart';
 
 class ProviderEditorLink extends StatefulWidget {
   const ProviderEditorLink({super.key, required this.client});
@@ -91,6 +92,9 @@ class _ProviderEditorScreenState extends State<ProviderEditorScreen> {
   final price = TextEditingController();
   final currency = TextEditingController();
   final video = TextEditingController();
+  final photo = TextEditingController();
+  late final List<Map<String, dynamic>> programmes;
+  String? savedPhoto;
   bool busy = false;
   late bool published;
   late String videoMode;
@@ -112,11 +116,12 @@ class _ProviderEditorScreenState extends State<ProviderEditorScreen> {
     qualifications.text = row['qualifications'] as String? ?? '';
     currency.text = row['currency'] as String? ?? 'GBP';
     final minor = row['rate_minor'] as int? ?? 0;
-    final places = NumberFormat.simpleCurrency(name: code).decimalDigits ?? 2;
-    final digits = minor.toString().padLeft(places + 1, '0');
-    price.text = places == 0
-        ? digits
-        : '${digits.substring(0, digits.length - places)}.${digits.substring(digits.length - places)}';
+    price.text = priceForEditing(minor, code);
+    savedPhoto = row['photo_url'] as String?;
+    photo.text = savedPhoto ?? '';
+    programmes = List<Map<String, dynamic>>.from(
+      row['programmes'] as List? ?? [],
+    );
     final sample = row['video_url'] as String? ?? '';
     videoMode = switch (sample) {
       '' || _readingSample || _revisionSample => sample,
@@ -128,22 +133,38 @@ class _ProviderEditorScreenState extends State<ProviderEditorScreen> {
 
   @override
   void dispose() {
-    for (final c in [about, lessons, qualifications, price, currency, video]) {
+    for (final c in [
+      about,
+      lessons,
+      qualifications,
+      price,
+      currency,
+      video,
+      photo,
+    ]) {
       c.dispose();
     }
     super.dispose();
   }
 
-  int? get minorUnits {
-    if (!RegExp(r'^[A-Z]{3}$').hasMatch(code)) return null;
-    final amount = price.text.trim();
-    if (!RegExp(r'^\d+([.,]\d+)?$').hasMatch(amount)) return null;
-    final parts = amount.split(RegExp(r'[.,]'));
-    final places = NumberFormat.simpleCurrency(name: code).decimalDigits ?? 2;
-    final fraction = parts.length == 2 ? parts.last : '';
-    if (fraction.length > places) return null;
-    final minor = int.tryParse(parts.first + fraction.padRight(places, '0'));
-    return minor != null && minor <= 2147483647 ? minor : null;
+  int? get minorUnits => parseProviderPrice(price.text, code);
+
+  Future<void> _editProgramme([int? index]) async {
+    final edited = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (context) => ProgrammeEditor(
+        offer: index == null ? null : programmes[index],
+        currency: validCurrencyCode(code) ? code : 'GBP',
+      ),
+    );
+    if (edited == null || !mounted) return;
+    setState(() {
+      if (index == null) {
+        programmes.add(edited);
+      } else {
+        programmes[index] = edited;
+      }
+    });
   }
 
   bool _validate({bool forPublish = false}) {
@@ -164,6 +185,8 @@ class _ProviderEditorScreenState extends State<ProviderEditorScreen> {
     'lesson_details': lessons.text.trim(),
     'qualifications': qualifications.text.trim(),
     'video_url': source,
+    'photo_url': photo.text.trim(),
+    'programmes': List.of(programmes),
     'currency': code,
     'rate_minor': minorUnits,
     'published': published,
@@ -229,19 +252,24 @@ class _ProviderEditorScreenState extends State<ProviderEditorScreen> {
     setState(() => busy = true);
     try {
       await widget.client.rpc(
-        'save_provider_profile',
+        'save_provider_profile_v2',
         params: {
           'p_description': about.text.trim(),
           'p_lesson_details': lessons.text.trim(),
           'p_qualifications': qualifications.text.trim(),
           'p_video_url': source,
+          'p_photo_url': photo.text.trim().isEmpty ? null : photo.text.trim(),
+          'p_programmes': programmes,
           'p_rate_minor': minorUnits,
           'p_currency': code,
           'p_published': live,
         },
       );
       if (mounted) {
-        setState(() => published = live);
+        setState(() {
+          published = live;
+          savedPhoto = photo.text.trim();
+        });
         showSideNotice(
           context,
           live
@@ -294,14 +322,9 @@ class _ProviderEditorScreenState extends State<ProviderEditorScreen> {
                               individual ? l.individual : l.madrasa,
                               published ? l.live : l.draft,
                             ].join(' · '),
-                            avatar: CircleAvatar(
-                              backgroundColor: context.colors.secondSoft,
-                              child: Icon(
-                                individual
-                                    ? Icons.person_outline
-                                    : Icons.mosque_outlined,
-                                color: context.colors.second,
-                              ),
+                            avatar: ProviderAvatar(
+                              photo: savedPhoto,
+                              individual: individual,
                             ),
                           ),
                           Padding(
@@ -311,6 +334,30 @@ class _ProviderEditorScreenState extends State<ProviderEditorScreen> {
                               style: text.labelLarge,
                             ),
                           ),
+                          TextFormField(
+                            controller: photo,
+                            readOnly: busy,
+                            keyboardType: TextInputType.url,
+                            textInputAction: TextInputAction.next,
+                            autocorrect: false,
+                            decoration: InputDecoration(
+                              labelText: individual ? l.photoUrl : l.logoUrl,
+                              hintText: l.optional,
+                            ),
+                            validator: (raw) {
+                              final value = (raw ?? '').trim();
+                              if (value.isEmpty) return null;
+                              final uri = Uri.tryParse(value);
+                              return value.length <= 2048 &&
+                                      uri != null &&
+                                      uri.scheme == 'https' &&
+                                      uri.host.isNotEmpty &&
+                                      uri.userInfo.isEmpty
+                                  ? null
+                                  : l.photoInvalid;
+                            },
+                          ),
+                          const SizedBox(height: 12),
                           TextFormField(
                             controller: about,
                             readOnly: busy,
@@ -373,8 +420,7 @@ class _ProviderEditorScreenState extends State<ProviderEditorScreen> {
                                   maxLength: 3,
                                   textCapitalization:
                                       TextCapitalization.characters,
-                                  validator: (_) =>
-                                      RegExp(r'^[A-Z]{3}$').hasMatch(code)
+                                  validator: (_) => validCurrencyCode(code)
                                       ? null
                                       : l.codeInvalid,
                                   decoration: InputDecoration(
@@ -386,6 +432,46 @@ class _ProviderEditorScreenState extends State<ProviderEditorScreen> {
                             ],
                           ),
                           const SizedBox(height: 8),
+                          if (!individual) ...[
+                            for (
+                              var index = 0;
+                              index < programmes.length;
+                              index++
+                            )
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(
+                                  programmes[index]['title'] as String,
+                                ),
+                                subtitle: Text(
+                                  '${formatProviderPrice(programmes[index], Localizations.localeOf(context).toString())} ${l.everyMonth}',
+                                ),
+                                onTap: busy
+                                    ? null
+                                    : () => _editProgramme(index),
+                                trailing: IconButton(
+                                  tooltip: l.removeProgramme,
+                                  onPressed: busy
+                                      ? null
+                                      : () => setState(() {
+                                          programmes.removeAt(index);
+                                        }),
+                                  icon: const Icon(Icons.remove_circle_outline),
+                                ),
+                              ),
+                            if (programmes.length < 10)
+                              Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: OutlinedButton.icon(
+                                  icon: const Icon(Icons.add_rounded),
+                                  label: Text(l.addProgramme),
+                                  onPressed: busy
+                                      ? null
+                                      : () => _editProgramme(),
+                                ),
+                              ),
+                            const SizedBox(height: 16),
+                          ],
                           DropdownButtonFormField<String>(
                             initialValue: videoMode,
                             isExpanded: true,

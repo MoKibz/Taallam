@@ -251,4 +251,64 @@ class ProviderProfileStrings {
     'ur' => 'ناظرہ اور حفظ',
     _ => 'Reading and hifz',
   };
+
+  String get programmes => switch (language) {
+    'ar' => 'البرامج',
+    'ur' => 'کورسز',
+    _ => 'Programmes',
+  };
+
+  String get addProgramme => switch (language) {
+    'ar' => 'إضافة برنامج',
+    'ur' => 'کورس شامل کریں',
+    _ => 'Add programme',
+  };
+
+  String get editProgramme => switch (language) {
+    'ar' => 'تعديل البرنامج',
+    'ur' => 'کورس میں ترمیم کریں',
+    _ => 'Edit programme',
+  };
+
+  String get programmeName => switch (language) {
+    'ar' => 'اسم البرنامج',
+    'ur' => 'کورس کا نام',
+    _ => 'Programme name',
+  };
+
+  String get applyProgramme => switch (language) {
+    'ar' => 'تطبيق',
+    'ur' => 'لاگو کریں',
+    _ => 'Apply',
+  };
+
+  String get photoUrl => switch (language) {
+    'ar' => 'رابط صورة المعلّم',
+    'ur' => 'استاد کی تصویر کا لنک',
+    _ => 'Teacher photo link',
+  };
+
+  String get logoUrl => switch (language) {
+    'ar' => 'رابط شعار المدرسة',
+    'ur' => 'مدرسے کے لوگو کا لنک',
+    _ => 'Madrasa logo link',
+  };
+
+  String get photoInvalid => switch (language) {
+    'ar' => 'أدخل رابط صورة يستخدم HTTPS.',
+    'ur' => 'تصویر کا HTTPS لنک درج کریں۔',
+    _ => 'Enter an HTTPS image link.',
+  };
+
+  String get removeProgramme => switch (language) {
+    'ar' => 'إزالة البرنامج',
+    'ur' => 'کورس ہٹائیں',
+    _ => 'Remove programme',
+  };
+
+  String get optional => switch (language) {
+    'ar' => 'اختياري',
+    'ur' => 'اختیاری',
+    _ => 'Optional',
+  };
 }
