@@ -61,7 +61,11 @@ class _NativeDemoGateState extends State<NativeDemoGate> {
   void allow(Duration ttl) {
     setState(() => invited = true);
     expiry?.cancel();
-    expiry = Timer(ttl, requestInvitation);
+    expiry = Timer(ttl, () {
+      // The server continues to enforce the expiry. Let an open workspace
+      // finish displaying its current screen; the next role needs a new invite.
+      if (mounted) setState(() => invited = false);
+    });
   }
 
   void requestInvitation() {

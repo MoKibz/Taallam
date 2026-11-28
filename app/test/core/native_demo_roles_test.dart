@@ -37,4 +37,31 @@ void main() {
       await signedOut.close();
     },
   );
+  testWidgets('expiry keeps the open workspace and gates the next role', (
+    t,
+  ) async {
+    final signouts = StreamController<void>.broadcast();
+    await t.pumpWidget(
+      NativeDemoGate(
+        origin: Uri.https('example.invalid'),
+        restore: (_) async => const Duration(seconds: 10),
+        signedOut: () => signouts.stream,
+        open: (role) async => const Directionality(
+          textDirection: TextDirection.ltr,
+          child: Text('Workspace'),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('Student'));
+    await t.pumpAndSettle();
+    await t.pump(const Duration(seconds: 11));
+    expect(find.text('Workspace'), findsOneWidget);
+    signouts.add(null);
+    await t.pumpAndSettle();
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('Choose a demo account'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+    await signouts.close();
+  });
 }

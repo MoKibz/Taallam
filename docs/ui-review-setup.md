@@ -95,3 +95,17 @@ A pupil or consenting parent can save a reading edition for that pupil. Open the
 In the reader, open the edition button and choose **Flowing text** to wrap the original words to the available width. Use the size controls for intermediate zoom levels. The right page arrow advances and the left arrow returns. A passage selection offers **Full verses** and **Word by word**. Full verses show the published translations of the verses containing the selection. Word by word shows available glosses for the selected words. The letters action exposes individual source characters, including vowel marks.
 
 **Taallam beige** is the default. You can change it under **Appearance** in teacher settings or family profile options. **Original · system colours** follows the device's existing light or dark appearance. The choice is saved on that device.
+
+### One-tap role buttons at the demo table
+
+On localhost, each of the three launcher commands above opens **Teacher**, **Student** and **Parent** immediately, including the Mac teaching entry point and iOS family entry point. Each button opens the corresponding fictional account. Use **Sign out** in the current profile/settings to return to the chooser. The pupil path is **Profile → Settings → Sign out**.
+
+For physical devices using the hosted demo, run the appropriate build command from `app/`. Set `MADRASA_DEMO_CLIENT_ENV` to the private operator copy of the hosted stack’s generated `client.env`, containing the endpoint and public client key. Each platform needs the invitation flag, including Android.
+
+| Target | Hosted demo build |
+|---|---|
+| Mac | `flutter build macos --release -t lib/main_teacher.dart --dart-define-from-file="$MADRASA_DEMO_CLIENT_ENV" --dart-define=DEMO_INVITATION=true` |
+| iPhone | `flutter build ios --release -t lib/main_family.dart --dart-define-from-file="$MADRASA_DEMO_CLIENT_ENV" --dart-define=DEMO_INVITATION=true` |
+| Pixel | `flutter build apk --release -t lib/main_family.dart --dart-define-from-file="$MADRASA_DEMO_CLIENT_ENV" --dart-define=DEMO_INVITATION=true` |
+
+Enter the existing event invitation once on each fresh native installation before handing it to a reviewer. The app remembers the signed invitation on that device for its remaining lifetime, currently eight hours. Within that window relaunching opens the role buttons directly. Switching roles fetches a fresh session from the gated server. The public website retains its own invitation gate.
