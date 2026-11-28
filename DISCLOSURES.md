@@ -15,6 +15,7 @@ Hackathon rule: teams must disclose prior work and public libraries. Add a row w
 | supabase_flutter and Supabase CLI | Auth, database and development stack | MIT |
 | PostgreSQL | Student records and access policies | PostgreSQL Licence |
 | intl | Localised formatting | BSD-3-Clause |
+| Dart http | Mock HTTP transport in Flutter integration tests for marketplace profiles and enrolment | BSD-3-Clause |
 | flutter_lints | Static checks | BSD-3-Clause |
 | shared_preferences | Keep the native demo invitation in app-private preferences until it expires | BSD-3-Clause |
 | Material Icons | Built-in Flutter controls only (for example the date picker and back button) | Apache-2.0 |
