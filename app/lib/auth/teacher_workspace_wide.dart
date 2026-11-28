@@ -49,6 +49,39 @@ extension _TeacherWide on _TeacherState {
                   ),
                 ),
                 const Divider(),
+                AnimatedSize(
+                  alignment: Alignment.bottomCenter,
+                  duration: shellMotion(context),
+                  child: toolsExpanded
+                      ? ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: MediaQuery.sizeOf(context).height * .34,
+                          ),
+                          child: ListView(
+                            padding: EdgeInsets.zero,
+                            shrinkWrap: true,
+                            children: [
+                              for (final tool in classroomTools)
+                                RailItem(
+                                  icon: tool.icon,
+                                  label: tool.label,
+                                  selected: false,
+                                  onTap: () => openTool(tool.value),
+                                ),
+                            ],
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+                Semantics(
+                  expanded: toolsExpanded,
+                  child: RailItem(
+                    icon: LucideIcons.layoutGrid,
+                    label: TeacherToolsStrings.of(context).moreTools,
+                    selected: toolsExpanded,
+                    onTap: toggleTools,
+                  ),
+                ),
                 InkWell(
                   onTap: () => showMore(d),
                   child: Padding(

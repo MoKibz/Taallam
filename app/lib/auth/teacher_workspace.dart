@@ -163,7 +163,7 @@ class _TeacherState extends State<TeacherWorkspace>
   String search = '';
   StudentSort studentSort = StudentSort.name;
   StudentFilter studentFilter = StudentFilter.all;
-  bool sent = false, openingReview = false;
+  bool sent = false, openingReview = false, toolsExpanded = false;
   AppLocalizations get l => AppLocalizations.of(context)!;
   bool get wide => MediaQuery.sizeOf(context).width >= 840;
   Student? pupil(String? id) =>
@@ -397,6 +397,14 @@ class _TeacherState extends State<TeacherWorkspace>
 
   /// Everything outside the main tabs, in one grid. Wide screens already show
   /// the sections in the sidebar, so only the other actions are listed there.
+  List<MoreItem<String>> get classroomTools => [
+    MoreItem('joinRequests', LucideIcons.userPlus, l.joinRequests),
+    MoreItem('departures', LucideIcons.doorOpen, l.leaveQueue),
+    MoreItem('reader', LucideIcons.bookOpen, l.reader),
+  ];
+
+  void toggleTools() => setState(() => toolsExpanded = !toolsExpanded);
+
   Future<void> showMore(_WorkspaceData d) async {
     final choice = await showMoreSheet<String>(
       context,
@@ -414,15 +422,17 @@ class _TeacherState extends State<TeacherWorkspace>
         if (!wide)
           for (final t in [_Section.classes, _Section.calls])
             MoreItem(t.name, t.icon, t.nameFor(l)),
-        MoreItem('joinRequests', LucideIcons.userPlus, l.joinRequests),
-        MoreItem('departures', LucideIcons.doorOpen, l.leaveQueue),
-        MoreItem('reader', LucideIcons.bookOpen, l.reader),
+        if (!wide) ...classroomTools,
         MoreItem('picture', LucideIcons.image, l.choosePicture),
         MoreItem('appearance', LucideIcons.swatchBook, l.appearanceTitle),
         MoreItem('signout', LucideIcons.logOut, l.signOut),
       ],
     );
     if (!mounted || choice == null) return;
+    await openTool(choice);
+  }
+
+  Future<void> openTool(String choice) async {
     switch (choice) {
       case 'appearance':
         await chooseAppearance(context);

@@ -13,6 +13,7 @@ class TeacherToolsStrings {
     _ => en,
   };
 
+  String get moreTools => _text('More tools', 'أدوات إضافية', 'مزید ٹولز');
   String get settings => _text('Settings', 'الإعدادات', 'ترتیبات');
   String get sort => _text('Sort pupils', 'ترتيب الطلاب', 'طلبہ کی ترتیب');
   String get byName => _text('Name', 'الاسم', 'نام');
