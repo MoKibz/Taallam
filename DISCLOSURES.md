@@ -19,7 +19,7 @@ Hackathon rule: teams must disclose prior work and public libraries. Add a row w
 | shared_preferences | Keep the native demo invitation in app-private preferences until it expires | BSD-3-Clause |
 | Material Icons | Built-in Flutter controls only (for example the date picker and back button) | Apache-2.0 |
 | lucide_icons_flutter | Flutter package that ships the Lucide icon font | MIT |
-| Lucide icons | Interface icons, teacher silhouette and six of the seven pupil pictures. The kite is drawn in Flutter for this app. | ISC |
+| Lucide icons | Interface icons and the default teacher silhouette. | ISC |
 | Inter 4.1 (rsms/inter) | Interface typeface for Latin text, regular to bold. Licence text in `app/assets/fonts/Inter-OFL.txt`. | SIL OFL 1.1 |
 | Colima, Lima, Docker CLI | Isolated local backend environment | MIT (Colima), Apache-2.0 (Lima and Docker CLI) |
 
@@ -52,3 +52,5 @@ Package versions and transitive dependencies are recorded in the application loc
 | OVHcloud and Cloudflare DNS | Demo hosting and domain routing | Hosted services under their provider terms |
 
 Quran Foundation Content API supplies online English word meanings and the Saheeh International translation (resource 20) under the [Developer Terms](https://api-docs.quran.com/legal/developer-terms/). API responses remain transient and are excluded from source control.
+
+Pupil avatars use seven bundled object and scenery photographs from Wikimedia Commons. [Individual credits, source pages, licences and crop details](app/assets/pupil_photos/CREDITS.txt).
