@@ -86,7 +86,7 @@ export function LiveDemo() {
   const caption = reduced
     ? 'Three marks, each saved by word to Ahmed’s record.'
     : view.last
-      ? `Word ${view.last.id} · ${view.last.type} · saved to Ahmed’s record`
+      ? `At-Tariq, ayah ${view.last.id.split(':')[1]} · ${view.last.type} · saved to Ahmed’s record`
       : 'Ahmed reads. Ustadha Amina listens and taps the words to go over.';
 
   return (
