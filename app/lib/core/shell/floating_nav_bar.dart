@@ -50,13 +50,20 @@ class FloatingNavBar extends StatelessWidget {
         height: height,
         padding: const EdgeInsets.all(6),
         decoration: ShapeDecoration(
-          color: c.surface,
-          shape: StadiumBorder(side: BorderSide(color: c.line, width: .5)),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              c.surface,
+              Color.alphaBlend(c.accentSoft.withValues(alpha: .35), c.surface),
+            ],
+          ),
+          shape: StadiumBorder(side: BorderSide(color: c.line, width: .8)),
           shadows: [
             BoxShadow(
-              color: c.ink.withValues(alpha: .06),
+              color: c.ink.withValues(alpha: .10),
               blurRadius: 16,
-              offset: const Offset(0, 4),
+              offset: const Offset(0, 6),
             ),
           ],
         ),
@@ -146,7 +153,12 @@ class _Item extends StatelessWidget {
                   backgroundColor: c.mark,
                   textColor: c.onAccent,
                   offset: const Offset(8, -6),
-                  child: Icon(item.icon, size: 22, color: tint),
+                  child: AnimatedScale(
+                    scale: active ? 1.08 : 1.0,
+                    duration: duration,
+                    curve: MadrasaMotion.standardCurve,
+                    child: Icon(item.icon, size: 21, color: tint),
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(

@@ -65,10 +65,11 @@ class ScreenHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final style = theme.textTheme.headlineMedium?.copyWith(
       fontWeight: FontWeight.w700,
+      letterSpacing: -1.1,
     );
     Widget heading = Text(
       title,
-      maxLines: 1,
+      maxLines: back ? 2 : 1,
       overflow: TextOverflow.ellipsis,
       style: style,
     );
@@ -97,6 +98,10 @@ class ScreenHeader extends StatelessWidget {
         ? IconButton(
             tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             onPressed: () => Navigator.maybePop(context),
+            style: IconButton.styleFrom(
+              backgroundColor: c.surface2,
+              foregroundColor: c.ink,
+            ),
             icon: const Icon(LucideIcons.arrowLeftDir),
           )
         : avatar == null
@@ -132,8 +137,8 @@ class ScreenHeader extends StatelessWidget {
               const SizedBox(width: MadrasaSpace.md),
               DecoratedBox(
                 decoration: ShapeDecoration(
-                  color: c.surface,
-                  shape: StadiumBorder(side: BorderSide(color: c.line)),
+                  color: c.surface2,
+                  shape: const StadiumBorder(),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -147,7 +152,7 @@ class ScreenHeader extends StatelessWidget {
                           key: a.key,
                           tooltip: a.tooltip,
                           onPressed: a.onPressed,
-                          color: c.ink,
+                          color: c.accent,
                           iconSize: 20,
                           style: IconButton.styleFrom(shape: shellCapsule),
                           icon: Icon(a.icon),
