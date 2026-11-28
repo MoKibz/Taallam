@@ -227,3 +227,5 @@ Enrolments track the pupil's relationship with an organisation separately from p
 ### iPhone pupil call alerts
 
 Migration 0021 binds an Apple notification address in `private.call_alert_devices` to one pupil, its authenticated login session and the APNs environment. Ending the login removes its registrations. `private.call_alert_deliveries` records leases and acknowledgements per online lesson and device. Addresses and delivery state are private. Only the sender can claim or finish deliveries.
+
+A pupil or consenting guardian can save the pupil’s preferred edition using `set_pupil_reading_edition(p_student, p_layout)`. Each session stores its own `mushaf_layout` with its `current_page`. Madani pages run from 1 to 604 and the 15-line IndoPak edition from 1 to 610. Choosing an edition affects future lessons. Existing sessions retain their printed pagination and all editions share the same word IDs.
