@@ -62,8 +62,9 @@ Future<List<RecapLine>> buildRecapLines(
 
 Future<List<RecapLine>> loadPupilRecap(
   String studentId,
-  MushafLayout fallback,
-) async {
+  MushafLayout fallback, {
+  String? sessionId,
+}) async {
   final db = Supabase.instance.client;
   final layout = await preferredReadingEdition(studentId, fallback);
   final counts = <String, int>{}, repeats = <String>{};
@@ -75,6 +76,7 @@ Future<List<RecapLine>> loadPupilRecap(
         .select('id,word_id,sessions!inner(ended_at)')
         .eq('student_id', studentId)
         .not('sessions.ended_at', 'is', null);
+    if (sessionId != null) query = query.eq('session_id', sessionId);
     if (cursor != null) query = query.gt('id', cursor);
     final rows = await query.order('id').limit(300);
     for (final row in rows) {

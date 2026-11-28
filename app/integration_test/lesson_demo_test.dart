@@ -507,13 +507,15 @@ void main() {
           .single();
       await ui.tap(find.byKey(ValueKey<String>(draft['id'] as String)));
       await ui.wait(find.byType(ReviewUpdate));
-      expect(
-        t.widget<ReviewUpdate>(find.byType(ReviewUpdate)).facts.lesson.id,
-        c.id,
-      );
-      await ui.tap(find.text('Simple version'));
-      await ui.showBeat();
-      await ui.tap(find.text('Approve'));
+      final editor = t.widget<ReviewUpdate>(find.byType(ReviewUpdate));
+      expect(editor.initialBody, isEmpty);
+      expect(editor.pupilName, ahmed.fullName);
+      const full = 'Ahmed practised the marked line carefully in our lesson.';
+      const simple = 'Please practise the marked line together.';
+      await t.enterText(find.byType(TextField), full);
+      await ui.tap(find.text('Simple version').first);
+      await t.enterText(find.byType(TextField), simple);
+      await ui.tap(find.text('Approve and send'));
       await ui.wait(find.text('Update sent'));
       final sent = await guardian
           .from('parent_messages')
@@ -523,7 +525,7 @@ void main() {
       expect(sent['language'], 'en');
       expect(sent['approved_by'], teacher.auth.currentUser!.id);
       expect(sent['status'], 'sent');
-      expect(sent['body_simple'], isNotEmpty);
+      expect(sent['body_simple'], simple);
       await ui.logout();
       final familyRouter = makeRouter(true);
       await t.pumpWidget(
@@ -549,11 +551,7 @@ void main() {
       await ui.wait(
         find.descendant(
           of: find.byType(SentUpdate),
-          matching: find.text(
-            (sent['body_simple'] as String)
-                .split('\n')
-                .firstWhere((line) => line.contains('1')),
-          ),
+          matching: find.text(simple),
         ),
       );
       await ui.showBeat();
