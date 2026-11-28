@@ -12,8 +12,10 @@ class RegisterScreen extends StatefulWidget {
     super.key,
     this.editable = true,
     this.embedded = false,
+    this.revision = 0,
   });
   final bool editable, embedded;
+  final int revision;
   @override
   State<RegisterScreen> createState() => _RegisterState();
 }
@@ -31,6 +33,12 @@ class _RegisterState extends State<RegisterScreen> {
         .gte('started_at', date.toUtc().toIso8601String())
         .lt('started_at', nextDate.toUtc().toIso8601String())
         .order('started_at');
+  }
+
+  @override
+  void didUpdateWidget(RegisterScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.revision != widget.revision) entries = load();
   }
 
   Future<void> chooseDate() async {

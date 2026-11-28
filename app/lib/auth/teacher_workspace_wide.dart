@@ -50,24 +50,28 @@ extension _TeacherWide on _TeacherState {
                   ),
                 ),
                 const Divider(),
-                Padding(
-                  padding: const EdgeInsets.all(MadrasaSpace.md),
-                  child: Row(
-                    children: [
-                      TeacherAvatar(
-                        name: widget.profile.fullName,
-                        photoUrl: photo,
-                        size: 32,
-                      ),
-                      const SizedBox(width: MadrasaSpace.md),
-                      Expanded(
-                        child: Text(
-                          widget.profile.fullName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                InkWell(
+                  onTap: () => showMore(d),
+                  child: Padding(
+                    padding: const EdgeInsets.all(MadrasaSpace.md),
+                    child: Row(
+                      children: [
+                        TeacherAvatar(
+                          name: widget.profile.fullName,
+                          photoUrl: photo,
+                          picture: teacherPicture,
+                          size: 32,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: MadrasaSpace.md),
+                        Expanded(
+                          child: Text(
+                            widget.profile.fullName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -97,13 +101,8 @@ extension _TeacherWide on _TeacherState {
                         onPressed: invite,
                       ),
                     HeaderAction(
-                      icon: LucideIcons.refreshCw,
-                      tooltip: l.refresh,
-                      onPressed: reload,
-                    ),
-                    HeaderAction(
-                      icon: LucideIcons.ellipsis,
-                      tooltip: l.twMore,
+                      icon: LucideIcons.settings2,
+                      tooltip: TeacherToolsStrings.of(context).settings,
                       onPressed: () => showMore(d),
                     ),
                   ],

@@ -26,15 +26,22 @@ extension _TeacherPhone on _TeacherState {
               avatar: TeacherAvatar(
                 name: widget.profile.fullName,
                 photoUrl: photo,
+                picture: teacherPicture,
                 size: 40,
               ),
               avatarTooltip: l.homeOptions,
               onAvatar: () => showMore(d),
               actions: [
+                if (tab == _Section.students)
+                  HeaderAction(
+                    icon: LucideIcons.userPlus,
+                    tooltip: l.invitePupil,
+                    onPressed: invite,
+                  ),
                 HeaderAction(
-                  icon: LucideIcons.refreshCw,
-                  tooltip: l.refresh,
-                  onPressed: reload,
+                  icon: LucideIcons.settings2,
+                  tooltip: TeacherToolsStrings.of(context).settings,
+                  onPressed: () => showMore(d),
                 ),
               ],
             ),
@@ -42,20 +49,6 @@ extension _TeacherPhone on _TeacherState {
           ],
         ),
       ),
-      floatingActionButton: tab == _Section.students
-          ? ValueListenableBuilder<bool>(
-              valueListenable: dockedTeacherLesson,
-              // The lesson bubble takes this corner while a call is minimised;
-              // inviting stays in More.
-              builder: (context, docked, _) => docked
-                  ? const SizedBox.shrink()
-                  : ShellFab(
-                      icon: LucideIcons.userPlus,
-                      tooltip: l.invitePupil,
-                      onPressed: invite,
-                    ),
-            )
-          : null,
       bottomNavigationBar: FloatingNavBar(
         selectedIndex: selected,
         onSelected: (i) => i < tabs.length ? nav(tabs[i]) : showMore(d),
@@ -82,7 +75,7 @@ extension _TeacherPhone on _TeacherState {
       _Section.classes => classes(d),
       _Section.calls => calls(d),
       _Section.register => RegisterScreen(
-        key: ValueKey(finishedTeacherLessons.value),
+        revision: registerRevision,
         embedded: true,
       ),
     };
@@ -159,6 +152,12 @@ extension _TeacherPhone on _TeacherState {
     final live = d.sessions.where((s) => s.endedAt == null).firstOrNull;
     final next =
         pupil(live?.studentId) ??
+        pupil(
+          (d.nextLessons.entries.toList()
+                ..sort((a, b) => a.value.compareTo(b.value)))
+              .firstOrNull
+              ?.key,
+        ) ??
         pupil(d.tasks.firstOrNull?.studentId) ??
         widget.pupils.firstOrNull;
     final last = d.sessions
@@ -167,15 +166,22 @@ extension _TeacherPhone on _TeacherState {
     final flag = d.flags.where((row) => row['id'] == next?.id).firstOrNull;
     final repeated = flag?['example_word'] as String?;
     final today = DateTime.now();
-    final currentCalls = d.sessions.where(
-      (s) =>
-          s.mode == LessonMode.online &&
-          DateUtils.isSameDay(s.startedAt.toLocal(), today),
-    );
+    final latestCalls = <String, LessonSession>{};
+    for (final session in d.sessions) {
+      if (session.studentId != next?.id &&
+          session.mode == LessonMode.online &&
+          DateUtils.isSameDay(session.startedAt.toLocal(), today)) {
+        latestCalls.putIfAbsent(session.studentId, () => session);
+      }
+    }
+    final currentCalls = latestCalls.values;
     final booked = next == null ? null : d.nextLessons[next.id];
     final appointmentsToday = [
       for (final e in d.nextLessons.entries)
-        if (DateUtils.isSameDay(e.value.toLocal(), today)) e,
+        if (e.key != next?.id &&
+            !latestCalls.containsKey(e.key) &&
+            DateUtils.isSameDay(e.value.toLocal(), today))
+          e,
     ]..sort((a, b) => a.value.compareTo(b.value));
     // The hero card already carries the first pupil's next lesson.
     final upcoming =
@@ -224,12 +230,6 @@ extension _TeacherPhone on _TeacherState {
               icon: _Section.register.icon,
               label: l.register,
               onPressed: () => nav(_Section.register),
-            ),
-            ActionTile(
-              icon: _Section.updates.icon,
-              label: l.twUpdates,
-              count: drafts,
-              onPressed: () => nav(_Section.updates),
             ),
           ],
         ),
@@ -379,11 +379,6 @@ extension _TeacherPhone on _TeacherState {
               trailing: Text('$drafts'),
               onTap: () => nav(_Section.updates),
             ),
-          ShellRow(
-            leading: Icon(_Section.register.icon, color: context.colors.ink2),
-            title: l.register,
-            onTap: () => nav(_Section.register),
-          ),
           ShellRow(
             leading: Icon(LucideIcons.listChecks, color: context.colors.ink2),
             title: l.twTasks,
