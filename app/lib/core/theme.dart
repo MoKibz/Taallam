@@ -191,7 +191,8 @@ ThemeData madrasaTheme([Brightness brightness = Brightness.light]) {
           color: c.ink3,
           height: 1.4,
         ),
-        labelLarge: const TextStyle(
+        labelLarge: TextStyle(
+          color: c.ink,
           fontSize: MadrasaType.body,
           fontWeight: FontWeight.w600,
         ),
@@ -205,6 +206,7 @@ ThemeData madrasaTheme([Brightness brightness = Brightness.light]) {
     borderSide: BorderSide(color: c.line),
   );
   return base.copyWith(
+    visualDensity: VisualDensity.standard,
     scaffoldBackgroundColor: c.paper,
     canvasColor: c.paper,
     dividerColor: c.line,
@@ -303,3 +305,63 @@ const pictureColors = {
   'bike': Color(0xff8a7a3a),
 };
 const pictureStroke = Colors.white;
+
+/// Keep the sheet anchored while fading when the device requests reduced motion.
+Future<T?> showMadrasaSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool isScrollControlled = false,
+  bool showDragHandle = true,
+  bool useSafeArea = true,
+}) {
+  if (!MediaQuery.disableAnimationsOf(context)) {
+    return showModalBottomSheet<T>(
+      context: context,
+      builder: builder,
+      isScrollControlled: isScrollControlled,
+      showDragHandle: showDragHandle,
+      useSafeArea: useSafeArea,
+      sheetAnimationStyle: const AnimationStyle(
+        duration: MadrasaMotion.sheet,
+        reverseDuration: MadrasaMotion.standard,
+        curve: MadrasaMotion.enterCurve,
+        reverseCurve: MadrasaMotion.exitCurve,
+      ),
+    );
+  }
+  final captured = InheritedTheme.capture(
+    from: context,
+    to: Navigator.of(context).context,
+  );
+  return showGeneralDialog<T>(
+    context: context,
+    useRootNavigator: false,
+    barrierDismissible: true,
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    transitionDuration: MadrasaMotion.press,
+    pageBuilder: (sheet, _, _) => captured.wrap(
+      SafeArea(
+        top: useSafeArea,
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: 640,
+              maxHeight:
+                  MediaQuery.sizeOf(sheet).height *
+                  (isScrollControlled ? 1 : 9 / 16),
+            ),
+            child: Material(
+              color: sheet.colors.surface,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(MadrasaRadius.sheet),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Builder(builder: builder),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}

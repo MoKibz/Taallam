@@ -137,13 +137,9 @@ class ParentAvatar extends StatelessWidget {
 
 Future<bool> choosePupilPicture(BuildContext context, Student student) async {
   final l = AppLocalizations.of(context)!;
-  final selected = await showModalBottomSheet<String>(
+  final selected = await showMadrasaSheet<String>(
     context: context,
     useSafeArea: true,
-    sheetAnimationStyle: const AnimationStyle(
-      duration: MadrasaMotion.sheet,
-      reverseDuration: MadrasaMotion.standard,
-    ),
     builder: (sheet) => Padding(
       padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
       child: Column(
@@ -198,10 +194,11 @@ Future<bool> choosePupilPicture(BuildContext context, Student student) async {
     );
     return true;
   } catch (_) {
-    if (context.mounted)
+    if (context.mounted) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(l.failedAction)));
+    }
     return false;
   }
 }

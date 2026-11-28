@@ -134,7 +134,7 @@ void main() {
     await tester.fling(find.byType(PageView), const Offset(-500, 0), 1000);
     await tester.pumpAndSettle();
     expect(find.text('Page 603'), findsOneWidget);
-    await tester.tap(find.text('Go to surah'));
+    await tester.tap(find.byTooltip('Go to surah'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('1. ${QuranData.surahs.first.name}'));
     await tester.pumpAndSettle();

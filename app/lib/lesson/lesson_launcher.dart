@@ -163,8 +163,10 @@ class IncomingLessonBanner extends StatefulWidget {
     super.key,
     required this.studentId,
     required this.role,
+    this.idle,
   });
   final String studentId;
+  final Widget? idle;
   final UserRole role;
   @override
   State<IncomingLessonBanner> createState() => _IncomingState();
@@ -326,7 +328,7 @@ class _IncomingState extends State<IncomingLessonBanner> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final row = active;
-    if (row == null) return const SizedBox.shrink();
+    if (row == null) return widget.idle ?? const SizedBox.shrink();
     final id = row['id'] as String;
     final incoming =
         widget.role == UserRole.student && row['joined_at'] == null;

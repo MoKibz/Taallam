@@ -1,11 +1,20 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import '../core/theme.dart';
 
 import '../l10n/app_localizations.dart';
 import 'quran_page.dart';
 
 class ReaderScreen extends StatefulWidget {
-  const ReaderScreen({super.key, this.page = 1});
+  const ReaderScreen({
+    super.key,
+    this.page = 1,
+    this.wordId,
+    this.layout = MushafLayout.madani15,
+  });
   final int page;
+  final String? wordId;
+  final MushafLayout layout;
 
   @override
   State<ReaderScreen> createState() => _ReaderScreenState();
@@ -18,9 +27,46 @@ class _ReaderScreenState extends State<ReaderScreen> {
   bool _english = false;
   bool _zoomed = false;
   String? _verse;
+  bool _visible = true;
+  Timer? _idle;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _wake();
+  }
+
+  void _wake() {
+    if (!_visible) setState(() => _visible = true);
+    _idle?.cancel();
+    if (MediaQuery.accessibleNavigationOf(context)) return;
+    _idle = Timer(MadrasaMotion.chromeTimeout, () {
+      if (mounted) setState(() => _visible = false);
+    });
+  }
+
+  Widget _chrome(Widget child) => ExcludeSemantics(
+    excluding: !_visible,
+    child: IgnorePointer(
+      ignoring: !_visible,
+      child: TweenAnimationBuilder<double>(
+        duration: MadrasaMotion.standard,
+        curve: MadrasaMotion.standardCurve,
+        tween: Tween(end: _visible ? 1 : 0),
+        builder: (context, value, child) => ClipRect(
+          child: Align(
+            heightFactor: MediaQuery.disableAnimationsOf(context) ? 1 : value,
+            child: Opacity(opacity: value, child: child),
+          ),
+        ),
+        child: child,
+      ),
+    ),
+  );
 
   @override
   void dispose() {
+    _idle?.cancel();
     _controller?.dispose();
     super.dispose();
   }
@@ -29,7 +75,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final position = QuranData.availablePages.indexOf(number);
     if (position < 0) return;
     if (_controller?.hasClients ?? false) {
-      _controller!.jumpToPage(position);
+      if ((_controller!.page!.round() - position).abs() == 1 &&
+          !MediaQuery.disableAnimationsOf(context)) {
+        _controller!.animateToPage(
+          position,
+          duration: MadrasaMotion.pageTurn,
+          curve: MadrasaMotion.standardCurve,
+        );
+      } else {
+        _controller!.jumpToPage(position);
+      }
     } else {
       setState(() {
         _page = number;
@@ -40,7 +95,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   Future<void> _chooseSurah() async {
     final labels = AppLocalizations.of(context)!;
-    final choice = await showModalBottomSheet<int>(
+    final choice = await showMadrasaSheet<int>(
       context: context,
       showDragHandle: true,
       builder: (context) => SafeArea(
@@ -67,14 +122,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
         ),
       ),
     );
-    if (choice != null && mounted) _go(choice);
+    if (mounted) {
+      _wake();
+      if (choice != null) _go(choice);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(labels.quranReader)),
+      backgroundColor: context.colors.quranPage,
       body: FutureBuilder<void>(
         future: _ready,
         builder: (context, snapshot) {
@@ -85,104 +143,169 @@ class _ReaderScreenState extends State<ReaderScreen> {
           final pages = QuranData.availablePages;
           final index = pages.indexOf(_page);
           return SafeArea(
-            child: Column(
-              children: [
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    TextButton.icon(
-                      onPressed: _chooseSurah,
-                      icon: const Icon(Icons.menu_book),
-                      label: Text(labels.quranJump),
-                    ),
-                    IconButton(
-                      tooltip: labels.quranEnglishTranslation,
-                      isSelected: _english,
-                      onPressed: () => setState(() {
-                        _english = !_english;
-                        _verse = null;
-                      }),
-                      icon: const Icon(Icons.translate),
-                    ),
-                    IconButton(
-                      tooltip: _zoomed
-                          ? labels.quranZoomOut
-                          : labels.quranZoomIn,
-                      icon: Icon(_zoomed ? Icons.zoom_out : Icons.zoom_in),
-                      onPressed: () => setState(() => _zoomed = !_zoomed),
-                    ),
-                  ],
-                ),
-                Expanded(
-                  child: index == -1
-                      ? Center(child: Text(labels.quranPageUnavailable))
-                      : PageView.builder(
-                          controller: _controller ??= PageController(
-                            initialPage: index,
-                          ),
-                          reverse:
-                              Directionality.of(context) == TextDirection.ltr,
-                          physics: _zoomed
-                              ? const NeverScrollableScrollPhysics()
-                              : null,
-                          itemCount: pages.length,
-                          onPageChanged: (i) => setState(() {
-                            _page = pages[i];
-                            _verse = null;
-                          }),
-                          itemBuilder: (context, i) {
-                            final page = QuranPage(
-                              page: pages[i],
-                              layout: MushafLayout.madani15,
-                              highlightedVerse: _verse,
-                            );
-                            if (!_zoomed) return page;
-                            return LayoutBuilder(
-                              builder: (context, constraints) {
-                                final width = constraints.maxWidth * 2;
-                                return SingleChildScrollView(
-                                  child: SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    reverse: true,
-                                    child: SizedBox(width: width, child: page),
-                                  ),
+            child: Listener(
+              behavior: HitTestBehavior.translucent,
+              onPointerDown: (_) => _wake(),
+              child: Column(
+                children: [
+                  _chrome(
+                    Row(
+                      children: [
+                        if (Navigator.canPop(context)) const BackButton(),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              start: MadrasaSpace.lg,
+                            ),
+                            child: FutureBuilder<PrintedPage>(
+                              future: index >= 0 ? QuranData.page(_page) : null,
+                              builder: (context, s) {
+                                final word = s.data?.words.firstOrNull;
+                                final number = int.tryParse(
+                                  word?.id.split(':').first ?? '',
+                                );
+                                final title = QuranData.surahs
+                                    .where(
+                                      (chapter) => chapter.number == number,
+                                    )
+                                    .firstOrNull
+                                    ?.name;
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      title ?? labels.quranReader,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleMedium,
+                                    ),
+                                    Text(
+                                      labels.quranPageLabel(_page),
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodySmall,
+                                    ),
+                                  ],
                                 );
                               },
-                            );
-                          },
+                            ),
+                          ),
                         ),
-                ),
-                if (_english && index >= 0)
-                  Flexible(
-                    flex: 1,
-                    child: _Translations(
-                      page: _page,
-                      selected: _verse,
-                      onSelect: (verse) => setState(
-                        () => _verse = _verse == verse ? null : verse,
-                      ),
+                        IconButton(
+                          tooltip: labels.quranJump,
+                          icon: const Icon(Icons.menu_book_outlined),
+                          onPressed: _chooseSurah,
+                        ),
+                        IconButton(
+                          tooltip: _zoomed
+                              ? labels.quranZoomOut
+                              : labels.quranZoomIn,
+                          icon: Icon(_zoomed ? Icons.zoom_out : Icons.zoom_in),
+                          onPressed: () => setState(() => _zoomed = !_zoomed),
+                        ),
+                      ],
                     ),
                   ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconButton(
-                      tooltip: labels.quranPreviousPage,
-                      onPressed: index > 0 ? () => _go(pages[index - 1]) : null,
-                      icon: const Icon(Icons.navigate_before),
+                  Expanded(
+                    child: index == -1
+                        ? Center(child: Text(labels.quranPageUnavailable))
+                        : PageView.builder(
+                            controller: _controller ??= PageController(
+                              initialPage: index,
+                            ),
+                            reverse:
+                                Directionality.of(context) == TextDirection.ltr,
+                            physics: _zoomed
+                                ? const NeverScrollableScrollPhysics()
+                                : null,
+                            itemCount: pages.length,
+                            onPageChanged: (i) => setState(() {
+                              _page = pages[i];
+                              _verse = null;
+                            }),
+                            itemBuilder: (context, i) {
+                              final page = IgnorePointer(
+                                ignoring: !_visible,
+                                child: QuranPage(
+                                  page: pages[i],
+                                  layout: widget.layout,
+                                  highlights: {
+                                    if (widget.wordId != null)
+                                      widget.wordId!: WordHighlight.start,
+                                  },
+                                  highlightedVerse: _verse,
+                                ),
+                              );
+                              if (!_zoomed) return page;
+                              return LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final width = constraints.maxWidth * 2;
+                                  return SingleChildScrollView(
+                                    child: SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      reverse: true,
+                                      child: SizedBox(
+                                        width: width,
+                                        child: page,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                          ),
+                  ),
+                  if (_english && index >= 0)
+                    Flexible(
+                      flex: 1,
+                      child: _Translations(
+                        page: _page,
+                        selected: _verse,
+                        onSelect: (verse) => setState(
+                          () => _verse = _verse == verse ? null : verse,
+                        ),
+                      ),
                     ),
-                    Text(labels.quranPageLabel(_page)),
-                    IconButton(
-                      tooltip: labels.quranNextPage,
-                      onPressed: index >= 0 && index + 1 < pages.length
-                          ? () => _go(pages[index + 1])
-                          : null,
-                      icon: const Icon(Icons.navigate_next),
+                  _chrome(
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        IconButton(
+                          tooltip: labels.quranNextPage,
+                          onPressed: index >= 0 && index + 1 < pages.length
+                              ? () => _go(pages[index + 1])
+                              : null,
+                          icon: const Icon(
+                            Icons.chevron_left,
+                            textDirection: TextDirection.ltr,
+                          ),
+                        ),
+                        Tooltip(
+                          message: labels.quranEnglishTranslation,
+                          child: OutlinedButton.icon(
+                            onPressed: () => setState(() {
+                              _english = !_english;
+                              _verse = null;
+                            }),
+                            icon: const Icon(Icons.translate),
+                            label: Text(labels.familyEnglish),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: labels.quranPreviousPage,
+                          onPressed: index > 0
+                              ? () => _go(pages[index - 1])
+                              : null,
+                          icon: const Icon(
+                            Icons.chevron_right,
+                            textDirection: TextDirection.ltr,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
           );
         },
