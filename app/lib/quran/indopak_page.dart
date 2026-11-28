@@ -8,15 +8,15 @@ final _chunks = <int, Future<List>>{};
 
 /// Geometry and painting share the same shaped line, including connected letters.
 class IndopakLine {
-  const IndopakLine(this.paragraph, this.origin, this.scaleX, this.scaleY);
+  const IndopakLine(this.paragraph, this.origin, this.scale);
   final ui.Paragraph paragraph;
   final ui.Offset origin;
-  final double scaleX, scaleY;
+  final double scale;
 
   void paint(ui.Canvas canvas) {
     canvas.save();
     canvas.translate(origin.dx, origin.dy);
-    canvas.scale(scaleX, scaleY);
+    canvas.scale(scale);
     canvas.drawParagraph(paragraph, ui.Offset.zero);
     canvas.restore();
   }
@@ -28,10 +28,10 @@ class IndopakLine {
         .map((box) => box.toRect())
         .reduce((a, b) => a.expandToInclude(b));
     return ui.Rect.fromLTRB(
-      origin.dx + union.left * scaleX,
-      origin.dy + union.top * scaleY,
-      origin.dx + union.right * scaleX,
-      origin.dy + union.bottom * scaleY,
+      origin.dx + union.left * scale,
+      origin.dy + union.top * scale,
+      origin.dx + union.right * scale,
+      origin.dy + union.bottom * scale,
     );
   }
 }
@@ -102,15 +102,17 @@ Future<PrintedPage> _shapeIndopakPage(int number) async {
     final naturalWidth = paragraph.longestLine;
     final ratio = row[2] as num;
     final targetWidth = 920.0 * ratio;
-    final scaleY = math.min(1.0, rowHeight / paragraph.height);
-    final scaleX = spans.isEmpty
-        ? math.min(scaleY, targetWidth / naturalWidth)
-        : targetWidth / naturalWidth;
-    final origin = ui.Offset(
-      (_indopakSize.width - naturalWidth * scaleX) / 2,
-      top + index * rowHeight + (rowHeight - paragraph.height * scaleY) / 2,
+    // The source specifies line breaks and a maximum line width. Fit long
+    // lines uniformly; a short line keeps the font's natural proportions.
+    final scale = math.min(
+      1.0,
+      math.min(rowHeight / paragraph.height, targetWidth / naturalWidth),
     );
-    final line = IndopakLine(paragraph, origin, scaleX, scaleY);
+    final origin = ui.Offset(
+      (_indopakSize.width - naturalWidth * scale) / 2,
+      top + index * rowHeight + (rowHeight - paragraph.height * scale) / 2,
+    );
+    final line = IndopakLine(paragraph, origin, scale);
     runs.add(line);
     for (final span in spans) {
       final start = span[1] as int;

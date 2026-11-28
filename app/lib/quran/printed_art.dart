@@ -144,7 +144,12 @@ class _IndopakPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
-    canvas.scale(size.width / page.size.width, size.height / page.size.height);
+    final fitted = applyBoxFit(BoxFit.contain, page.size, size).destination;
+    canvas.translate(
+      (size.width - fitted.width) / 2,
+      (size.height - fitted.height) / 2,
+    );
+    canvas.scale(fitted.width / page.size.width);
     for (final line in page.indopakLines) {
       line.paint(canvas);
     }
