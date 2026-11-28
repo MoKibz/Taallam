@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LazyMotion, domAnimation } from 'motion/react';
 import { DEMO_URL, pilotHref } from './config';
-import { usePrefersReducedMotion } from './bits';
+import { Reveal, useInView, usePrefersReducedMotion } from './bits';
 import { Ascii } from './Ascii';
 import { Story } from './story/Story';
 import { IPhone } from './story/shots';
@@ -53,8 +53,15 @@ function Cta({ href, children, kind }: { href: string; children: React.ReactNode
 }
 
 function Nav() {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const f = () => setScrolled(window.scrollY > 24);
+    f();
+    window.addEventListener('scroll', f, { passive: true });
+    return () => window.removeEventListener('scroll', f);
+  }, []);
   return (
-    <header className="top">
+    <header className={`top${scrolled ? ' scrolled' : ''}`}>
       <div className="top-bar">
         <a className="wordmark" href="#content" aria-label={`${NAME}, back to top`}><Brand /></a>
         <nav className="top-links" aria-label="Sections">
@@ -102,12 +109,13 @@ const SAFETY = [
 ] as const;
 
 function Safety() {
+  const [ref, inView] = useInView<HTMLDListElement>({ threshold: 0.15 });
   return (
     <section className="section" id="safety" aria-labelledby="safety-title">
-      <h2 id="safety-title">What never happens</h2>
-      <dl className="rules">
-        {SAFETY.map(([rule, why]) => (
-          <div key={rule}>
+      <Reveal as="h2"><span id="safety-title">What never happens</span></Reveal>
+      <dl ref={ref} className={`rules${inView ? ' in' : ''}`}>
+        {SAFETY.map(([rule, why], i) => (
+          <div key={rule} style={{ ['--i' as string]: i }}>
             <dt>{rule}</dt>
             <dd>{why}</dd>
           </div>
@@ -122,14 +130,14 @@ function Pilot() {
   return (
     <section className="pilot band" id="pilot" aria-labelledby="pilot-title">
       <Ascii />
-      <div className="pilot-copy">
+      <Reveal className="pilot-copy">
         <h2 id="pilot-title">Try it with ten pupils for four weeks.</h2>
         <p className="lede">One madrasa, two teachers, ten pupils. We would count the lessons held on days without mosque, the time teachers spend on admin, and the updates parents read.</p>
         <div className="ctas">
           <Cta href={pilotHref} kind="primary">Pilot with your madrasa</Cta>
           <Cta href={DEMO_URL} kind="quiet">Try the demo</Cta>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }
@@ -140,7 +148,7 @@ function Footer() {
       <div className="footer-inner">
         <div>
           <p className="wordmark"><Brand /></p>
-          <p>Working name. Built at the Mosque &amp; Madrassah Hackathon 2026, London.</p>
+          <p>Built at the Mosque &amp; Madrassah Hackathon 2026, London.</p>
           <p>Ahmed, his mum and Ustadha Amina are made up.</p>
         </div>
         <div className="credits">
