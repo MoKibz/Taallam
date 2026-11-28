@@ -8,7 +8,15 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 
 class CallPanel extends StatefulWidget {
-  const CallPanel({super.key, required this.session, required this.role});
+  @visibleForTesting
+  static Future<void> Function(lk.LocalParticipant)? testStudentMicrophone;
+  const CallPanel({
+    super.key,
+    required this.session,
+    required this.role,
+    required this.refreshLesson,
+  });
+  final Future<bool> Function() refreshLesson;
   final LessonSession session;
   final UserRole role;
   @override
@@ -18,7 +26,7 @@ class CallPanel extends StatefulWidget {
 class _CallPanelState extends State<CallPanel> {
   final client = Supabase.instance.client;
   lk.Room? room;
-  bool connecting = true, failed = false;
+  bool connecting = true, failed = false, roomEnded = false;
   int generation = 0;
 
   @override
@@ -32,6 +40,7 @@ class _CallPanelState extends State<CallPanel> {
     setState(() {
       connecting = true;
       failed = false;
+      roomEnded = false;
     });
     final old = room;
     room = null;
@@ -45,13 +54,41 @@ class _CallPanelState extends State<CallPanel> {
       final next = lk.Room();
       room = next;
       next.addListener(changed);
+      next.events.on<lk.RoomDisconnectedEvent>((event) async {
+        if (!mounted || room != next || generation != attempt) return;
+        final deleted = event.reason == lk.DisconnectReason.roomDeleted;
+        setState(() {
+          roomEnded = deleted;
+          connecting = !deleted;
+        });
+        var ended = false;
+        try {
+          ended = await widget.refreshLesson().timeout(
+            const Duration(seconds: 3),
+          );
+        } catch (_) {
+          // A server-deleted room is final even when the database is unreachable.
+        }
+        if (!mounted || room != next || generation != attempt) return;
+        setState(() {
+          roomEnded = deleted || ended;
+          failed = !roomEnded;
+          connecting = false;
+        });
+      });
       await next.connect(
         response.data['url'] as String,
         response.data['token'] as String,
       );
       if (!mounted || generation != attempt) return;
       if (widget.role == UserRole.student) {
-        await next.localParticipant!.setMicrophoneEnabled(true);
+        final student = next.localParticipant!;
+        final testPublisher = CallPanel.testStudentMicrophone;
+        if (testPublisher == null) {
+          await student.setMicrophoneEnabled(true);
+        } else {
+          await testPublisher(student);
+        }
         if (!mounted || generation != attempt) return;
         await client.rpc(
           'join_lesson',
@@ -97,9 +134,8 @@ class _CallPanelState extends State<CallPanel> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    if (failed ||
-        (!connecting &&
-            room?.connectionState == lk.ConnectionState.disconnected)) {
+    if (roomEnded) return Text(l.lessonEnded);
+    if (failed) {
       return ListTile(
         leading: const Icon(Icons.phone_disabled_outlined),
         title: Text(l.lessonMediaError),

@@ -158,7 +158,7 @@ class _LessonScreenState extends State<LessonScreen> {
     );
     if (wrap == null || !mounted) return;
     await channel.end(wrap);
-    if (mounted) {
+    if (mounted && !exiting) {
       exiting = true;
       Navigator.pop(context);
     }
@@ -214,6 +214,10 @@ class _LessonScreenState extends State<LessonScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: CallPanel(
                     key: mediaKey,
+                    refreshLesson: () async {
+                      await channel.refresh();
+                      return channel.session?.endedAt != null;
+                    },
                     session: s,
                     role: widget.role,
                   ),

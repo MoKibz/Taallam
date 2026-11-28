@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -169,25 +171,102 @@ class IncomingLessonBanner extends StatefulWidget {
 }
 
 class _IncomingState extends State<IncomingLessonBanner> {
-  Stream<List<Map<String, dynamic>>> watch() => Supabase.instance.client
-      .from('sessions')
-      .stream(primaryKey: ['id'])
-      .eq('student_id', widget.studentId)
-      .order('started_at', ascending: false);
-  late var updates = watch();
+  final client = Supabase.instance.client;
   final announced = <String>{};
+  RealtimeChannel? channel;
+  Timer? timer;
+  Map<String, dynamic>? active;
   String? openId;
+  DialogRoute<bool>? ringing;
+  int revision = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    watch();
+    timer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+          (ringing != null || ModalRoute.of(context)?.isCurrent == true)) {
+        unawaited(refresh());
+      }
+    });
+  }
+
+  void watch() {
+    final student = widget.studentId;
+    channel = client
+        .channel('incoming-lesson:$student')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'sessions',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'student_id',
+            value: student,
+          ),
+          callback: (_) => unawaited(refresh()),
+        )
+        .subscribe((status, _) {
+          if (mounted &&
+              widget.studentId == student &&
+              status == RealtimeSubscribeStatus.subscribed) {
+            unawaited(refresh());
+          }
+        });
+    unawaited(refresh());
+  }
+
+  Future<void> refresh() async {
+    if (!mounted) return;
+    final request = ++revision;
+    try {
+      final row = await client
+          .from('sessions')
+          .select('id,joined_at')
+          .eq('student_id', widget.studentId)
+          .eq('mode', 'online')
+          .isFilter('ended_at', null)
+          .order('started_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      if (!mounted ||
+          request != revision ||
+          (active?['id'] == row?['id'] &&
+              active?['joined_at'] == row?['joined_at'])) {
+        return;
+      }
+      if (row?['id'] != active?['id'] || row?['joined_at'] != null) {
+        dismissRing();
+      }
+      setState(() => active = row);
+    } on Exception {
+      // Realtime reconnection and the foreground check both retry the lookup.
+    }
+  }
+
   @override
   void didUpdateWidget(covariant IncomingLessonBanner old) {
     super.didUpdateWidget(old);
     if (old.studentId != widget.studentId) {
-      updates = watch();
+      unawaited(client.removeChannel(channel!));
+      dismissRing();
+      active = null;
       announced.clear();
+      watch();
     }
   }
 
+  @override
+  void dispose() {
+    timer?.cancel();
+    dismissRing();
+    unawaited(client.removeChannel(channel!));
+    super.dispose();
+  }
+
   Future<void> enter(String id) async {
-    if (openId != null || !mounted) return;
+    if (openId != null || !mounted || active?['id'] != id) return;
     openId = id;
     try {
       await Navigator.push(
@@ -201,14 +280,23 @@ class _IncomingState extends State<IncomingLessonBanner> {
     }
   }
 
+  void dismissRing() {
+    final route = ringing;
+    ringing = null;
+    if (route == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (route.isActive) route.navigator?.removeRoute(route);
+    });
+  }
+
   Future<void> ring(String id) async {
     if (!mounted || openId != null) {
       return;
     }
     final l = AppLocalizations.of(context)!;
     await SystemSound.play(SystemSoundType.alert);
-    if (!mounted) return;
-    final answered = await showDialog<bool>(
+    if (!mounted || active?['id'] != id || active?['joined_at'] != null) return;
+    final dialog = DialogRoute<bool>(
       context: context,
       builder: (c) => AlertDialog(
         icon: const Icon(Icons.phone_in_talk),
@@ -225,40 +313,39 @@ class _IncomingState extends State<IncomingLessonBanner> {
         ],
       ),
     );
+    ringing = dialog;
+    final answered = await Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push(dialog);
+    if (ringing == dialog) ringing = null;
     if (answered == true && mounted) await enter(id);
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    return StreamBuilder(
-      stream: updates,
-      builder: (context, snapshot) {
-        final row = snapshot.data
-            ?.where((r) => r['mode'] == 'online' && r['ended_at'] == null)
-            .firstOrNull;
-        if (row == null) return const SizedBox.shrink();
-        final id = row['id'] as String;
-        final incoming =
-            widget.role == UserRole.student && row['joined_at'] == null;
-        if (incoming && announced.add(id)) {
-          WidgetsBinding.instance.addPostFrameCallback((_) => ring(id));
-        }
-        return ListTile(
-          leading: const Icon(Icons.phone_in_talk),
-          title: Text(incoming ? l.lessonIncoming : l.lessonActive),
-          trailing: TextButton(
-            onPressed: () => enter(id),
-            child: Text(
-              widget.role == UserRole.parent
-                  ? l.lessonListen
-                  : incoming
-                  ? l.lessonAnswer
-                  : l.lessonRejoin,
-            ),
-          ),
-        );
-      },
+    final row = active;
+    if (row == null) return const SizedBox.shrink();
+    final id = row['id'] as String;
+    final incoming =
+        widget.role == UserRole.student && row['joined_at'] == null;
+    if (incoming && announced.add(id)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => ring(id));
+    }
+    return ListTile(
+      leading: const Icon(Icons.phone_in_talk),
+      title: Text(incoming ? l.lessonIncoming : l.lessonActive),
+      trailing: TextButton(
+        onPressed: () => enter(id),
+        child: Text(
+          widget.role == UserRole.parent
+              ? l.lessonListen
+              : incoming
+              ? l.lessonAnswer
+              : l.lessonRejoin,
+        ),
+      ),
     );
   }
 }
