@@ -85,8 +85,9 @@ class _WrapState extends State<WrapUpSheet> {
     }
     confirming = true;
     try {
-      if (!await confirmLessonExit(context, endForAll: true) || !mounted)
+      if (!await confirmLessonExit(context, endForAll: true) || !mounted) {
         return;
+      }
     } finally {
       confirming = false;
     }
