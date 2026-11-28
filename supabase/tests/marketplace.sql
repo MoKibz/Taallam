@@ -43,7 +43,7 @@ set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000102","r
 select public.review_marketplace_request(:'request',pg_temp.id(102),true);
 select pg_temp.verify((select count(*)=8 from public.marks where student_id=pg_temp.id(201)),'re-enrolment preserves history');
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000108","role":"authenticated"}';
-select pg_temp.verify((select count(*)=1 from public.browse_madrasas(pg_temp.id(201))),'re-family of enrolled pupil can browse');
+select pg_temp.verify((select count(*)=1 from public.browse_madrasas(pg_temp.id(201))),'family of re-enrolled pupil can browse');
 select pg_temp.verify((select count(*)=1 from public.browse_madrasas(:'new_pupil')),'eligibility is per pupil');
 select pg_temp.verify((select count(*)=1 from public.teacher_choices((select id from public.assignments where student_id=pg_temp.id(201) and ended_at is null)) where teacher_id=pg_temp.id(103)),'parent can choose a teacher in the same organisation');
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000101","role":"authenticated"}';
