@@ -150,14 +150,31 @@ Work set for a student: a reading range, or a hifz part.
 |---|---|---|
 | id | uuid pk | |
 | student_id | uuid fk | |
-| session_id | uuid fk null | Null for a teacher-created manual update; lesson-generated updates reference their session. |
-| author_id | uuid fk profiles | The teacher who authored the draft; manual writes set this from the authenticated teacher. |
+| session_id | uuid fk | Lesson that generated the update. |
 | language | text | |
 | body | text | The full version |
 | body_simple | text null | The simple-reading version |
 | status | text | `draft`, `approved`, `sent` |
 | approved_by | uuid null fk profiles | |
 | sent_at | timestamptz null | |
+
+### manual_parent_messages
+Teacher-written parent updates are kept in a separate table so existing clients can continue to read `parent_messages` with its non-null lesson link.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | Client-generated stable ID for idempotent saves |
+| student_id | uuid fk | The pupil owns the update |
+| session_id | uuid null | Always null; present for the common parent-message reader model |
+| author_id | uuid fk profiles | Authenticated teacher who created the draft |
+| language | text | Actual wording locale (`en`, `ur`, `ar`) |
+| requested_language | text | First consenting guardian's language |
+| body | text | Full parent-facing wording |
+| body_simple | text null | Optional simple-reading wording |
+| status | text | `draft`, `approved`, `sent` |
+| approved_by | uuid null fk profiles | Teacher who explicitly approved and sent |
+| sent_at | timestamptz null | |
+| created_at | timestamptz | |
 
 ### join_requests (SHOULD)
 | Column | Type | Notes |
@@ -174,7 +191,8 @@ Write these as Postgres RLS policies. In plain words:
 
 - **Teacher:** can read and write a student's data only while they have an active assignment for that student.
 - **Admin:** can read everything for students with an active assignment in their organisation.
-- **Parent:** can read their own children's data (via `guardians`), and only `parent_messages` with status `sent`. Cannot write marks, tasks or notes.
+- **Parent:** can read their own children's data (via `guardians`), and only `parent_messages` or `manual_parent_messages` with status `sent`. Cannot write marks, tasks or notes.
+- **Manual parent updates:** the authoring teacher can read their own drafts while assigned; an organisation admin can read records for assigned pupils; guardians can read sent rows only. Other teachers cannot read another teacher's manual drafts.
 - **Student:** can read their own profile, marks, tasks and sessions (needed for calls and practice). Can set `self_read_at` on their own tasks. Teacher notes, knowledge assessments and attendance edit logs are visible to authorised adults only.
 - Nobody outside these can read a student's data. Past teachers lose access when their assignment ends.
 

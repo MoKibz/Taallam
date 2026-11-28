@@ -121,14 +121,14 @@ Practice lists and "Needs help" are computed from the tables when read (a SQL vi
 
 ## Manual parent updates (future teacher flow)
 
-Manual updates are drafts with `session_id = null`; lesson-generated drafts retain their source session. Every row records `author_id`. Existing lesson drafts are attributed to the session teacher. A manual save binds authorship to the authenticated teacher, and retries reuse the same message UUID.
+Manual updates live in `manual_parent_messages`, separate from lesson-generated `parent_messages` so released clients retain the non-null lesson link they expect. The common reader shape includes `session_id = null` for manual rows. Every manual row records `author_id`; a save binds authorship to the authenticated teacher, and retries reuse the same message UUID. A transaction advisory lock serializes concurrent first saves for the same UUID before the row exists.
 
 | RPC | Request and result |
 |---|---|
 | `save_manual_parent_update(p_message uuid, p_student uuid, p_language text, p_body text, p_simple text)` | Teacher-only. Requires an active assignment to the pupil and a supported locale (`en`, `ur`, `ar`). Creates or updates that teacher's own unsent manual draft and returns the same `p_message` UUID. It cannot change the pupil, author, session linkage, or status. |
 | `discard_parent_update(p_message uuid)` | Teacher-only. Deletes only the caller's own manual draft while they remain assigned to the pupil. Lesson drafts and approved/sent rows cannot be discarded. |
 
-`send_parent_update` remains the explicit approve-and-send action. It now accepts only a draft authored by the calling teacher while that teacher has an active assignment. It rejects already-sent rows and drafts owned by a prior teacher. Teachers can read their own drafts; current providers can read sent history, and parents can read sent rows only. An organisation admin retains the existing administrative visibility.
+`send_parent_update` remains the explicit approve-and-send action. For lesson messages it retains the existing authorization and transition behavior. For manual rows it accepts only a draft authored by the calling teacher while that teacher has an active assignment; it rejects already-sent rows and drafts owned by a prior teacher. Teachers can read their own manual drafts; current providers can read sent history, and parents can read sent rows only. An organisation admin retains administrative visibility. Both message tables publish realtime changes.
 
 ## Environments and secrets
 
