@@ -1,6 +1,18 @@
 # Demonstration verification
 **Madrasa Platform · 28 November 2026 · fictional accounts and records**
 
+## Prototype redesign
+
+The teacher workspace passed native macOS checks at 390 and 1280 logical pixels. The checks covered navigation, student records, search, the reader and the editable register. All ten local accounts completed their redesigned sign-in journeys. The invited macOS teacher also signed in to OVH, opened all three pupils and received a database replication acknowledgement.
+
+Two independent Chrome clients ran an online lesson with synthetic media. The teacher marked a word using the keyboard, changed pages, opened Updates and muted the outgoing microphone from the bubble. Starting a call from a different pupil’s record restored the same session, range, marks and WebRTC publisher. The test then resized to phone width, minimised, restored and finished the same lesson. The pupil saw **Finished** and the database held the end time.
+
+The iOS simulator ran through the lesson, teacher video, hifz hide and reveal, practice for two different pupils, attendance correction and teacher-approved parent updates. A marked word was visible in 90 ms in the recorded run. The recording is silent. A separate browser run tested audio transport. Physical-device capture and latency remain unverified. [Simulator recording](../outputs/Madrasa-simulator-demo.mp4)
+
+The release passed static analysis and all 26 Flutter tests from a clean checkout. The invitation-protected public site served the redesigned teacher, student and guardian screens. A public-address lesson carried teacher audio and video and pupil audio between two browsers with synthetic devices. The pupil requested microphone access only, and the database recorded the lesson end.
+
+The delivered Apple Silicon app passed strict signature verification and launched. The iOS simulator build installed and opened the invitation. The signed Android APK passed pupil and guardian sign-in on an Android 15 emulator, opened the reader in airplane mode before sign-in, and reopened an assigned passage offline after sign-in. Its package contains all 604 pages and word maps and declares no camera permission.
+
 | Acceptance check | Evidence |
 |---|---|
 | Clean checkout and demo data | Native iOS builds exercised the seeded family and staff sign-in journeys. The bundled native reader can be opened directly on the invitation screen without contacting the account service. The Mac teacher workspace and Android family workspace were also exercised. |
