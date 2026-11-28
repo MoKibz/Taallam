@@ -5,7 +5,8 @@ import '../core/theme.dart';
 import '../data/repositories.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
-import '../quran/quran_data.dart';
+import '../quran/recap.dart';
+import '../l10n/recap_strings.dart';
 import 'student_home.dart';
 
 class StudentFinished extends StatefulWidget {
@@ -22,18 +23,11 @@ class StudentFinished extends StatefulWidget {
 }
 
 class _StudentFinishedState extends State<StudentFinished> {
-  Future<(StudentTask?, List<String>, MushafLayout)> load() async {
+  Future<(StudentTask?, MushafLayout)> load() async {
     final db = Supabase.instance.client;
-    final (all, marks, row, _) = await (
+    final (all, row) = await (
       PlatformRepositories(db).tasksForStudent(widget.studentId),
-      db
-          .from('marks')
-          .select('word_id')
-          .eq('student_id', widget.studentId)
-          .eq('session_id', widget.sessionId)
-          .order('created_at'),
       db.from('students').select().eq('id', widget.studentId).single(),
-      QuranData.load(),
     ).wait;
     final layout = Student.fromJson(row).mushafLayout;
     final tasks = all.where((t) => t.status == TaskStatus.set).toList()
@@ -44,15 +38,7 @@ class _StudentFinishedState extends State<StudentFinished> {
         }
         return (a.dueDate ?? a.createdAt).compareTo(b.dueDate ?? b.createdAt);
       });
-    final words = {for (final row in marks) row['word_id'] as String}
-        .where(
-          (id) => QuranData.availablePagesFor(
-            layout,
-          ).contains(QuranData.pageOf(id, layout)),
-        )
-        .take(3)
-        .toList();
-    return (tasks.firstOrNull, words, layout);
+    return (tasks.firstOrNull, layout);
   }
 
   late var data = load();
@@ -97,7 +83,7 @@ class _StudentFinishedState extends State<StudentFinished> {
                         );
                       }
                       if (!snap.hasData) return const LinearProgressIndicator();
-                      final (task, words, layout) = snap.requireData;
+                      final (task, layout) = snap.requireData;
                       final p = task == null ? null : taskPassage(l, task);
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,10 +101,23 @@ class _StudentFinishedState extends State<StudentFinished> {
                               ),
                             ),
                           ),
-                          PracticeWords(
-                            words: words,
-                            layout: layout,
-                            studentId: widget.studentId,
+                          ListTile(
+                            leading: const Icon(LucideIcons.rotateCcw),
+                            title: Text(RecapStrings.of(context).title),
+                            subtitle: Text(RecapStrings.of(context).homeHint),
+                            trailing: const Icon(LucideIcons.chevronRight),
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) => PupilRecap(
+                                  load: () => loadPupilRecap(
+                                    widget.studentId,
+                                    layout,
+                                    sessionId: widget.sessionId,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                         ],
                       );
