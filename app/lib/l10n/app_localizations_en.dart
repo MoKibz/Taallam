@@ -63,7 +63,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get leavePending => 'Awaiting departure confirmation';
 
   @override
-  String get leavePendingDetail => 'The teacher or authorised support must confirm before this pupil can browse other madrasas.';
+  String get leavePendingDetail => 'The teacher or authorised support must confirm departure before this pupil can request a new place.';
 
   @override
   String get leaveClosed => 'Departure confirmed';

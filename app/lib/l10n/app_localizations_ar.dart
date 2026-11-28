@@ -63,7 +63,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get leavePending => 'بانتظار تأكيد المغادرة';
 
   @override
-  String get leavePendingDetail => 'يجب أن يؤكد المعلم أو فريق الدعم المخوّل المغادرة قبل أن يتمكن الطالب من استعراض مدارس أخرى.';
+  String get leavePendingDetail => 'يجب أن يؤكد المعلم أو فريق الدعم المخوّل المغادرة قبل طلب مكان جديد لهذا الطالب.';
 
   @override
   String get leaveClosed => 'تم تأكيد المغادرة';

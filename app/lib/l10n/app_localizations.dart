@@ -208,7 +208,7 @@ abstract class AppLocalizations {
   /// No description provided for @leavePendingDetail.
   ///
   /// In en, this message translates to:
-  /// **'The teacher or authorised support must confirm before this pupil can browse other madrasas.'**
+  /// **'The teacher or authorised support must confirm departure before this pupil can request a new place.'**
   String get leavePendingDetail;
 
   /// No description provided for @leaveClosed.
