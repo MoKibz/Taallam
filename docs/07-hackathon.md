@@ -28,7 +28,7 @@ Relevance of the problem · product quality · technical execution · cultural f
 |---|---|---|
 | **1. Practice at each child's pace** | Two children getting different questions, then the teacher's view | Ahmed's practice list is his repeated tajweed words; Maryam's is the ayahs she forgot in hifz. Teacher home shows "Needs help" with reasons. |
 | **2. A quicker register** | Take a register, fix a mistake, send a sample parent message | End a lesson → the register fills itself → the teacher changes one entry (present → late) → approves and sends the parent update. |
-| **3. Lessons more families can use** | The problem, the adapted version, how a teacher checks it | The same update in Urdu and Arabic, plus the simple-reading version with icons and read-aloud. The teacher sees it and approves before it goes. |
+| **3. Lessons more families can use** | The problem, the adapted version, how a teacher checks it | The parent language, standard and simple-reading versions, and read-aloud. A teacher approves the final wording. Urdu and Arabic templates await fluent review. |
 
 The brief says "pick one". **Lead with challenge 2** (closest to the track goal: give teachers time back), then show 1 and 3 as part of the same flow.
 
@@ -41,9 +41,9 @@ Devices, all signed in beforehand with seed accounts: **Teacher** (tablet or lap
 3. **The wow (40 s).** The mushaf opens on both. Teacher sets start and end. The judge reads; the teacher taps a word; **the red box appears on the judge's phone instantly**. Mark a second one.
 4. **Parent (15 s).** On the parent phone, tap Listen: they hear the lesson, silently.
 5. **Wrap up (15 s).** Teacher grades the task, sets the next one, ends the call.
-6. **Zero paperwork (40 s).** Register: Ahmed is already present. Change it to late and back to show the fix. Open the parent update: already written, in Urdu. Switch to the simple version. Tap Approve. It arrives on the parent phone.
+6. **Zero paperwork (40 s).** Register: Ahmed is already present. Change it to late and back to show the fix. Open the drafted update and show the family’s preferred language. Review the English fallback and the simple version. Approve the chosen wording and open it on the parent phone.
 7. **Each child's pace (25 s).** Put Ahmed's and Maryam's phones side by side: different practice lists. Teacher home: "Needs help" shows Ahmed's word repeated three times.
-8. **Close (10 s).** "The profile belongs to the child. Mosque days and app days, any teacher, one record. Free for teachers as sadaqah."
+8. **Close (10 s).** "The profile belongs to the child. Mosque days and app days, any teacher, one record. The pilot includes a free teaching plan."
 
 ## Demo safety net
 
