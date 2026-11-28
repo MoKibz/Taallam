@@ -217,6 +217,14 @@ from public.students s join public.profiles p on p.id='00000000-0000-4000-8000-0
 join auth.users u on u.id=p.id and u.email='ahmed.parent@madrasa.test'
 where s.id='00000000-0000-4000-8000-000000000205' and s.full_name='Safa' and p.role='parent'
 on conflict do nothing;
+-- Seed stable programme IDs. Rehearsal refreshes preserve edits and retired offers.
+insert into private.provider_programmes(id,org_id,title,lesson_details,rate_minor,currency,position,active)
+values
+ ('00000000-0000-4000-8000-000000000951','00000000-0000-4000-8000-000000000001','Reading foundations',
+  'Four 25-minute individual reading lessons each month with an assigned teacher.',2400,'GBP',0,true),
+ ('00000000-0000-4000-8000-000000000952','00000000-0000-4000-8000-000000000001','Hifz revision',
+  'Eight 20-minute revision lessons each month. Bring a passage you have memorised.',4000,'GBP',1,true)
+on conflict(id) do nothing;
 -- END MARKETPLACE DEMO FIXTURES
 
 commit;
