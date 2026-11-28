@@ -1,3 +1,4 @@
+import '../core/side_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -169,9 +170,7 @@ class _FamilyHomeState extends State<FamilyHome> {
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.failedAction)));
+        showSideNotice(context, l.failedAction);
       }
     }
   }

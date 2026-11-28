@@ -1,3 +1,4 @@
+import 'side_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -103,9 +104,7 @@ Future<bool> choosePupilPicture(BuildContext context, Student student) async {
     return true;
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.failedAction)),
-      );
+      showSideNotice(context, AppLocalizations.of(context)!.failedAction);
     }
     return false;
   }

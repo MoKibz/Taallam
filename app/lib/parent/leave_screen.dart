@@ -1,3 +1,4 @@
+import '../core/side_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -145,9 +146,7 @@ class _LeaveScreenState extends State<_LeaveScreen> {
       if (mounted) refresh();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.failedAction)),
-        );
+        showSideNotice(context, AppLocalizations.of(context)!.failedAction);
         refresh();
       }
     } finally {

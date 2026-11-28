@@ -1,3 +1,4 @@
+import '../core/side_notice.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -183,11 +184,7 @@ class _CallPanelState extends State<CallPanel> {
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.lessonMediaError),
-          ),
-        );
+        showSideNotice(context, AppLocalizations.of(context)!.lessonMediaError);
       }
     } finally {
       operating = false;

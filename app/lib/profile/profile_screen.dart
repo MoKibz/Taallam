@@ -1,3 +1,4 @@
+import '../core/side_notice.dart';
 import '../core/reading_timer.dart';
 import '../core/avatars.dart';
 import '../hifz/hifz_lesson_parts.dart';
@@ -54,9 +55,7 @@ class _ProfileState extends State<ProfileScreen> {
       await action();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.unavailable)));
+        showSideNotice(context, l.unavailable);
       }
     } finally {
       if (mounted) {
@@ -594,9 +593,7 @@ class _ProfileState extends State<ProfileScreen> {
       );
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.unavailable)));
+        showSideNotice(context, l.unavailable);
       }
     }
   }
@@ -687,9 +684,7 @@ class _ProfileState extends State<ProfileScreen> {
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.unavailable)));
+        showSideNotice(context, l.unavailable);
       }
     }
   }

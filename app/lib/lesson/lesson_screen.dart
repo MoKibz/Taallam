@@ -1,3 +1,4 @@
+import '../core/side_notice.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -148,10 +149,9 @@ class _LessonScreenState extends State<LessonScreen> {
       await action();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.lessonUnavailable),
-          ),
+        showSideNotice(
+          context,
+          AppLocalizations.of(context)!.lessonUnavailable,
         );
       }
     } finally {
@@ -167,11 +167,7 @@ class _LessonScreenState extends State<LessonScreen> {
         return;
       }
       if (QuranData.wordsInRange(first!, word).isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.lessonWrongOrder),
-          ),
-        );
+        showSideNotice(context, AppLocalizations.of(context)!.lessonWrongOrder);
         return;
       }
       await perform(() async {

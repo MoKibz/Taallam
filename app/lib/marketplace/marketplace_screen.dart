@@ -1,3 +1,4 @@
+import '../core/side_notice.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -645,9 +646,7 @@ class _StaffMarketplaceState extends State<_StaffMarketplace> {
         final staff = _rows(await db.rpc('teaching_staff'));
         if (!mounted) return;
         if (staff.isEmpty) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(l.noStaff)));
+          showSideNotice(context, l.noStaff);
           return;
         }
         teacher = await showDialog<String>(
@@ -679,9 +678,7 @@ class _StaffMarketplaceState extends State<_StaffMarketplace> {
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.actionFailed)));
+        showSideNotice(context, l.actionFailed);
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -865,9 +862,7 @@ class _ListingEditorState extends State<_ListingEditor> {
         scaled < 0 ||
         scaled > 2147483647 ||
         (scaled - scaled.round()).abs() > .000001) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l.invalidListing)));
+      showSideNotice(context, l.invalidListing);
       return;
     }
     setState(() => busy = true);
@@ -882,15 +877,11 @@ class _ListingEditorState extends State<_ListingEditor> {
         },
       );
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.saved)));
+        showSideNotice(context, l.saved);
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.actionFailed)));
+        showSideNotice(context, l.actionFailed);
       }
     } finally {
       if (mounted) setState(() => busy = false);

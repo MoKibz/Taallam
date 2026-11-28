@@ -1,3 +1,4 @@
+import '../core/side_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -125,9 +126,7 @@ class _StudentHomeState extends State<StudentHome> {
       if (mounted) setState(() => justRead = task.id);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.failedAction)),
-        );
+        showSideNotice(context, AppLocalizations.of(context)!.failedAction);
       }
     } finally {
       if (mounted) setState(() => saving = false);
