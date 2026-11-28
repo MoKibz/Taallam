@@ -43,20 +43,40 @@ void main() {
       await tester.ensureVisible(signIn);
       await tester.pumpAndSettle();
       await tester.tap(signIn);
-      final section = family
-          ? (login.contains('.') ? 'My children' : 'Learning record')
-          : 'My pupils';
-      await wait(section);
-      if (login == 'amina' || login == 'ahmed' || login == 'ahmed.parent') {
-        await wait('Ahmed');
-        if (login == 'amina') {
-          await tester.tap(find.widgetWithText(ListTile, 'Ahmed').first);
-        }
-        await wait('Today’s task');
-        await wait('1:1:1 – 1:7:3');
+      Future<void> tap(Finder finder) async {
+        await tester.ensureVisible(finder.first);
+        await tester.pumpAndSettle();
+        await tester.tap(finder.first);
         await tester.pumpAndSettle();
       }
-      await tester.tap(find.text('Sign out'));
+
+      if (family) {
+        final name = login.split('.').first;
+        await wait(name[0].toUpperCase() + name.substring(1));
+        if (login.contains('.')) {
+          await wait('Last six lessons');
+        } else {
+          await wait('Read');
+          if (login == 'ahmed') await wait('Ayah 1–7');
+        }
+        await tap(find.byTooltip('Options'));
+      } else if (login == 'admin') {
+        await wait('My pupils');
+        await wait('Ahmed');
+        await tap(find.byTooltip('Sign out'));
+        await wait('Sign in');
+        continue;
+      } else {
+        await wait('Today');
+        if (login == 'amina') {
+          await tap(find.text('Students'));
+          await wait('Ahmed');
+          await wait('Maryam');
+          await wait('Zayd');
+        }
+        await tap(find.byTooltip('More'));
+      }
+      await tap(find.text('Sign out'));
       await wait('Sign in');
     }
   });

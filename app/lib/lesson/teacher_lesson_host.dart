@@ -51,8 +51,9 @@ class TeacherLessonHostState extends State<TeacherLessonHost>
     if (minimised) {
       setState(() => minimised = false);
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !minimised && session != null)
+        if (mounted && !minimised && session != null) {
           keyboardFocus.requestFocus();
+        }
       });
     }
     return true;
@@ -158,76 +159,85 @@ class TeacherLessonHostState extends State<TeacherLessonHost>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        InkWell(
-                          key: const ValueKey('lesson-bubble'),
+                        Semantics(
+                          container: true,
+                          button: true,
+                          label: AppLocalizations.of(context)!.lessonReturn,
+                          value: student!.fullName,
                           onTap: restore,
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                PupilAvatar(student: student!, size: 36),
-                                const SizedBox(width: 12),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      student!.fullName.split(' ').first,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
+                          excludeSemantics: true,
+                          child: InkWell(
+                            key: const ValueKey('lesson-bubble'),
+                            onTap: restore,
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  PupilAvatar(student: student!, size: 36),
+                                  const SizedBox(width: 12),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        student!.fullName.split(' ').first,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          color: context.colors.onAccent,
+                                        ),
+                                      ),
+                                      LessonTimer(
+                                        start: live.startedAt,
                                         color: context.colors.onAccent,
                                       ),
-                                    ),
-                                    LessonTimer(
-                                      start: live.startedAt,
-                                      color: context.colors.onAccent,
-                                    ),
-                                  ],
-                                ),
-                                if (live.mode == LessonMode.online)
-                                  Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      start: 12,
-                                    ),
-                                    child: ListenableBuilder(
-                                      listenable: media,
-                                      builder: (c, _) => ExcludeSemantics(
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            for (final height in [
-                                              7.0,
-                                              12.0,
-                                              17.0,
-                                              10.0,
-                                            ])
-                                              Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 1,
+                                    ],
+                                  ),
+                                  if (live.mode == LessonMode.online)
+                                    Padding(
+                                      padding: const EdgeInsetsDirectional.only(
+                                        start: 12,
+                                      ),
+                                      child: ListenableBuilder(
+                                        listenable: media,
+                                        builder: (c, _) => ExcludeSemantics(
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              for (final height in [
+                                                7.0,
+                                                12.0,
+                                                17.0,
+                                                10.0,
+                                              ])
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 1,
+                                                      ),
+                                                  child: Container(
+                                                    width: 3,
+                                                    height:
+                                                        4 +
+                                                        height *
+                                                            media.pupilVolume
+                                                                .clamp(0, 1),
+                                                    decoration: BoxDecoration(
+                                                      color: c.colors.onAccent,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            2,
+                                                          ),
                                                     ),
-                                                child: Container(
-                                                  width: 3,
-                                                  height:
-                                                      4 +
-                                                      height *
-                                                          media.pupilVolume
-                                                              .clamp(0, 1),
-                                                  decoration: BoxDecoration(
-                                                    color: c.colors.onAccent,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          2,
-                                                        ),
                                                   ),
                                                 ),
-                                              ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),

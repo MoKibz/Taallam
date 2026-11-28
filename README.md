@@ -20,6 +20,14 @@ An app that connects madrasas and Quran teachers with students online, in the UK
 
 Flutter runs the teacher workspace on macOS and the family workspace on iOS and Android. The invitation-only browser edition exposes both roles. The [product brief](BRIEF.md) describes the working lessons and pilot limits. The [acceptance report](docs/verification.md) records device, media and access checks.
 
+## Using the workspaces
+
+Pupils open **Read** for their assigned passage or tap a printed word under **Go over** to practise it. Tap the page to bring the reader controls back. The picture in the top corner opens account and learning options.
+
+Parents can listen during a live lesson, see the last six lessons and switch the latest approved update between **Full** and **Simple**. The home screen shows whether a lesson has a scheduled time. A task due date is a homework deadline.
+
+Teachers start from **Today**. **Call** opens an online lesson and **In person** opens a lesson at the mosque. The down arrow on a phone or **Workspace** on desktop keeps the current lesson open while the teacher looks up another record. The floating call control returns to the same lesson. **Finish** opens grading and the next assignment. On desktop, the arrow keys turn pages, M mutes the microphone and 1–5 select a type in the word marking menu.
+
 ## Run the local demo
 
 Start Docker (on this Mac use `colima start --profile madrasa`), install the Supabase CLI and Flutter, and run these from the repository root:

@@ -23,10 +23,10 @@ import 'package:madrasa_platform/lesson/lesson_channel.dart';
 import 'package:madrasa_platform/models/models.dart';
 import 'package:madrasa_platform/parent/sent_update.dart';
 import 'package:madrasa_platform/parent/review_update.dart';
-import 'package:madrasa_platform/parent/family_updates.dart';
-import 'package:madrasa_platform/profile/profile_screen.dart';
+import 'package:madrasa_platform/quran/printed_art.dart';
+import 'package:madrasa_platform/auth/student_finished.dart';
+import 'package:madrasa_platform/auth/student_home.dart';
 import 'package:madrasa_platform/quran/quran_page.dart';
-import 'package:madrasa_platform/register/needs_help_section.dart';
 import 'package:madrasa_platform/register/register_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -57,14 +57,17 @@ Future<void> media(
   }
 }
 
-Finder get redMark => find.byWidgetPredicate(
-  (w) =>
-      w is DecoratedBox &&
-      w.decoration is BoxDecoration &&
-      (w.decoration as BoxDecoration).border is Border &&
-      ((w.decoration as BoxDecoration).border as Border).top.color ==
-          const Color(0xffc51d27),
+Finder get redMark => find.descendant(
+  of: find.byKey(
+    const ValueKey<(String, WordHighlight?)>(('1:4:2', WordHighlight.mistake)),
+  ),
+  matching: find.byWidgetPredicate((w) => w is Opacity && w.opacity > 0),
 );
+Finder practiceWord(String id) =>
+    find.byWidgetPredicate((w) => w is PrintedWord && w.word.id == id);
+Finder get homeMenu => find.byTooltip('Options').evaluate().isEmpty
+    ? find.byTooltip('More')
+    : find.byTooltip('Options');
 
 class DemoScreen {
   DemoScreen(this.t);
@@ -107,11 +110,12 @@ class DemoScreen {
     await t.enterText(find.byType(TextField).first, '$name@madrasa.test');
     await t.enterText(find.byType(TextField).at(1), password);
     await tap(button);
-    await wait(find.text('Sign out'));
+    await until(() => homeMenu.evaluate().isNotEmpty, 'signed in home');
     await showBeat();
   }
 
   Future<void> logout() async {
+    await tap(homeMenu);
     await tap(find.text('Sign out'));
     await wait(find.widgetWithText(FilledButton, 'Sign in'));
   }
@@ -146,7 +150,7 @@ void main() {
       family.main();
       await ui.until(
         () =>
-            find.text('Sign out').evaluate().isNotEmpty ||
+            homeMenu.evaluate().isNotEmpty ||
             find.widgetWithText(FilledButton, 'Sign in').evaluate().isNotEmpty,
         'native entry',
       );
@@ -273,7 +277,14 @@ void main() {
       await c.setPage(1);
       await ui.wait(find.byKey(const ValueKey('quran-word-1:4:2')));
       await c.setRange('1:3:1', '1:5:2');
-      await ui.wait(find.text('1:3:1 to 1:5:2'));
+      await ui.until(
+        () =>
+            t.widget<QuranPage>(find.byType(QuranPage)).highlights['1:3:1'] ==
+                WordHighlight.start &&
+            t.widget<QuranPage>(find.byType(QuranPage)).highlights['1:5:2'] ==
+                WordHighlight.end,
+        'shared range',
+      );
       final target = find.byKey(const ValueKey('quran-word-1:4:2'));
       await t.ensureVisible(target);
       await t.pump(const Duration(milliseconds: 200));
@@ -315,12 +326,21 @@ void main() {
       await c.addMark({...mark, 'id': const Uuid().v4()});
       await ui.wait(redMark);
       await ui.showBeat();
-      await ui.tap(find.byTooltip('Back'));
+      await t.tap(find.byType(CallPanel));
+      await t.pump();
+      await ui.tap(find.byKey(const ValueKey('lesson-leave')));
       await ui.tap(find.text('Rejoin lesson'));
       await ui.wait(find.text('Call connected'));
       await ui.wait(find.byType(lk.VideoTrackRenderer));
       await ui.wait(redMark);
-      await ui.wait(find.text('1:3:1 to 1:5:2'));
+      await ui.until(
+        () =>
+            t.widget<QuranPage>(find.byType(QuranPage)).highlights['1:3:1'] ==
+                WordHighlight.start &&
+            t.widget<QuranPage>(find.byType(QuranPage)).highlights['1:5:2'] ==
+                WordHighlight.end,
+        'shared range',
+      );
       await ui.showBeat();
       final tasks = await teacher
           .from('tasks')
@@ -348,7 +368,9 @@ void main() {
       });
       await parentRoom.disconnect();
       await parentRoom.dispose();
-      await ui.wait(find.text('Learning record'));
+      await ui.wait(find.byType(StudentFinished));
+      await ui.tap(find.text('Done').last);
+      await ui.wait(find.byType(StudentHome));
       expect(
         await guardian
             .from('parent_messages')
@@ -356,18 +378,22 @@ void main() {
             .eq('session_id', c.id),
         isEmpty,
       );
-      await ui.tap(find.text('Progress'));
-      await ui.wait(find.textContaining('1:4:2'));
+      await ui.wait(practiceWord('1:4:2'));
       await ui.showBeat();
-      await ui.tap(find.byTooltip('Back'));
       await ui.logout();
       await ui.login('maryam');
-      await ui.tap(find.text('Progress'));
-      await ui.wait(find.byType(ProfileScreen));
-      await ui.wait(find.textContaining('113:1:1'));
-      expect(find.textContaining('1:4:2'), findsNothing);
+      await ui.wait(
+        find.byWidgetPredicate(
+          (w) => w is StudentTaskCard && w.task?.fromWord == '113:1:1',
+        ),
+      );
+      await ui.wait(find.byType(PracticeWords));
+      expect(
+        t.widget<PracticeWords>(find.byType(PracticeWords)).words,
+        isNot(contains('1:4:2')),
+      );
+      expect(practiceWord('1:4:2'), findsNothing);
       await ui.showBeat();
-      await ui.tap(find.byTooltip('Back'));
       final hifz = await call(maryam, 'hifz');
       await answer(hifz);
       await ui.wait(find.byKey(const ValueKey('quran-word-112:1:1')));
@@ -378,7 +404,9 @@ void main() {
       await hifz.setHidden(false);
       await ui.wait(find.byKey(const ValueKey('quran-word-112:1:1')));
       await hifz.end({'grades': [], 'next_tasks': []});
-      await ui.wait(find.text('Learning record'));
+      await ui.wait(find.byType(StudentFinished));
+      await ui.tap(find.text('Done').last);
+      await ui.wait(find.byType(StudentHome));
       await ui.logout();
 
       // Use the shipping teacher router and screens, sharing the existing local
@@ -396,38 +424,20 @@ void main() {
         ),
       );
       await ui.login('amina');
-      await ui.tap(
-        find.byWidgetPredicate(
-          (w) =>
-              w is ListTile &&
-              w.title is Text &&
-              (w.title as Text).data == 'Ahmed' &&
-              w.leading is CircleAvatar,
-        ),
+      await ui.wait(find.text('Needs you'));
+      final needs = find.ancestor(
+        of: find.textContaining('1:4:2'),
+        matching: find.byType(ListTile),
       );
-      await ui.wait(
-        find.byWidgetPredicate(
-          (w) => w is FamilyUpdates && w.student.id == ahmed.id,
-        ),
-      );
-
-      final needs = find.byType(NeedsHelpSection);
       await ui.wait(needs);
-      await t.ensureVisible(needs);
-      await t.pump(const Duration(milliseconds: 250));
-      await ui.wait(
-        find.descendant(of: needs, matching: find.textContaining('1:4:2')),
-      );
       expect(
-        t
-            .widget<ListTile>(
-              find.descendant(of: needs, matching: find.byType(ListTile)).first,
-            )
-            .title,
-        isA<Text>().having((x) => x.data, 'top pupil', 'Ahmed'),
+        t.widget<ListTile>(needs.first).title,
+        isA<Text>().having((w) => w.data, 'pupil', 'Ahmed'),
       );
+      await t.ensureVisible(needs.first);
       await ui.showBeat();
-      await ui.tap(find.text('Register'));
+      await ui.tap(find.byTooltip('More'));
+      await ui.tap(find.text('Register').last);
       await ui.wait(find.byType(RegisterScreen));
       final row = await teacher
           .from('sessions')
@@ -476,17 +486,12 @@ void main() {
             .eq('session_id', c.id),
         hasLength(2),
       );
-      await ui.tap(find.byTooltip('Back'));
+      await ui.tap(find.text('Updates').last);
       final draft = await teacher
           .from('parent_messages')
           .select('id')
           .eq('session_id', c.id)
           .single();
-      await ui.wait(
-        find.byWidgetPredicate(
-          (w) => w is FamilyUpdates && w.student.id == ahmed.id,
-        ),
-      );
       await ui.tap(find.byKey(ValueKey<String>(draft['id'] as String)));
       await ui.wait(find.byType(ReviewUpdate));
       expect(
@@ -495,7 +500,7 @@ void main() {
       );
       await ui.tap(find.text('Simple version'));
       await ui.showBeat();
-      await ui.tap(find.text('Approve and send'));
+      await ui.tap(find.text('Approve'));
       await ui.wait(find.text('Update sent'));
       final sent = await guardian
           .from('parent_messages')
@@ -527,7 +532,7 @@ void main() {
       );
       await t.ensureVisible(find.byType(SentUpdate));
       await ui.showBeat();
-      await ui.tap(find.text('Simple version'));
+      await ui.tap(find.text('Simple'));
       await ui.wait(
         find.descendant(
           of: find.byType(SentUpdate),

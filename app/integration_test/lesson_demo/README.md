@@ -21,3 +21,13 @@ flutter test integration_test/lesson_demo_test.dart -d "$demo_simulator" --dart-
 ```
 
 The timer starts before the teacher sends the mark and stops after a native Flutter frame contains the red decoration over the selected word on screen. This measures a simulator frame, excluding physical panel and camera latency. The first call arrives while the student’s Realtime socket is deliberately disconnected, exercising the foreground recovery check. The test also exercises reconnection by leaving and reopening the lesson, compares the pupils’ practice screens and verifies the parent only reads the approved English message. For a silent backup, use `xcrun simctl io "$demo_simulator" recordVideo --codec=h264 <output.mov>` and stop the recording with SIGINT.
+
+## Persistent teacher call on Flutter Web
+
+Use the same seeded local stack and temporary Playwright installation. Reserve Amina and Ahmed during the rehearsal. Run `flutter build web --no-wasm-dry-run --dart-define-from-file=.env --target lib/main_demo.dart` from `app`, and serve `build/web` over loopback HTTP. From the project root, pass the dependency directory, local web URL and local app configuration to the test.
+
+```sh
+node app/integration_test/lesson_demo/teacher_workspace_call.cjs "$demo_deps" http://127.0.0.1:57333 app/.env
+```
+
+The teacher and pupil use two real Flutter web clients in separate Chrome contexts with synthetic media permissions. The test verifies the original WebRTC publisher stays connected while the teacher opens Updates, mutes the microphone in the bubble and restores the call from another pupil. It also checks keyboard marking and page turns, the camera control, persisted marks and the pupil’s Finished screen.

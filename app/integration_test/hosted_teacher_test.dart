@@ -70,7 +70,9 @@ void main() {
       await tester.enterText(inputs.at(0), credentials['email'] as String);
       await tester.enterText(inputs.at(1), credentials['password'] as String);
       await tester.tap(find.widgetWithText(FilledButton, l.signIn));
-      await waitFor(find.text(l.pupils), 'Authenticated pupil roster');
+      await waitFor(find.text(l.twStudents), 'Authenticated teacher workspace');
+      await tester.tap(find.text(l.twStudents).first);
+      await tester.pumpAndSettle();
       for (final name in ['Ahmed', 'Maryam', 'Zayd']) {
         await waitFor(find.text(name), 'Seed pupil visible');
       }
