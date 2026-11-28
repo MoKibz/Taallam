@@ -1184,4 +1184,40 @@ class AppLocalizationsUr extends AppLocalizations {
   String updateSimpleBy(String day) {
     return 'By $day.';
   }
+
+  @override
+  String get shellAll => 'All';
+
+  @override
+  String get shellInviteHint => 'Invite a family to get started.';
+
+  @override
+  String get shellAllSent => 'All sent';
+
+  @override
+  String get shellNothingSent => 'Nothing sent yet';
+
+  @override
+  String get shellSentHint => 'Approved updates will show here.';
+
+  @override
+  String get shellNoMatchHint => 'Try another name or filter.';
+
+  @override
+  String get shellNoCalls => 'No calls yet';
+
+  @override
+  String get shellCallsHint => 'Online lessons will show here.';
+
+  @override
+  String get shellOtherDay => 'Choose another day.';
+
+  @override
+  String get shellNothingToGoOver => 'Nothing to go over';
+
+  @override
+  String get shellGoOverHint => 'Words from your lessons will show here.';
+
+  @override
+  String get shellNoLessonHint => 'The teacher will set the next time.';
 }

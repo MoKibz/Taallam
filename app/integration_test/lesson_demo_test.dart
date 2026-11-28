@@ -15,6 +15,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:madrasa_platform/main_family.dart' as family;
 import 'package:madrasa_platform/core/router.dart';
+import 'package:madrasa_platform/core/shell/shell_row.dart';
 import 'package:madrasa_platform/core/theme.dart';
 import 'package:madrasa_platform/l10n/app_localizations.dart';
 import 'package:madrasa_platform/lesson/call_panel.dart';
@@ -430,13 +431,10 @@ void main() {
       final needs = find.ancestor(
         // The repeated word is shown by its ayah, never its stored ID.
         of: find.textContaining('At-Tariq, ayah 4 ·'),
-        matching: find.byType(ListTile),
+        matching: find.byType(ShellRow),
       );
       await ui.wait(needs);
-      expect(
-        t.widget<ListTile>(needs.first).title,
-        isA<Text>().having((w) => w.data, 'pupil', 'Ahmed'),
-      );
+      expect(t.widget<ShellRow>(needs.first).title, 'Ahmed');
       await t.ensureVisible(needs.first);
       await ui.showBeat();
       await ui.tap(find.byTooltip('More'));

@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/avatars.dart';
+import '../core/shell/floating_nav_bar.dart';
 import '../core/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
@@ -12,6 +13,10 @@ import 'call_panel.dart';
 import 'lesson_screen.dart';
 
 final finishedTeacherLessons = ValueNotifier<int>(0);
+
+/// True while a running lesson is shown as the small bubble over the workspace,
+/// so screens can keep their own floating buttons clear of it.
+final dockedTeacherLesson = ValueNotifier<bool>(false);
 
 /// A second navigator keeps the lesson, its Room and the workspace routes mounted
 /// independently. Covering or uncovering the lesson never creates another Room.
@@ -45,6 +50,12 @@ class TeacherLessonHostState extends State<TeacherLessonHost>
         close();
       }
     });
+  }
+
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    dockedTeacherLesson.value = session != null && minimised;
   }
 
   bool restore() {
@@ -103,6 +114,7 @@ class TeacherLessonHostState extends State<TeacherLessonHost>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     auth?.cancel();
+    dockedTeacherLesson.value = false;
     keyboardFocus.dispose();
     media.dispose();
     super.dispose();
@@ -145,11 +157,13 @@ class TeacherLessonHostState extends State<TeacherLessonHost>
           if (live != null && minimised)
             PositionedDirectional(
               end: 16,
-              bottom: 0,
+              // Phones keep the bubble above the floating navigation capsule.
+              bottom: MediaQuery.sizeOf(context).width >= 840
+                  ? MediaQuery.paddingOf(context).bottom + 24
+                  : FloatingNavBar.clearance(context) + 12,
               child: SafeArea(
-                minimum: EdgeInsets.only(
-                  bottom: MediaQuery.sizeOf(context).width >= 840 ? 24 : 84,
-                ),
+                top: false,
+                bottom: false,
                 child: Material(
                   color: context.colors.accent,
                   elevation: 6,
@@ -308,10 +322,7 @@ class _TimerState extends State<LessonTimer> {
         .clamp(0, 99999999);
     return Text(
       '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}',
-      style: TextStyle(
-        color: widget.color,
-        fontFeatures: MadrasaType.figures,
-      ),
+      style: TextStyle(color: widget.color, fontFeatures: MadrasaType.figures),
     );
   }
 }

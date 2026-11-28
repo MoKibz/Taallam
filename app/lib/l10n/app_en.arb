@@ -750,5 +750,17 @@
         "type": "String"
       }
     }
-  }
+  },
+  "shellAll": "All",
+  "shellInviteHint": "Invite a family to get started.",
+  "shellAllSent": "All sent",
+  "shellNothingSent": "Nothing sent yet",
+  "shellSentHint": "Approved updates will show here.",
+  "shellNoMatchHint": "Try another name or filter.",
+  "shellNoCalls": "No calls yet",
+  "shellCallsHint": "Online lessons will show here.",
+  "shellOtherDay": "Choose another day.",
+  "shellNothingToGoOver": "Nothing to go over",
+  "shellGoOverHint": "Words from your lessons will show here.",
+  "shellNoLessonHint": "The teacher will set the next time."
 }

@@ -1,51 +1,77 @@
 part of 'teacher_workspace.dart';
 
 extension _TeacherPhone on _TeacherState {
+  static const tabs = [_Section.today, _Section.students, _Section.updates];
+
+  /// Room under scrolling content for the floating capsule (and the add button).
+  double bottomSpace({bool fab = false}) =>
+      MediaQuery.paddingOf(context).bottom +
+      MadrasaSpace.xl +
+      (fab ? 56 + MadrasaSpace.lg : 0);
+
   Widget phone(_WorkspaceData d) {
-    const tabs = [_Section.today, _Section.students, _Section.updates];
+    final selected = tabs.contains(tab) ? tabs.indexOf(tab) : tabs.length;
     return Scaffold(
-      appBar: tab == _Section.today
-          ? null
-          : AppBar(title: Text(tab.nameFor(l)), actions: [more()]),
+      extendBody: true,
       body: SafeArea(
-        top: tab == _Section.today,
         bottom: false,
-        child: content(d),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ScreenHeader(
+              title: tab.nameFor(l),
+              caption: tab == _Section.today
+                  ? localDay(context, DateTime.now())
+                  : null,
+              avatar: TeacherAvatar(
+                name: widget.profile.fullName,
+                photoUrl: photo,
+                size: 40,
+              ),
+              avatarTooltip: l.homeOptions,
+              onAvatar: () => showMore(d),
+              actions: [
+                HeaderAction(
+                  icon: LucideIcons.refreshCw,
+                  tooltip: l.refresh,
+                  onPressed: reload,
+                ),
+              ],
+            ),
+            Expanded(child: content(d)),
+          ],
+        ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: tabs.contains(tab) ? tabs.indexOf(tab) : 0,
-        onDestinationSelected: (i) => nav(tabs[i]),
-        destinations: [
+      floatingActionButton: tab == _Section.students
+          ? ValueListenableBuilder<bool>(
+              valueListenable: dockedTeacherLesson,
+              // The lesson bubble takes this corner while a call is minimised;
+              // inviting stays in More.
+              builder: (context, docked, _) => docked
+                  ? const SizedBox.shrink()
+                  : ShellFab(
+                      icon: LucideIcons.userPlus,
+                      tooltip: l.invitePupil,
+                      onPressed: invite,
+                    ),
+            )
+          : null,
+      bottomNavigationBar: FloatingNavBar(
+        selectedIndex: selected,
+        onSelected: (i) => i < tabs.length ? nav(tabs[i]) : showMore(d),
+        items: [
           for (final t in tabs)
-            NavigationDestination(icon: Icon(t.icon), label: t.nameFor(l)),
+            NavItem(
+              icon: t.icon,
+              label: t.nameFor(l),
+              count: t == _Section.updates ? count(t, d) : 0,
+            ),
+          NavItem(icon: LucideIcons.layoutGrid, label: l.twMore),
         ],
       ),
     );
   }
 
-  Widget more() => PopupMenuButton<String>(
-    tooltip: l.twMore,
-    onSelected: (v) {
-      switch (v) {
-        case 'reader':
-          open(const ReaderScreen());
-        case 'invite':
-          invite();
-        case 'signout':
-          db.auth.signOut();
-        default:
-          nav(_Section.values.byName(v));
-      }
-    },
-    itemBuilder: (_) => [
-      PopupMenuItem(value: 'reader', child: Text(l.reader)),
-      PopupMenuItem(value: 'invite', child: Text(l.invitePupil)),
-      if (!wide)
-        for (final t in [_Section.classes, _Section.calls, _Section.register])
-          PopupMenuItem(value: t.name, child: Text(t.nameFor(l))),
-      PopupMenuItem(value: 'signout', child: Text(l.signOut)),
-    ],
-  );
   Widget content(_WorkspaceData d) {
     final reduced = MediaQuery.disableAnimationsOf(context);
     final direction = Directionality.of(context) == TextDirection.ltr ? 1 : -1;
@@ -96,18 +122,31 @@ extension _TeacherPhone on _TeacherState {
       context,
     ).textTheme.bodyMedium?.copyWith(color: context.colors.ink2),
   );
+
+  /// A grouped surface; rows inside are separated by hairlines.
   Widget block(List<Widget> children, {bool inset = false}) => Container(
-    padding: inset ? const EdgeInsets.all(16) : null,
+    padding: inset ? const EdgeInsets.all(MadrasaSpace.lg) : null,
     decoration: BoxDecoration(
       color: wide ? null : context.colors.surface,
       border: wide
           ? Border(bottom: BorderSide(color: context.colors.line))
           : Border.all(color: context.colors.line),
-      borderRadius: wide ? null : BorderRadius.circular(12),
+      borderRadius: wide ? null : BorderRadius.circular(MadrasaRadius.card),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: children,
+      children: inset
+          ? children
+          : [
+              for (final (i, child) in children.indexed) ...[
+                if (i > 0)
+                  Divider(
+                    indent: wide ? 0 : MadrasaSpace.md,
+                    endIndent: wide ? 0 : MadrasaSpace.md,
+                  ),
+                child,
+              ],
+            ],
     ),
   );
   Widget todayPage(_WorkspaceData d) {
@@ -153,71 +192,59 @@ extension _TeacherPhone on _TeacherState {
       ].join(' · ');
     }
 
+    final drafts = count(_Section.updates, d);
     final main = <Widget>[
       if (!wide) ...[
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    localDay(context, today),
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l.twToday,
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                ],
-              ),
+        ActionTiles(
+          tiles: [
+            ActionTile(
+              primary: true,
+              icon: live == null ? LucideIcons.phone : LucideIcons.bookOpen,
+              label: live == null ? l.lessonCall : l.lessonReturn,
+              onPressed: next == null
+                  ? null
+                  : () => startTeacherLesson(context, next, online: true),
             ),
-            more(),
+            ActionTile(
+              icon: LucideIcons.mosque,
+              label: l.lessonInPerson,
+              onPressed: next == null || live != null
+                  ? null
+                  : () => startTeacherLesson(context, next, online: false),
+            ),
+            ActionTile(
+              icon: _Section.register.icon,
+              label: l.register,
+              onPressed: () => nav(_Section.register),
+            ),
+            ActionTile(
+              icon: _Section.updates.icon,
+              label: l.twUpdates,
+              count: drafts,
+              onPressed: () => nav(_Section.updates),
+            ),
           ],
         ),
-        const SizedBox(height: 24),
-      ] else
-        label(live == null ? l.twUpNext : l.lessonActive),
+      ],
+      label(live == null ? l.twUpNext : l.lessonActive),
       if (next == null)
-        muted(l.empty)
-      else if (!wide)
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: context.colors.surface,
-            border: Border.all(color: context.colors.line),
-            borderRadius: BorderRadius.circular(MadrasaRadius.sheet),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              heroIdentity(next, taskFor(d, next)),
-              if (booked != null && live == null) ...[
-                const SizedBox(height: 16),
-                muted(
-                  '${l.homeNextLesson} · ${lessonTimeLabel(context, booked)}',
-                ),
-              ],
-              if (last != null) ...[
-                const SizedBox(height: 16),
-                muted('${l.twLast} · ${lastSummary(last)}'),
-              ],
-              const SizedBox(height: 16),
-              if (live != null)
-                returnButton(next)
-              else
-                Row(
-                  children: [
-                    Expanded(flex: 3, child: callButton(next)),
-                    const SizedBox(width: 8),
-                    Expanded(flex: 2, child: personButton(next)),
-                  ],
-                ),
-            ],
-          ),
+        EmptyState(
+          icon: LucideIcons.usersRound,
+          title: l.empty,
+          message: l.shellInviteHint,
         )
+      else if (!wide)
+        block(inset: true, [
+          heroIdentity(next, taskFor(d, next)),
+          if (booked != null && live == null) ...[
+            const SizedBox(height: MadrasaSpace.md),
+            muted('${l.homeNextLesson} · ${lessonTimeLabel(context, booked)}'),
+          ],
+          if (last != null) ...[
+            const SizedBox(height: MadrasaSpace.xs),
+            muted('${l.twLast} · ${lastSummary(last)}'),
+          ],
+        ])
       else ...[
         LayoutBuilder(
           builder: (context, space) {
@@ -308,7 +335,11 @@ extension _TeacherPhone on _TeacherState {
                 ),
         ])
       else
-        block([muted(l.twUnscheduled)], inset: true),
+        EmptyState(
+          icon: LucideIcons.calendarClock,
+          title: l.twUnscheduled,
+          message: l.shellNoLessonHint,
+        ),
     ];
     final needs = <Widget>[
       label(l.twNeeds),
@@ -316,7 +347,7 @@ extension _TeacherPhone on _TeacherState {
         muted(l.noHelpFlags)
       else
         block([
-          for (final f in d.flags)
+          for (final f in d.flags.take(3))
             if (pupil(f['id'] as String) case final s?)
               studentRow(
                 s,
@@ -332,30 +363,35 @@ extension _TeacherPhone on _TeacherState {
         ]),
       if (wide) ...[
         label(l.twToDo),
-        if (count(_Section.updates, d) > 0)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l.twDrafts),
-            trailing: Text('${count(_Section.updates, d)}'),
-            onTap: () => nav(_Section.updates),
+        block([
+          if (drafts > 0)
+            ShellRow(
+              leading: Icon(_Section.updates.icon, color: context.colors.ink2),
+              title: l.twDrafts,
+              trailing: Text('$drafts'),
+              onTap: () => nav(_Section.updates),
+            ),
+          ShellRow(
+            leading: Icon(_Section.register.icon, color: context.colors.ink2),
+            title: l.register,
+            onTap: () => nav(_Section.register),
           ),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(l.register),
-          trailing: const Icon(LucideIcons.chevronRightDir),
-          onTap: () => nav(_Section.register),
-        ),
-        const Divider(),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(l.twTasks),
-          trailing: Text('${d.tasks.length}'),
-          onTap: () => nav(_Section.students),
-        ),
+          ShellRow(
+            leading: Icon(LucideIcons.listChecks, color: context.colors.ink2),
+            title: l.twTasks,
+            trailing: Text('${d.tasks.length}'),
+            onTap: () => nav(_Section.students),
+          ),
+        ]),
       ],
     ];
     return ListView(
-      padding: EdgeInsets.fromLTRB(24, wide ? 8 : 24, 24, 32),
+      padding: EdgeInsets.fromLTRB(
+        wide ? MadrasaSpace.xl : MadrasaSpace.lg,
+        MadrasaSpace.sm,
+        wide ? MadrasaSpace.xl : MadrasaSpace.lg,
+        bottomSpace(),
+      ),
       children: [
         if (wide)
           Row(
@@ -387,11 +423,12 @@ extension _TeacherPhone on _TeacherState {
   }
 
   Widget heroIdentity(Student pupil, String subtitle) => InkWell(
+    borderRadius: BorderRadius.circular(MadrasaRadius.card),
     onTap: () => select(pupil),
     child: Row(
       children: [
-        PupilAvatar(student: pupil, size: wide ? 40 : 52),
-        const SizedBox(width: 12),
+        PupilAvatar(student: pupil, size: wide ? 40 : 48),
+        const SizedBox(width: MadrasaSpace.md),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -446,6 +483,22 @@ extension _TeacherPhone on _TeacherState {
     ],
   );
 
+  /// A round call button for a row; it reopens the lesson that is running.
+  Widget rowCall(Student s, LessonSession? live) => IconButton.filledTonal(
+    tooltip: live?.studentId == s.id ? l.lessonReturn : l.lessonCall,
+    style: IconButton.styleFrom(
+      backgroundColor: context.colors.surface2,
+      foregroundColor: context.colors.ink,
+    ),
+    icon: Icon(
+      live?.studentId == s.id ? LucideIcons.bookOpen : LucideIcons.phone,
+      size: 18,
+    ),
+    onPressed: live == null || live.studentId == s.id
+        ? () => startTeacherLesson(context, s, online: true)
+        : null,
+  );
+
   /// While a lesson runs, only that pupil's row can open it again; other
   /// rows cannot start a second call.
   Widget queueRow(
@@ -454,59 +507,39 @@ extension _TeacherPhone on _TeacherState {
     String subtitle, {
     String? status,
     LessonSession? live,
-  }) => Column(
-    children: [
-      ListTile(
-        contentPadding: EdgeInsets.symmetric(horizontal: wide ? 0 : 12),
-        leading: time == null
-            ? PupilAvatar(student: s, size: 32)
-            : Text(
-                time,
-                style: const TextStyle(fontFeatures: MadrasaType.figures),
-              ),
-        title: Text(s.fullName),
-        subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (status != null) ...[
-              Text(status, style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(width: MadrasaSpace.sm),
-            ],
-            IconButton.filledTonal(
-              tooltip: live?.studentId == s.id ? l.lessonReturn : l.lessonCall,
-              style: IconButton.styleFrom(
-                backgroundColor: context.colors.surface2,
-                foregroundColor: context.colors.ink,
-              ),
-              icon: Icon(
-                live?.studentId == s.id
-                    ? LucideIcons.bookOpen
-                    : LucideIcons.phone,
-                size: 18,
-              ),
-              onPressed: live == null || live.studentId == s.id
-                  ? () => startTeacherLesson(context, s, online: true)
-                  : null,
+  }) => ShellRow(
+    leading: time == null
+        ? PupilAvatar(student: s, size: 36)
+        : SizedBox(
+            width: 44,
+            child: Text(
+              time,
+              style: const TextStyle(fontFeatures: MadrasaType.figures),
             ),
-          ],
-        ),
-        onTap: () => select(s),
-      ),
-      const Divider(),
-    ],
+          ),
+    title: s.fullName,
+    subtitle: subtitle,
+    trailing: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (status != null) ...[
+          Text(status, style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(width: MadrasaSpace.sm),
+        ],
+        rowCall(s, live),
+      ],
+    ),
+    onTap: () => select(s),
   );
   Widget studentRow(Student s, String subtitle, {bool selected = false}) =>
-      ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        leading: PupilAvatar(student: s, size: 36),
-        title: Text(s.fullName),
-        subtitle: Text(subtitle),
+      ShellRow(
+        leading: PupilAvatar(student: s, size: 40),
+        title: s.fullName,
+        subtitle: subtitle,
         selected: selected,
-        selectedTileColor: context.colors.accentSoft,
-        trailing: const Icon(LucideIcons.chevronRightDir, size: 20),
         onTap: () => select(s),
       );
+
   Widget updates(_WorkspaceData d) {
     final msgs = d.updates.where(
       (m) => sent
@@ -516,48 +549,78 @@ extension _TeacherPhone on _TeacherState {
     final selected =
         msgs.where((m) => m.message.id == chosenUpdate).firstOrNull ??
         msgs.firstOrNull;
-    final list = ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: SegmentedButton<bool>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(value: false, label: Text(l.twDrafts)),
-              ButtonSegment(value: true, label: Text(l.twSent)),
-            ],
-            selected: {sent},
-            onSelectionChanged: (v) => showSent(v.first),
-          ),
-        ),
-        const SizedBox(height: 16),
-        if (msgs.isEmpty) muted(sent ? l.familyNoSent : l.familyNoDrafts),
-        for (final m in msgs)
-          if (pupil(m.message.studentId) case final s?) ...[
-            ListTile(
-              key: ValueKey(m.message.id),
-              leading: PupilAvatar(student: s, size: 36),
-              title: Text(s.fullName),
-              subtitle: Text(localDay(context, m.message.createdAt)),
-              trailing: const Icon(LucideIcons.chevronRightDir),
-              selected: wide && selected?.message.id == m.message.id,
-              onTap: () => wide
-                  ? selectUpdate(m.message.id)
-                  : sent
-                  ? open(
-                      Scaffold(
-                        appBar: AppBar(title: Text(s.fullName)),
-                        body: ListView(
-                          padding: const EdgeInsets.all(16),
-                          children: [SentUpdate(message: m.message)],
+    final rows = [
+      for (final m in msgs)
+        if (pupil(m.message.studentId) case final s?)
+          ShellRow(
+            key: ValueKey(m.message.id),
+            leading: PupilAvatar(student: s, size: 40),
+            title: s.fullName,
+            subtitle: localDay(context, m.message.createdAt),
+            selected: wide && selected?.message.id == m.message.id,
+            onTap: () => wide
+                ? selectUpdate(m.message.id)
+                : sent
+                ? open(
+                    Scaffold(
+                      body: SafeArea(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ScreenHeader(back: true, title: s.fullName),
+                            Expanded(
+                              child: ListView(
+                                padding: const EdgeInsets.fromLTRB(
+                                  MadrasaSpace.lg,
+                                  MadrasaSpace.sm,
+                                  MadrasaSpace.lg,
+                                  MadrasaSpace.xl,
+                                ),
+                                children: [SentUpdate(message: m.message)],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    )
-                  : review(m),
+                    ),
+                  )
+                : review(m),
+          ),
+    ];
+    final side = wide ? MadrasaSpace.sm : MadrasaSpace.lg;
+    final list = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (wide) const SizedBox(height: MadrasaSpace.sm),
+        updateChips(d, padding: EdgeInsets.symmetric(horizontal: side)),
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(
+              side,
+              MadrasaSpace.sm,
+              side,
+              bottomSpace(),
             ),
-            const Divider(),
-          ],
+            children: [
+              if (rows.isEmpty)
+                sent
+                    ? EmptyState(
+                        icon: LucideIcons.mailOpen,
+                        title: l.shellNothingSent,
+                        message: l.shellSentHint,
+                      )
+                    : EmptyState(
+                        icon: LucideIcons.mailCheck,
+                        title: l.shellAllSent,
+                        message: l.familyNoDrafts,
+                      )
+              else if (wide)
+                ...rows
+              else
+                block(rows),
+            ],
+          ),
+        ),
       ],
     );
     if (!wide || selected == null) return list;
@@ -565,17 +628,17 @@ extension _TeacherPhone on _TeacherState {
     if (s == null) return list;
     return Row(
       children: [
-        SizedBox(width: 244, child: list),
+        SizedBox(width: 280, child: list),
         const VerticalDivider(width: 1),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(MadrasaSpace.xl),
             children: [
               Text(
                 s.fullName,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: MadrasaSpace.lg),
               if (sent)
                 SentUpdate(
                   key: ValueKey((selected.message.id, sent)),

@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/avatars.dart';
+import '../core/shell/shell.dart';
 import '../core/theme.dart';
 import '../data/repositories.dart';
 import '../data/schedule.dart';
@@ -48,6 +49,9 @@ enum _Section {
   };
 }
 
+/// The Students chips: every pupil, a learning track, or the needs-help list.
+enum StudentFilter { all, reading, hifz, help }
+
 class TeacherWorkspace extends StatefulWidget {
   const TeacherWorkspace({
     super.key,
@@ -88,6 +92,7 @@ class _TeacherState extends State<TeacherWorkspace> {
   RealtimeChannel? channel;
   String? chosen, chosenUpdate;
   String search = '';
+  StudentFilter studentFilter = StudentFilter.all;
   bool sent = false, openingReview = false;
   AppLocalizations get l => AppLocalizations.of(context)!;
   bool get wide => MediaQuery.sizeOf(context).width >= 840;
@@ -178,8 +183,7 @@ class _TeacherState extends State<TeacherWorkspace> {
           .select()
           .inFilter('id', ids)
           .order('repeated_word_count', ascending: false)
-          .order('full_name', ascending: true)
-          .limit(3),
+          .order('full_name', ascending: true),
       db
           .from('parent_messages')
           .select()
@@ -220,11 +224,110 @@ class _TeacherState extends State<TeacherWorkspace> {
     setState(() {
       tab = dest;
       search = '';
+      studentFilter = StudentFilter.all;
       future = load();
     });
   }
 
   void filter(String value) => setState(() => search = value);
+  void filterStudents(StudentFilter value) =>
+      setState(() => studentFilter = value);
+
+  /// Pupils matching the search box and the chosen chip.
+  List<Student> visiblePupils(_WorkspaceData d) {
+    final query = search.trim().toLowerCase();
+    final flagged = {for (final f in d.flags) f['id'] as String};
+    return widget.pupils.where((s) {
+      if (!s.fullName.toLowerCase().contains(query)) return false;
+      return switch (studentFilter) {
+        StudentFilter.all => true,
+        StudentFilter.reading => s.track != StudentTrack.hifz,
+        StudentFilter.hifz => s.track != StudentTrack.reading,
+        StudentFilter.help => flagged.contains(s.id),
+      };
+    }).toList();
+  }
+
+  Widget studentChips({EdgeInsetsGeometry? padding}) => ChipRow<StudentFilter>(
+    padding: padding ?? const EdgeInsets.symmetric(horizontal: MadrasaSpace.lg),
+    selected: studentFilter,
+    onSelected: filterStudents,
+    items: [
+      ChipItem(StudentFilter.all, l.shellAll),
+      ChipItem(StudentFilter.reading, l.reading),
+      ChipItem(StudentFilter.hifz, l.hifz),
+      ChipItem(StudentFilter.help, l.needsHelp),
+    ],
+  );
+
+  Widget updateChips(_WorkspaceData d, {EdgeInsetsGeometry? padding}) =>
+      ChipRow<bool>(
+        padding:
+            padding ?? const EdgeInsets.symmetric(horizontal: MadrasaSpace.lg),
+        selected: sent,
+        onSelected: showSent,
+        items: [
+          ChipItem(false, l.twDrafts, count: count(_Section.updates, d)),
+          ChipItem(true, l.twSent),
+        ],
+      );
+
+  String? get photo =>
+      db.auth.currentUser?.userMetadata?['avatar_url'] as String?;
+
+  /// Everything outside the main tabs, in one grid. Wide screens already show
+  /// the sections in the sidebar, so only the other actions are listed there.
+  Future<void> showMore(_WorkspaceData d) async {
+    final choice = await showMoreSheet<String>(
+      context,
+      header: Row(
+        children: [
+          TeacherAvatar(
+            name: widget.profile.fullName,
+            photoUrl: photo,
+            size: 40,
+          ),
+          const SizedBox(width: MadrasaSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.profile.fullName,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                if (d.org != null)
+                  Text(d.org!, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
+          ),
+        ],
+      ),
+      items: [
+        if (!wide)
+          for (final t in [_Section.register, _Section.classes, _Section.calls])
+            MoreItem(t.name, t.icon, t.nameFor(l)),
+        MoreItem('reader', LucideIcons.bookOpen, l.reader),
+        MoreItem('invite', LucideIcons.userPlus, l.invitePupil),
+        if (!wide) MoreItem('refresh', LucideIcons.refreshCw, l.refresh),
+        MoreItem('signout', LucideIcons.logOut, l.signOut),
+      ],
+    );
+    if (!mounted || choice == null) return;
+    switch (choice) {
+      case 'reader':
+        await open(const ReaderScreen());
+      case 'invite':
+        await invite();
+      case 'refresh':
+        reload();
+      case 'signout':
+        await db.auth.signOut();
+      default:
+        nav(_Section.values.byName(choice));
+    }
+  }
+
   void showSent(bool value) => setState(() {
     sent = value;
     chosenUpdate = null;

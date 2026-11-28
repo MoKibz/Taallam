@@ -2138,6 +2138,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'By {day}.'**
   String updateSimpleBy(String day);
+
+  /// No description provided for @shellAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get shellAll;
+
+  /// No description provided for @shellInviteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a family to get started.'**
+  String get shellInviteHint;
+
+  /// No description provided for @shellAllSent.
+  ///
+  /// In en, this message translates to:
+  /// **'All sent'**
+  String get shellAllSent;
+
+  /// No description provided for @shellNothingSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing sent yet'**
+  String get shellNothingSent;
+
+  /// No description provided for @shellSentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved updates will show here.'**
+  String get shellSentHint;
+
+  /// No description provided for @shellNoMatchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name or filter.'**
+  String get shellNoMatchHint;
+
+  /// No description provided for @shellNoCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'No calls yet'**
+  String get shellNoCalls;
+
+  /// No description provided for @shellCallsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Online lessons will show here.'**
+  String get shellCallsHint;
+
+  /// No description provided for @shellOtherDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another day.'**
+  String get shellOtherDay;
+
+  /// No description provided for @shellNothingToGoOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to go over'**
+  String get shellNothingToGoOver;
+
+  /// No description provided for @shellGoOverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Words from your lessons will show here.'**
+  String get shellGoOverHint;
+
+  /// No description provided for @shellNoLessonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The teacher will set the next time.'**
+  String get shellNoLessonHint;
 }
 
 class _AppLocalizationsDelegate
