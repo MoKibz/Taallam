@@ -30,10 +30,7 @@ class _TeacherPageSwipeState extends State<TeacherPageSwipe> {
 
   void _turn(double dx) {
     if (_pressed.isNotEmpty || !widget.canTurn()) return;
-    final forward = Directionality.of(context) == TextDirection.ltr
-        ? dx > 0
-        : dx < 0;
-    widget.onTurn(forward ? 1 : -1);
+    widget.onTurn(dx > 0 ? 1 : -1);
   }
 
   void _signal(PointerSignalEvent event) {

@@ -20,6 +20,7 @@ import '../quran/quran_page.dart';
 import '../quran/references.dart';
 import 'call_panel.dart';
 import 'confirm_exit.dart';
+import 'lesson_reading_page.dart';
 import 'compact_call_header.dart';
 import 'teacher_page_swipe.dart';
 import 'lesson_channel.dart';
@@ -432,8 +433,9 @@ class _LessonScreenState extends State<LessonScreen> {
                 },
                 child: ColoredBox(
                   color: context.colors.quranPage,
-                  child: QuranPage(
+                  child: LessonReadingPage(
                     page: page.page,
+                    initialWord: page.from,
                     layout: s.mushafLayout,
                     hidden: page.hidden && !isTeacher,
                     highlights: {
