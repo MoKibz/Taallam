@@ -1,0 +1,21 @@
+# Reading together and managing a teaching day
+
+A pupil should be able to answer three questions during a call. Where do I start? Where do I stop? What did my teacher ask me to practise? A teacher should be able to answer those questions while listening, then finish the lesson, take attendance and give the parent a reviewed update.
+
+## Delivery and acceptance
+
+| Stage | Teacher and family experience | Acceptance check |
+|---|---|---|
+| 1. Reading boundaries | Place open, rounded brackets outside the first and last word. Keep fills translucent. Use distinct shapes for a reading boundary and a correction. A single-word range shows both ends. | Set a range on the Mac. Check both ends on the pupil screen in Madani and IndoPak, on paper and in flowing text, including a marked endpoint. Diacritics stay readable. |
+| 2. Corrections as actions | Each selected phrase is one correction, with its type, optional note and range. Independent corrections can share a word. Teachers can remove either correction as one action. Existing saved marks remain individual entries. | Add a single correction, then a phrase that overlaps it. Reconnect. Remove the phrase and confirm that the original survives on both devices and on the pupil record. |
+| 3. Desktop reading | A mouse wheel or trackpad pans a magnified printed page, including its edges. Readers can move through dense text and reduce its size without losing their place. Shared page changes in class belong to the teacher. | On a Mac trackpad and Windows mouse, try small deltas, a fast scroll, zoom, then reverse direction near each edge. Repeat on the last printed page and at the largest text size. Test the appropriate final page for each edition. |
+| 4. Call controls and ending | Give the teacher one visible Finish action, a short optional wrap-up and one clearly named final action. A failed save keeps the teacher’s entries available to retry. A parent can leave silently without ending the lesson. | Test cancellation, a double click, short-height windows, keyboard focus and a reconnect during finish. Check there is one closed lesson and at most one parent draft per language. |
+| 5. Attendance and updates | Identify each pupil by name and picture in the register. Change attendance through a single status menu. Teachers can write their own update from the pupil context, save a draft and explicitly send it after review. | Change one pupil to late, reopen the register and their record, and confirm the same status. Save a manual draft, revisit it, then send it. Check the linked parent sees only the sent version. |
+| 6. Shared layout | The Hifz task controls need room for all three labels and visible separation at line breaks. Call tools and updates should stay usable at phone width and on a short desktop window. | Test narrow widths, larger system text and Urdu/Arabic direction. Check the controls in the supplied screenshot with both long and short names. |
+| 7. After-reading learning cards | Start with three identified passages. A qualified reviewer checks a licensed explanation in each supported language. Show a card only once an eligible passage is completed and an approved localised explanation is available. | See [passage mapping and editorial acceptance](passage-learning-map.md). Test partial completion, revision, edition changes, withdrawn content and a missing language. |
+
+## Showcase and follow-up
+
+Rehearse with the Mac teacher, Ahmed on iPhone, and Ahmed’s parent on the Pixel. The pupil publishes audio, the teacher can publish audio and video, and the parent only subscribes. Compare the same range and overlapping correction on each screen, then finish, review attendance and send an update. Record which devices actually participated and whether audio was heard on each.
+
+Run database permission and rollback tests before upgrading the hosted demo. Run widget tests against the narrow layouts and both reading modes. After these pass, prioritise hands-on tests for Mac trackpad momentum, Windows wheel behaviour, folded and unfolded Pixel widths, VoiceOver/TalkBack descriptions, and ending a lesson on a weak connection. Passage explanations need source clearance and human approval before any pupil sees them.
