@@ -9,6 +9,15 @@ class AppLocalizationsUr extends AppLocalizations {
   AppLocalizationsUr([String locale = 'ur']) : super(locale);
 
   @override
+  String get appearanceTitle => 'ظاہری انداز';
+
+  @override
+  String get appearanceOriginal => 'اصل · سسٹم کے رنگ';
+
+  @override
+  String get appearanceBeige => 'تعلّم بیج';
+
+  @override
   String get callLeaveQuestion => 'کیا آپ سبق چھوڑنا چاہتے ہیں؟';
 
   @override

@@ -58,3 +58,5 @@ Package versions and transitive dependencies are recorded in the application loc
 Quran Foundation Content API supplies online English word meanings and the Saheeh International translation (resource 20) under the [Developer Terms](https://api-docs.quran.com/legal/developer-terms/). API responses remain transient and are excluded from source control.
 
 Pupil avatars use seven bundled object and scenery photographs from Wikimedia Commons. [Individual credits, source pages, licences and crop details](app/assets/pupil_photos/CREDITS.txt).
+
+The project owner supplied the TAallam calligraphy and its Icon Composer package for the application identity. iOS uses the original layered package. Android uses launcher assets derived from its foreground and beige background. The package includes no separate third-party licence notice.
