@@ -150,7 +150,8 @@ Work set for a student: a reading range, or a hifz part.
 |---|---|---|
 | id | uuid pk | |
 | student_id | uuid fk | |
-| session_id | uuid fk | |
+| session_id | uuid fk null | Null for a teacher-created manual update; lesson-generated updates reference their session. |
+| author_id | uuid fk profiles | The teacher who authored the draft; manual writes set this from the authenticated teacher. |
 | language | text | |
 | body | text | The full version |
 | body_simple | text null | The simple-reading version |
@@ -229,3 +230,7 @@ Enrolments track the pupil's relationship with an organisation separately from p
 Migration 0021 binds an Apple notification address in `private.call_alert_devices` to one pupil, its authenticated login session and the APNs environment. Ending the login removes its registrations. `private.call_alert_deliveries` records leases and acknowledgements per online lesson and device. Addresses and delivery state are private. Only the sender can claim or finish deliveries.
 
 A pupil or consenting guardian can save the pupil’s preferred edition using `set_pupil_reading_edition(p_student, p_layout)`. Each session stores its own `mushaf_layout` with its `current_page`. Madani pages run from 1 to 604 and the 15-line IndoPak edition from 1 to 610. Choosing an edition affects future lessons. Existing sessions retain their printed pagination and all editions share the same word IDs.
+
+### Lesson annotation groups
+
+Each mark still belongs to a pupil, lesson and canonical word. A multi-word annotation shares one UUID in `marks.annotation_id` and numbers its rows from zero with `annotation_word_index`. Later annotations may cover the same words. Rows from older clients have a null group and display as individual corrections. `created_at` orders newly saved actions. Each group insert and each group undo is one database statement subject to the existing lesson access policies.
