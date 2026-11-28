@@ -3,6 +3,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
+import '../quran/quran_data.dart';
+import '../quran/references.dart';
 
 class NeedsHelpSection extends StatefulWidget {
   const NeedsHelpSection({super.key, this.onStudentTap});
@@ -13,13 +15,14 @@ class NeedsHelpSection extends StatefulWidget {
 
 class _NeedsHelpSectionState extends State<NeedsHelpSection> {
   late Future<List<Map<String, dynamic>>> rows = load();
-  Future<List<Map<String, dynamic>>> load() async => await Supabase
-      .instance
-      .client
-      .from('needs_help')
-      .select()
-      .order('repeated_word_count', ascending: false)
-      .order('full_name');
+  Future<List<Map<String, dynamic>>> load() async {
+    await QuranData.load();
+    return await Supabase.instance.client
+        .from('needs_help')
+        .select()
+        .order('repeated_word_count', ascending: false)
+        .order('full_name');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,10 +52,10 @@ class _NeedsHelpSectionState extends State<NeedsHelpSection> {
                     subtitle: Text(
                       [
                         if (row['example_word'] != null)
-                          l.wordInLessons(
-                            row['example_word'] as String,
-                            row['example_count'] as int,
-                          ),
+                          [
+                            verseReference(l, row['example_word'] as String),
+                            l.wordInLessons(row['example_count'] as int),
+                          ].join(' · '),
                         if (row['missed_lesson'] == true) l.missedLesson,
                         if (row['repeat_tasks'] == true) l.repeatTasks,
                       ].join('\n'),

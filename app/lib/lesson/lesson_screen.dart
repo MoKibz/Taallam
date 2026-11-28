@@ -14,7 +14,9 @@ import 'package:uuid/uuid.dart';
 import '../l10n/app_localizations.dart';
 import '../hifz/hifz_lesson_parts.dart';
 import '../models/models.dart';
+import '../profile/record_word.dart';
 import '../quran/quran_page.dart';
+import '../quran/references.dart';
 import 'call_panel.dart';
 import 'lesson_channel.dart';
 import 'mark_sheet.dart';
@@ -363,7 +365,7 @@ class _LessonScreenState extends State<LessonScreen> {
             );
             final rangeLabel = page.from == null || page.to == null
                 ? l.lessonRangeTitle
-                : l.lessonRangeValue(page.from!, page.to!);
+                : rangeReference(l, page.from!, page.to!);
             final hide = OutlinedButton.icon(
               icon: Icon(page.hidden ? LucideIcons.eyeOff : LucideIcons.eye),
               onPressed: busy
@@ -523,7 +525,11 @@ class _LessonScreenState extends State<LessonScreen> {
                 for (final mark in page.marks.values)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(mark['word_id'] as String),
+                    leading: RecordWord(
+                      wordId: mark['word_id'] as String,
+                      layout: pupil.mushafLayout,
+                    ),
+                    title: Text(verseReference(l, mark['word_id'] as String)),
                     subtitle: Text(mistakeLabel(mark['type'] as String, l)),
                     trailing: IconButton(
                       tooltip: MaterialLocalizations.of(
@@ -542,12 +548,17 @@ class _LessonScreenState extends State<LessonScreen> {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   for (final word in repeats)
-                    TextButton(
-                      onPressed: () => perform(() async {
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: RecordWord(
+                        wordId: word,
+                        layout: pupil.mushafLayout,
+                      ),
+                      title: Text(verseReference(l, word)),
+                      onTap: () => perform(() async {
                         final p = QuranData.pageOf(word, pupil.mushafLayout);
                         if (p > 0) await channel.setPage(p);
                       }),
-                      child: Text(word),
                     ),
                 ],
               ],

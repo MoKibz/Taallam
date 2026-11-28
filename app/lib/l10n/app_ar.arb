@@ -39,7 +39,6 @@
   "familyVerse": "{surah}، الآية {ayah}",
   "familyVerses": "{surah}، الآيات {first}–{last}",
   "familyPassages": "من {first} إلى {last}",
-  "familyExactRange": "{passage} ({first}–{last})",
   "familySurah": "السورة {number}",
   "tajweed": "التجويد",
   "pronunciation": "النطق",

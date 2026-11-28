@@ -212,6 +212,7 @@ extension _TeacherWide on _TeacherState {
 
   Widget calls(_WorkspaceData d) {
     final rows = d.sessions.where((s) => s.mode == LessonMode.online);
+    final live = d.sessions.where((s) => s.endedAt == null).firstOrNull;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -226,9 +227,17 @@ extension _TeacherWide on _TeacherState {
                 '${localDay(context, r.startedAt)} · ${r.endedAt == null ? l.lessonActive : attendanceLabel(l, r.attendance)}',
               ),
               trailing: IconButton(
-                icon: const Icon(LucideIcons.phone),
-                tooltip: l.lessonCall,
-                onPressed: () => startTeacherLesson(context, s, online: true),
+                icon: Icon(
+                  live?.studentId == s.id
+                      ? LucideIcons.bookOpen
+                      : LucideIcons.phone,
+                ),
+                tooltip: live?.studentId == s.id
+                    ? l.lessonReturn
+                    : l.lessonCall,
+                onPressed: live == null || live.studentId == s.id
+                    ? () => startTeacherLesson(context, s, online: true)
+                    : null,
               ),
               onTap: () => select(s),
             ),

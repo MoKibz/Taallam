@@ -63,7 +63,8 @@ import 'app_localizations_ur.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,7 +72,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -83,18 +85,19 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
     Locale('en'),
-    Locale('ur')
+    Locale('ur'),
   ];
 
   /// No description provided for @demoChooseAccount.
@@ -583,12 +586,6 @@ abstract class AppLocalizations {
   /// **'Couldn’t open the lesson.'**
   String get lessonJoinError;
 
-  /// No description provided for @lessonRangeValue.
-  ///
-  /// In en, this message translates to:
-  /// **'{start} to {end}'**
-  String lessonRangeValue(String start, String end);
-
   /// No description provided for @lessonTaskKind.
   ///
   /// In en, this message translates to:
@@ -832,8 +829,8 @@ abstract class AppLocalizations {
   /// No description provided for @wordInLessons.
   ///
   /// In en, this message translates to:
-  /// **'Word {word} in {count} lessons'**
-  String wordInLessons(String word, int count);
+  /// **'{count, plural, =1{In 1 lesson} other{In {count} lessons}}'**
+  String wordInLessons(int count);
 
   /// No description provided for @typeCount.
   ///
@@ -846,12 +843,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page {number}'**
   String pageNumber(int number);
-
-  /// No description provided for @fromAyah.
-  ///
-  /// In en, this message translates to:
-  /// **'Ayah {reference}'**
-  String fromAyah(String reference);
 
   /// No description provided for @minutesCount.
   ///
@@ -972,12 +963,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Learning item'**
   String get itemLabel;
-
-  /// No description provided for @lessonWord.
-  ///
-  /// In en, this message translates to:
-  /// **'Word {word}'**
-  String lessonWord(String word);
 
   /// No description provided for @notesOrItems.
   ///
@@ -1507,12 +1492,6 @@ abstract class AppLocalizations {
   /// **'{first} to {last}'**
   String familyPassages(String first, String last);
 
-  /// No description provided for @familyExactRange.
-  ///
-  /// In en, this message translates to:
-  /// **'{passage} ({first}–{last})'**
-  String familyExactRange(String passage, String first, String last);
-
   /// No description provided for @familySurah.
   ///
   /// In en, this message translates to:
@@ -2022,9 +2001,147 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Up next'**
   String get twUpNext;
+
+  /// No description provided for @rangeAcrossSurahs.
+  ///
+  /// In en, this message translates to:
+  /// **'{firstSurah} {firstAyah} – {lastSurah} {lastAyah}'**
+  String rangeAcrossSurahs(
+    String firstSurah,
+    String firstAyah,
+    String lastSurah,
+    String lastAyah,
+  );
+
+  /// No description provided for @updateRead.
+  ///
+  /// In en, this message translates to:
+  /// **'{student} read {passage} {when}.'**
+  String updateRead(String student, String passage, String when);
+
+  /// No description provided for @updateCame.
+  ///
+  /// In en, this message translates to:
+  /// **'{student} came to the lesson {when}.'**
+  String updateCame(String student, String when);
+
+  /// No description provided for @updateLateRead.
+  ///
+  /// In en, this message translates to:
+  /// **'{student} came late {when} and read {passage}.'**
+  String updateLateRead(String student, String when, String passage);
+
+  /// No description provided for @updateLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{student} came late to the lesson {when}.'**
+  String updateLate(String student, String when);
+
+  /// No description provided for @updateAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'{student} missed the lesson {when}.'**
+  String updateAbsent(String student, String when);
+
+  /// No description provided for @updateToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get updateToday;
+
+  /// No description provided for @updateOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'on {day}'**
+  String updateOnDay(String day);
+
+  /// No description provided for @updateNoMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'No mistakes were marked.'**
+  String get updateNoMistakes;
+
+  /// No description provided for @updateMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One mistake to go over: {focus}.} other{{count} mistakes to go over, mostly {focus}.}}'**
+  String updateMistakes(int count, String focus);
+
+  /// No description provided for @updateFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, tajweed{tajweed} pronunciation{pronunciation} forgot{remembering the words} wrongWord{reading the right word} stop{where to stop and start} other{{type}}}'**
+  String updateFocus(String type);
+
+  /// No description provided for @updateAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String updateAnd(String first, String second);
+
+  /// No description provided for @updateNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next {kind}: {passage}.'**
+  String updateNext(String kind, String passage);
+
+  /// No description provided for @updateNextBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Next {kind}: {passage}, by {day}.'**
+  String updateNextBy(String kind, String passage, String day);
+
+  /// No description provided for @updateSimpleCame.
+  ///
+  /// In en, this message translates to:
+  /// **'{student} came today.'**
+  String updateSimpleCame(String student);
+
+  /// No description provided for @updateSimpleCameOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{student} came on {day}.'**
+  String updateSimpleCameOn(String student, String day);
+
+  /// No description provided for @updateSimpleLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{student} came late.'**
+  String updateSimpleLate(String student);
+
+  /// No description provided for @updateSimpleAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'{student} missed the lesson.'**
+  String updateSimpleAbsent(String student);
+
+  /// No description provided for @updateSimpleRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read {passage}.'**
+  String updateSimpleRead(String passage);
+
+  /// No description provided for @updateSimpleMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No mistakes.} =1{1 mistake to go over.} other{{count} mistakes to go over.}}'**
+  String updateSimpleMistakes(int count);
+
+  /// No description provided for @updateSimpleNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {passage}.'**
+  String updateSimpleNext(String passage);
+
+  /// No description provided for @updateSimpleBy.
+  ///
+  /// In en, this message translates to:
+  /// **'By {day}.'**
+  String updateSimpleBy(String day);
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -2033,26 +2150,28 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['ar', 'en', 'ur'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en', 'ur'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-
-
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar': return AppLocalizationsAr();
-    case 'en': return AppLocalizationsEn();
-    case 'ur': return AppLocalizationsUr();
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'ur':
+      return AppLocalizationsUr();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
+    'that was used.',
   );
 }

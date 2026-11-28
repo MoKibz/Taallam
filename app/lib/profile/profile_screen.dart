@@ -5,9 +5,11 @@ import '../lesson/lesson_launcher.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
+import '../core/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../quran/quran_page.dart';
+import '../quran/references.dart';
 import 'profile_labels.dart';
 import 'record_word.dart';
 import 'student_progress.dart';
@@ -35,8 +37,11 @@ class _ProfileState extends State<ProfileScreen> {
   final client = Supabase.instance.client;
   late Future<StudentProgress> progress = load();
   bool saving = false;
-  Future<StudentProgress> load() =>
-      StudentProgress.load(client, widget.student.id);
+  Future<StudentProgress> load() async {
+    await QuranData.load();
+    return StudentProgress.load(client, widget.student.id);
+  }
+
   void refresh() => setState(() {
     progress = load();
   });
@@ -90,9 +95,18 @@ class _ProfileState extends State<ProfileScreen> {
                   PupilAvatar(student: student, size: 48),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      student.fullName,
-                      style: Theme.of(context).textTheme.headlineMedium,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          student.fullName,
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                        Text(
+                          trackLabel(student.track),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -113,13 +127,10 @@ class _ProfileState extends State<ProfileScreen> {
                     ),
                   ),
                 ),
-              if (previous != null) ...[
-                heading(l.twLast),
-                Text(
-                  '${localDay(context, previous.startedAt)} · ${attendanceLabel(l, previous.attendance)}',
-                ),
-              ],
-              ...practice(data),
+              ...tasks(data),
+              if (previous != null) ...lastLesson(data, previous),
+              ...words(data),
+              const SizedBox(height: 16),
               const Divider(),
               ...details(data),
               const Divider(),
@@ -180,45 +191,100 @@ class _ProfileState extends State<ProfileScreen> {
     children: items,
   );
 
+  /// A small, quiet section label, the same as the teacher's Today.
   Widget heading(String title) => Padding(
-    padding: const EdgeInsets.only(top: 22, bottom: 8),
-    child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+    padding: const EdgeInsets.only(top: 24, bottom: 8),
+    child: Text(
+      title,
+      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+        color: context.colors.ink3,
+        fontSize: MadrasaType.small,
+      ),
+    ),
   );
 
-  List<Widget> practice(StudentProgress data) {
+  String trackLabel(StudentTrack track) => switch (track) {
+    StudentTrack.reading => l.reading,
+    StudentTrack.hifz => l.hifz,
+    StudentTrack.both => l.both,
+  };
+
+  /// The last lesson, with a teacher note written that day if there is one.
+  /// Notes are not linked to a lesson, so the day is the only link.
+  List<Widget> lastLesson(StudentProgress data, LessonSession lesson) {
+    final start = lesson.startedAt.toLocal();
+    final note = data.notes
+        .where((n) => DateUtils.isSameDay(n.createdAt.toLocal(), start))
+        .lastOrNull;
+    final from = lesson.fromWord;
+    return [
+      heading(l.twLast),
+      Card(
+        child: ListTile(
+          onTap: from == null
+              ? null
+              : () => openPage(data, from, endWord: lesson.toWord),
+          title: Text(
+            [
+              localDay(context, lesson.startedAt),
+              attendanceLabel(l, lesson.attendance),
+            ].join(' · '),
+          ),
+          subtitle: Text(
+            [
+              if (from != null) rangeReference(l, from, lesson.toWord ?? from),
+              l.markCount(
+                data.marks.where((m) => m.sessionId == lesson.id).length,
+              ),
+              if (note != null) note.body,
+            ].join('\n'),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> practice(StudentProgress data) => [
+    if (widget.onCall != null || widget.onStartInPerson != null)
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          if (widget.onCall != null)
+            FilledButton.icon(
+              onPressed: widget.onCall,
+              icon: const Icon(LucideIcons.video),
+              label: Text(l.startCall),
+            ),
+          if (widget.onStartInPerson != null)
+            OutlinedButton.icon(
+              onPressed: widget.onStartInPerson,
+              icon: const Icon(LucideIcons.graduationCap),
+              label: Text(l.startInPerson),
+            ),
+        ],
+      ),
+    ...tasks(data),
+    ...words(data),
+  ];
+
+  List<Widget> tasks(StudentProgress data) {
     final open = data.tasks.where((t) => t.status == TaskStatus.set).toList();
     return [
-      if (widget.onCall != null || widget.onStartInPerson != null)
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            if (widget.onCall != null)
-              FilledButton.icon(
-                onPressed: widget.onCall,
-                icon: const Icon(LucideIcons.video),
-                label: Text(l.startCall),
-              ),
-            if (widget.onStartInPerson != null)
-              OutlinedButton.icon(
-                onPressed: widget.onStartInPerson,
-                icon: const Icon(LucideIcons.graduationCap),
-                label: Text(l.startInPerson),
-              ),
-          ],
-        ),
       heading(l.today),
       if (open.isEmpty) Text(l.noTask),
       for (final task in open)
         Card(
           child: ListTile(
             onTap: () => openPage(data, task.fromWord, endWord: task.toWord),
-            title: Text(taskKindLabel(l, task.kind)),
+            title: Text(rangeReference(l, task.fromWord, task.toWord)),
             subtitle: Text(
               [
-                '${task.fromWord} – ${task.toWord}',
-                if (task.dueDate != null)
-                  l.dueBy(localDay(context, task.dueDate!)),
+                [
+                  taskKindLabel(l, task.kind),
+                  if (task.dueDate != null)
+                    l.dueBy(localDay(context, task.dueDate!)),
+                ].join(' · '),
                 if (task.selfReadAt != null)
                   l.readOn(localDay(context, task.selfReadAt!)),
               ].join('\n'),
@@ -238,60 +304,58 @@ class _ProfileState extends State<ProfileScreen> {
                 : const Icon(LucideIcons.chevronRightDir),
           ),
         ),
-      heading(l.repeatedWords),
-      if (data.repeatedWords.isEmpty) Text(l.noPractice),
-      for (final item in data.repeatedWords.entries)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: widget.teacherWorkspace
-              ? RecordWord(
-                  wordId: item.key,
-                  layout: widget.student.mushafLayout,
-                )
-              : const Icon(LucideIcons.rotateCcw),
-          title: Text(l.wordInLessons(item.key, item.value)),
-          subtitle: Text(
-            l.fromAyah(item.key.substring(0, item.key.lastIndexOf(':'))),
-          ),
-          onTap: () => openPage(data, item.key),
-        ),
-      heading(l.lastLessonWords),
-      if (data.lastLessonWords.isEmpty) Text(l.noPractice),
-      Wrap(
-        spacing: 8,
-        children: [
-          for (final word in data.lastLessonWords)
-            ActionChip(
-              label: Text(l.lessonWord(word)),
-              onPressed: () => openPage(data, word),
-            ),
-        ],
-      ),
-      if (data.repeatedTypes.isNotEmpty) heading(l.repeatedTypes),
-      for (final row in data.repeatedTypes)
-        Text(
-          l.typeCount(
-            mistakeLabel(
-              l,
-              MistakeType.values.byName(
-                row['type'] == 'wrong_word'
-                    ? 'wrongWord'
-                    : row['type'] as String,
-              ),
-            ),
-            row['mark_count'] as int,
-            row['total_marks'] as int,
-          ),
-        ),
     ];
   }
 
+  /// One recorded word: its printed picture beside its readable ayah.
+  Widget wordTile(
+    StudentProgress data,
+    String wordId, {
+    String? detail,
+    String? note,
+  }) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    leading: RecordWord(wordId: wordId, layout: widget.student.mushafLayout),
+    title: Text(verseReference(l, wordId)),
+    subtitle: detail == null && note == null
+        ? null
+        : Text([?detail, ?note].join('\n')),
+    onTap: () => openPage(data, wordId),
+  );
+
+  List<Widget> words(StudentProgress data) => [
+    heading(l.repeatedWords),
+    if (data.repeatedWords.isEmpty) Text(l.noPractice),
+    for (final item in data.repeatedWords.entries)
+      wordTile(data, item.key, detail: l.wordInLessons(item.value)),
+    heading(l.lastLessonWords),
+    if (data.lastLessonWords.isEmpty) Text(l.noPractice),
+    for (final word in data.lastLessonWords) wordTile(data, word),
+    if (data.repeatedTypes.isNotEmpty) heading(l.repeatedTypes),
+    for (final row in data.repeatedTypes)
+      Text(
+        l.typeCount(
+          mistakeLabel(
+            l,
+            MistakeType.values.byName(
+              row['type'] == 'wrong_word' ? 'wrongWord' : row['type'] as String,
+            ),
+          ),
+          row['mark_count'] as int,
+          row['total_marks'] as int,
+        ),
+      ),
+  ];
+
   List<Widget> history(StudentProgress data) => [
     heading(l.markHistory),
-    OutlinedButton.icon(
-      onPressed: () => openPage(data, data.marks.firstOrNull?.wordId),
-      icon: const Icon(LucideIcons.bookOpen),
-      label: Text(l.markHistory),
+    Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: OutlinedButton.icon(
+        onPressed: () => openPage(data, data.marks.firstOrNull?.wordId),
+        icon: const Icon(LucideIcons.bookOpen),
+        label: Text(l.markHistory),
+      ),
     ),
     heading(l.history),
     if (data.sessions.isEmpty) Text(l.noHistory),
@@ -301,6 +365,7 @@ class _ProfileState extends State<ProfileScreen> {
           final marks = data.marks
               .where((m) => m.sessionId == lesson.id)
               .toList();
+          final from = lesson.fromWord;
           return ExpansionTile(
             tilePadding: EdgeInsets.zero,
             title: Text(localDay(context, lesson.startedAt)),
@@ -316,23 +381,21 @@ class _ProfileState extends State<ProfileScreen> {
               ].join(' · '),
             ),
             children: [
-              if (lesson.fromWord != null)
+              if (from != null)
                 ListTile(
                   title: Text(l.range),
                   subtitle: Text(
-                    '${lesson.fromWord} – ${lesson.toWord ?? lesson.fromWord}',
+                    rangeReference(l, from, lesson.toWord ?? from),
                   ),
-                  onTap: () =>
-                      openPage(data, lesson.fromWord, endWord: lesson.toWord),
+                  onTap: () => openPage(data, from, endWord: lesson.toWord),
                 ),
               if (marks.isEmpty) ListTile(title: Text(l.noMarks)),
               for (final mark in marks)
-                ListTile(
-                  title: Text(
-                    '${l.lessonWord(mark.wordId)} · ${mistakeLabel(l, mark.type)}',
-                  ),
-                  subtitle: mark.note == null ? null : Text(mark.note!),
-                  onTap: () => openPage(data, mark.wordId),
+                wordTile(
+                  data,
+                  mark.wordId,
+                  detail: mistakeLabel(l, mark.type),
+                  note: mark.note,
                 ),
             ],
           );
@@ -342,8 +405,8 @@ class _ProfileState extends State<ProfileScreen> {
       heading(l.taskHistory),
     for (final task in data.tasks.where((t) => t.status != TaskStatus.set))
       ListTile(
-        title: Text(taskKindLabel(l, task.kind)),
-        subtitle: Text('${task.fromWord} – ${task.toWord}'),
+        title: Text(rangeReference(l, task.fromWord, task.toWord)),
+        subtitle: Text(taskKindLabel(l, task.kind)),
         trailing: Text(task.status == TaskStatus.done ? l.done : l.needsRepeat),
         onTap: () => openPage(data, task.fromWord, endWord: task.toWord),
       ),
@@ -354,20 +417,12 @@ class _ProfileState extends State<ProfileScreen> {
     final teacher = widget.role == UserRole.teacher;
     return [
       heading(l.profileDetails),
-      Text(
-        [
-          switch (student.track) {
-            StudentTrack.reading => l.reading,
-            StudentTrack.hifz => l.hifz,
-            StudentTrack.both => l.both,
-          },
-          switch (student.mushafLayout) {
-            MushafLayout.madani15 => l.madani15,
-            MushafLayout.indopak15 => l.indopak15,
-            MushafLayout.indopak13 => l.indopak13,
-          },
-        ].join(' · '),
-      ),
+      if (!widget.teacherWorkspace) Text(trackLabel(student.track)),
+      Text(switch (student.mushafLayout) {
+        MushafLayout.madani15 => l.madani15,
+        MushafLayout.indopak15 => l.indopak15,
+        MushafLayout.indopak13 => l.indopak13,
+      }, style: Theme.of(context).textTheme.bodySmall),
       for (final person in data.contacts)
         ListTile(
           contentPadding: EdgeInsets.zero,

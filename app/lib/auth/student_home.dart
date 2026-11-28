@@ -1,36 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/avatars.dart';
 import '../core/reading_timer.dart';
 import '../core/theme.dart';
+import '../data/schedule.dart';
 import '../l10n/app_localizations.dart';
 import '../lesson/lesson_launcher.dart';
 import '../models/models.dart';
 import '../quran/printed_art.dart';
 import '../quran/quran_page.dart';
 import '../quran/reader_screen.dart';
+import '../quran/references.dart';
 
-String chapterTitle(AppLocalizations l, String id) {
-  final number = int.parse(id.split(':').first);
-  return QuranData.surahs.where((s) => s.number == number).firstOrNull?.name ??
-      l.familySurah(number);
-}
-
-(String, String) taskPassage(AppLocalizations l, StudentTask task) {
-  final from = task.fromWord.split(':'), to = task.toWord.split(':');
-  final first = chapterTitle(l, task.fromWord);
-  if (from.first != to.first) {
-    return (
-      l.familyPassages(first, chapterTitle(l, task.toWord)),
-      l.homeAyahs('${from[0]}:${from[1]}–${to[0]}:${to[1]}'),
-    );
-  }
-  return (
-    first,
-    l.homeAyahs(from[1] == to[1] ? from[1] : '${from[1]}–${to[1]}'),
-  );
-}
+(String, String) taskPassage(AppLocalizations l, StudentTask task) =>
+    passageParts(l, task.fromWord, task.toWord);
 
 Future<void> openReading(
   BuildContext context,
@@ -197,7 +182,7 @@ class _StudentHomeState extends State<StudentHome> {
                   .where((row) => row['role'] == 'teacher')
                   .map((row) => row['full_name'] as String)
                   .toList();
-              return IdleLesson(teachers: names);
+              return IdleLesson(studentId: widget.student.id, teachers: names);
             },
           ),
         ),
@@ -313,8 +298,11 @@ class PracticeWords extends StatelessWidget {
                               clipBehavior: Clip.antiAlias,
                               child: Semantics(
                                 label: word == null
-                                    ? id
-                                    : l.quranWordLabel(word.text, id),
+                                    ? verseReference(l, id)
+                                    : l.quranWordLabel(
+                                        word.text,
+                                        verseReference(l, id),
+                                      ),
                                 button: true,
                                 child: InkWell(
                                   onTap: () =>
@@ -346,12 +334,23 @@ class PracticeWords extends StatelessWidget {
   }
 }
 
-class IdleLesson extends StatelessWidget {
-  const IdleLesson({super.key, this.teachers = const []});
+class IdleLesson extends ConsumerWidget {
+  const IdleLesson({
+    super.key,
+    required this.studentId,
+    this.teachers = const [],
+  });
+  final String studentId;
   final List<String> teachers;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context)!;
+    final next = ref.watch(nextLessonProvider(studentId));
+    final when = switch (next) {
+      AsyncData(value: final at?) => lessonTimeLabel(context, at),
+      AsyncData() => l.homeNoLessonTime,
+      _ => null,
+    };
     return Card(
       margin: EdgeInsets.zero,
       child: ListTile(
@@ -363,7 +362,7 @@ class IdleLesson extends StatelessWidget {
             ? TeacherAvatar(name: teachers.first, size: 48)
             : const Icon(LucideIcons.clock),
         title: Text(l.homeNextLesson),
-        subtitle: Text([l.homeNoLessonTime, ...teachers].join(' · ')),
+        subtitle: Text([?when, ...teachers].join(' · ')),
       ),
     );
   }

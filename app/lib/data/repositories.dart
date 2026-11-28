@@ -59,6 +59,35 @@ class PlatformRepositories {
   Future<List<ParentMessage>> messagesForStudent(String studentId) =>
       _forStudent('parent_messages', studentId, ParentMessage.fromJson);
 
+  /// Each pupil's earliest appointment that has not become a call yet, from
+  /// the start of today (local time) onwards. An appointment earlier today
+  /// that has not started still counts as today's lesson. Row policy
+  /// `visible_scheduled_lessons` lets the pupil, a parent and the teacher read
+  /// these rows.
+  Future<Map<String, DateTime>> nextLessons(
+    List<String> studentIds, {
+    DateTime? now,
+  }) async {
+    if (studentIds.isEmpty) return {};
+    final clock = now ?? DateTime.now();
+    final today = DateTime(clock.year, clock.month, clock.day);
+    final rows = await _client
+        .from('scheduled_lessons')
+        .select('student_id,scheduled_at')
+        .inFilter('student_id', studentIds)
+        .isFilter('session_id', null)
+        .gte('scheduled_at', today.toUtc().toIso8601String())
+        .order('scheduled_at');
+    final next = <String, DateTime>{};
+    for (final row in rows) {
+      next.putIfAbsent(
+        row['student_id'] as String,
+        () => DateTime.parse(row['scheduled_at'] as String),
+      );
+    }
+    return next;
+  }
+
   Future<List<JoinRequest>> requestsForParent(String parentId) async {
     final rows = await _client
         .from('join_requests')

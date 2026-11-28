@@ -4,6 +4,7 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../profile/profile_labels.dart';
 import '../quran/quran_data.dart';
+import '../quran/references.dart';
 
 String taskLabel(AppLocalizations l, TaskKind kind) => switch (kind) {
   TaskKind.reading => l.reading,
@@ -164,7 +165,7 @@ class _WrapState extends State<WrapUpSheet> {
               ),
             for (final task in widget.tasks) ...[
               Text(
-                '${taskLabel(l, task.kind)} · ${l.lessonRangeValue(task.fromWord, task.toWord)}',
+                '${taskLabel(l, task.kind)} · ${rangeReference(l, task.fromWord, task.toWord)}',
               ),
               Wrap(
                 spacing: 8,

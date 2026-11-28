@@ -37,8 +37,12 @@ String _intlLocale(BuildContext context) =>
 
 /// Weekday, day and short month, e.g. "Sat 28 Nov" in English. Other
 /// languages use their own order and names for the same fields.
-String localDay(BuildContext context, DateTime value) {
-  final locale = _intlLocale(context);
+String localDay(BuildContext context, DateTime value) =>
+    dayIn(_intlLocale(context), value);
+
+/// [localDay] for a language code chosen outside the widget tree, such as
+/// the language of a parent update.
+String dayIn(String locale, DateTime value) {
   final format = locale.startsWith('en')
       ? DateFormat('EEE d MMM', locale)
       : DateFormat.MMMEd(locale);

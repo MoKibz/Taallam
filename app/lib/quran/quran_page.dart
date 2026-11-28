@@ -6,6 +6,7 @@ import 'foundation_page.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import 'quran_data.dart';
+import 'references.dart';
 export '../models/models.dart' show MushafLayout;
 export 'quran_data.dart' show QuranData, QuranSurah, QuranWord, PrintedPage;
 
@@ -139,7 +140,10 @@ class _QuranPageState extends State<QuranPage> {
                       Positioned.fromRect(
                         rect: scaled(hits[word.id]!),
                         child: Semantics(
-                          label: labels.quranWordLabel(word.text, word.id),
+                          label: labels.quranWordLabel(
+                            word.text,
+                            verseReference(labels, word.id),
+                          ),
                           button: true,
                           child: GestureDetector(
                             key: ValueKey('quran-word-${word.id}'),

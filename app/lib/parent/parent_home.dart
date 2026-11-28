@@ -57,7 +57,7 @@ class _ParentHomeState extends State<ParentHome> {
         IncomingLessonBanner(
           studentId: widget.student.id,
           role: UserRole.parent,
-          idle: const IdleLesson(),
+          idle: IdleLesson(studentId: widget.student.id),
         ),
         const SizedBox(height: MadrasaSpace.xl),
         Text(l.homeLastSix, style: label),

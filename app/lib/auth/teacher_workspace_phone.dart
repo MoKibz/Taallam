@@ -127,6 +127,13 @@ extension _TeacherPhone on _TeacherState {
           s.mode == LessonMode.online &&
           DateUtils.isSameDay(s.startedAt.toLocal(), today),
     );
+    final booked = next == null ? null : d.nextLessons[next.id];
+    final appointmentsToday = [
+      for (final e in d.nextLessons.entries)
+        if (DateUtils.isSameDay(e.value.toLocal(), today)) e,
+    ]..sort((a, b) => a.value.compareTo(b.value));
+    final upcoming = d.nextLessons.entries.toList()
+      ..sort((a, b) => a.value.compareTo(b.value));
     final others = <String, StudentTask>{};
     for (final task in d.tasks) {
       final deadline = task.dueDate;
@@ -136,6 +143,8 @@ extension _TeacherPhone on _TeacherState {
         others.putIfAbsent(task.studentId, () => task);
       }
     }
+    final callsToday =
+        wide && (currentCalls.isNotEmpty || appointmentsToday.isNotEmpty);
     String lastSummary(LessonSession row) {
       final from = row.fromWord, to = row.toWord;
       return [
@@ -185,18 +194,27 @@ extension _TeacherPhone on _TeacherState {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               heroIdentity(next, taskFor(d, next)),
+              if (booked != null && live == null) ...[
+                const SizedBox(height: 16),
+                muted(
+                  '${l.homeNextLesson} · ${lessonTimeLabel(context, booked)}',
+                ),
+              ],
               if (last != null) ...[
                 const SizedBox(height: 16),
                 muted('${l.twLast} · ${lastSummary(last)}'),
               ],
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(flex: 3, child: callButton(next)),
-                  const SizedBox(width: 8),
-                  Expanded(flex: 2, child: personButton(next)),
-                ],
-              ),
+              if (live != null)
+                returnButton(next)
+              else
+                Row(
+                  children: [
+                    Expanded(flex: 3, child: callButton(next)),
+                    const SizedBox(width: 8),
+                    Expanded(flex: 2, child: personButton(next)),
+                  ],
+                ),
             ],
           ),
         )
@@ -204,10 +222,12 @@ extension _TeacherPhone on _TeacherState {
         LayoutBuilder(
           builder: (context, space) {
             final identity = heroIdentity(next, trackName(next.track));
-            final actions = Wrap(
-              spacing: 8,
-              children: [personButton(next), callButton(next)],
-            );
+            final actions = live != null
+                ? returnButton(next)
+                : Wrap(
+                    spacing: 8,
+                    children: [personButton(next), callButton(next)],
+                  );
             return space.maxWidth < 440
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -224,6 +244,8 @@ extension _TeacherPhone on _TeacherState {
         const SizedBox(height: 8),
         const Divider(),
         property(l.twTask, Text(taskFor(d, next))),
+        if (booked != null && live == null)
+          property(l.homeNextLesson, Text(lessonTimeLabel(context, booked))),
         if (last != null) property(l.twLast, Text(lastSummary(last))),
         if (repeated != null)
           property(
@@ -235,8 +257,9 @@ extension _TeacherPhone on _TeacherState {
                 spacing: 8,
                 children: [
                   RecordWord(wordId: repeated, layout: next.mushafLayout),
+                  Text(verseReference(l, repeated)),
                   Text(
-                    l.wordInLessons(repeated, flag!['example_count'] as int),
+                    l.wordInLessons(flag!['example_count'] as int),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
@@ -244,16 +267,34 @@ extension _TeacherPhone on _TeacherState {
             ),
           ),
       ],
-      label(wide && currentCalls.isNotEmpty ? l.twTodayCalls : l.twLater),
-      if (wide && currentCalls.isNotEmpty) ...[
+      label(callsToday ? l.twTodayCalls : l.twLater),
+      if (callsToday) ...[
         for (final session in currentCalls)
           if (pupil(session.studentId) case final s?)
             queueRow(
               s,
               localTime(context, session.startedAt),
-              attendanceLabel(l, session.attendance),
+              taskFor(d, s),
+              status: session.endedAt == null
+                  ? l.lessonActive
+                  : attendanceLabel(l, session.attendance),
+              live: live,
             ),
-      ] else if (others.isNotEmpty)
+        for (final e in appointmentsToday)
+          if (pupil(e.key) case final s?)
+            queueRow(s, localTime(context, e.value), taskFor(d, s), live: live),
+      ] else if (!wide && upcoming.isNotEmpty)
+        block([
+          for (final e in upcoming)
+            if (pupil(e.key) case final s?)
+              queueRow(
+                s,
+                null,
+                [lessonTimeLabel(context, e.value), taskFor(d, s)].join(' · '),
+                live: live,
+              ),
+        ])
+      else if (others.isNotEmpty)
         block([
           for (final t in others.values)
             if (pupil(t.studentId) case final s?)
@@ -264,6 +305,7 @@ extension _TeacherPhone on _TeacherState {
                   taskLabel(t),
                   if (t.dueDate != null) l.dueBy(localDay(context, t.dueDate!)),
                 ].join(' · '),
+                live: live,
               ),
         ])
       else
@@ -280,11 +322,10 @@ extension _TeacherPhone on _TeacherState {
               studentRow(
                 s,
                 [
-                  if (f['example_word'] != null)
-                    l.wordInLessons(
-                      f['example_word'] as String,
-                      f['example_count'] as int,
-                    ),
+                  if (f['example_word'] != null) ...[
+                    verseReference(l, f['example_word'] as String),
+                    l.wordInLessons(f['example_count'] as int),
+                  ],
                   if (f['missed_lesson'] == true) l.missedLesson,
                   if (f['repeat_tasks'] == true) l.repeatTasks,
                 ].join(' · '),
@@ -367,6 +408,13 @@ extension _TeacherPhone on _TeacherState {
       ],
     ),
   );
+
+  /// Calling opens the running lesson again; there is only one at a time.
+  Widget returnButton(Student s) => FilledButton.icon(
+    onPressed: () => startTeacherLesson(context, s, online: true),
+    icon: const Icon(LucideIcons.bookOpen, size: 18),
+    label: Text(l.lessonReturn),
+  );
   Widget callButton(Student s) => FilledButton.icon(
     onPressed: () => startTeacherLesson(context, s, online: true),
     icon: const Icon(LucideIcons.phone, size: 18),
@@ -398,21 +446,51 @@ extension _TeacherPhone on _TeacherState {
       const Divider(),
     ],
   );
-  Widget queueRow(Student s, String? time, String subtitle) => Column(
+
+  /// While a lesson runs, only that pupil's row can open it again; other
+  /// rows cannot start a second call.
+  Widget queueRow(
+    Student s,
+    String? time,
+    String subtitle, {
+    String? status,
+    LessonSession? live,
+  }) => Column(
     children: [
       ListTile(
         contentPadding: EdgeInsets.symmetric(horizontal: wide ? 0 : 12),
-        leading: time == null ? PupilAvatar(student: s, size: 32) : Text(time),
+        leading: time == null
+            ? PupilAvatar(student: s, size: 32)
+            : Text(
+                time,
+                style: const TextStyle(fontFeatures: MadrasaType.figures),
+              ),
         title: Text(s.fullName),
         subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-        trailing: IconButton.filledTonal(
-          tooltip: l.lessonCall,
-          style: IconButton.styleFrom(
-            backgroundColor: context.colors.surface2,
-            foregroundColor: context.colors.ink,
-          ),
-          icon: const Icon(LucideIcons.phone, size: 18),
-          onPressed: () => startTeacherLesson(context, s, online: true),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (status != null) ...[
+              Text(status, style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(width: MadrasaSpace.sm),
+            ],
+            IconButton.filledTonal(
+              tooltip: live?.studentId == s.id ? l.lessonReturn : l.lessonCall,
+              style: IconButton.styleFrom(
+                backgroundColor: context.colors.surface2,
+                foregroundColor: context.colors.ink,
+              ),
+              icon: Icon(
+                live?.studentId == s.id
+                    ? LucideIcons.bookOpen
+                    : LucideIcons.phone,
+                size: 18,
+              ),
+              onPressed: live == null || live.studentId == s.id
+                  ? () => startTeacherLesson(context, s, online: true)
+                  : null,
+            ),
+          ],
         ),
         onTap: () => select(s),
       ),

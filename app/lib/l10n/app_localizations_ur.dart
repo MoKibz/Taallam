@@ -12,7 +12,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get demoChooseAccount => 'ڈیمو اکاؤنٹ منتخب کریں';
 
   @override
-  String get demoRoleError => 'اکاؤنٹ نہیں کھل سکا۔ دوبارہ کوشش کرنے کے لیے ٹیپ کریں۔';
+  String get demoRoleError =>
+      'اکاؤنٹ نہیں کھل سکا۔ دوبارہ کوشش کرنے کے لیے ٹیپ کریں۔';
 
   @override
   String get title => 'Madrasa';
@@ -45,13 +46,15 @@ class AppLocalizationsUr extends AppLocalizations {
   String get signOut => 'Sign out';
 
   @override
-  String get signInFailed => 'Sign-in failed. Check your details and try again.';
+  String get signInFailed =>
+      'Sign-in failed. Check your details and try again.';
 
   @override
   String get wrongApp => 'Open the other Madrasa app to use this account.';
 
   @override
-  String get missingConfig => 'Set the Supabase connection in the app environment and rebuild.';
+  String get missingConfig =>
+      'Set the Supabase connection in the app environment and rebuild.';
 
   @override
   String get pupils => 'My pupils';
@@ -225,7 +228,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get lessonUnavailable => 'Couldn’t save this change. Try again.';
 
   @override
-  String get lessonMediaError => 'Call media is unavailable. Check device permissions and try again.';
+  String get lessonMediaError =>
+      'Call media is unavailable. Check device permissions and try again.';
 
   @override
   String get lessonConnecting => 'Connecting the call…';
@@ -252,11 +256,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get lessonJoinError => 'Couldn’t open the lesson.';
-
-  @override
-  String lessonRangeValue(String start, String end) {
-    return '$start to $end';
-  }
 
   @override
   String get lessonTaskKind => 'Task type';
@@ -379,8 +378,14 @@ class AppLocalizationsUr extends AppLocalizations {
   String get noOtherTeachers => 'No other teachers available';
 
   @override
-  String wordInLessons(String word, int count) {
-    return 'Word $word in $count lessons';
+  String wordInLessons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count lessons',
+      one: 'In 1 lesson',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -391,11 +396,6 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String pageNumber(int number) {
     return 'Page $number';
-  }
-
-  @override
-  String fromAyah(String reference) {
-    return 'Ayah $reference';
   }
 
   @override
@@ -467,11 +467,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get itemLabel => 'Learning item';
 
   @override
-  String lessonWord(String word) {
-    return 'Word $word';
-  }
-
-  @override
   String get notesOrItems => 'Notes and learning items';
 
   @override
@@ -503,13 +498,16 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get quranMeaningUnavailable => 'An English meaning for this word is unavailable in this edition.';
+  String get quranMeaningUnavailable =>
+      'An English meaning for this word is unavailable in this edition.';
 
   @override
-  String get quranPageUnavailable => 'This page is outside the installed selection.';
+  String get quranPageUnavailable =>
+      'This page is outside the installed selection.';
 
   @override
-  String get quranLayoutUnavailable => 'This layout is unavailable in the installed edition.';
+  String get quranLayoutUnavailable =>
+      'This layout is unavailable in the installed edition.';
 
   @override
   String get quranClose => 'Close';
@@ -518,7 +516,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get quranTextHidden => 'Text hidden';
 
   @override
-  String get quranTranslationCredit => 'Translation by Talal Itani, ClearQuran.com';
+  String get quranTranslationCredit =>
+      'Translation by Talal Itani, ClearQuran.com';
 
   @override
   String get quranZoomIn => 'Enlarge page';
@@ -562,10 +561,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get country => 'Country code';
 
   @override
-  String get consentBody => 'سبق میں آپ کے بچے کی صرف آواز سنائی دیتی ہے۔ کیمرے پر صرف استاد نظر آتے ہیں۔ آپ خاموشی سے کسی بھی سبق کو دیکھ اور سن سکتے ہیں، ہر نشان اور نوٹ دیکھ سکتے ہیں اور کسی بھی وقت اسباق بند کر سکتے ہیں۔ اس آزمائشی پروگرام میں اسباق ریکارڈ نہیں ہوتے۔ مستقبل میں کوئی ریکارڈنگ ہوئی تو اسے 48 گھنٹے بعد حذف کر دیا جائے گا۔';
+  String get consentBody =>
+      'سبق میں آپ کے بچے کی صرف آواز سنائی دیتی ہے۔ کیمرے پر صرف استاد نظر آتے ہیں۔ آپ خاموشی سے کسی بھی سبق کو دیکھ اور سن سکتے ہیں، ہر نشان اور نوٹ دیکھ سکتے ہیں اور کسی بھی وقت اسباق بند کر سکتے ہیں۔ اس آزمائشی پروگرام میں اسباق ریکارڈ نہیں ہوتے۔ مستقبل میں کوئی ریکارڈنگ ہوئی تو اسے 48 گھنٹے بعد حذف کر دیا جائے گا۔';
 
   @override
-  String get consentAccept => 'میں بچے کا سرپرست ہوں اور اسباق کے ان انتظامات سے متفق ہوں۔';
+  String get consentAccept =>
+      'میں بچے کا سرپرست ہوں اور اسباق کے ان انتظامات سے متفق ہوں۔';
 
   @override
   String get inviteCode => 'Invitation code';
@@ -598,13 +599,16 @@ class AppLocalizationsUr extends AppLocalizations {
   String get close => 'Close';
 
   @override
-  String get inviteInstructions => 'Share this private invitation with the named recipient. They can create an account with that email, then enter this code.';
+  String get inviteInstructions =>
+      'Share this private invitation with the named recipient. They can create an account with that email, then enter this code.';
 
   @override
-  String get deviceInstructions => 'Enter this code on the child’s sign-in screen within ten minutes.';
+  String get deviceInstructions =>
+      'Enter this code on the child’s sign-in screen within ten minutes.';
 
   @override
-  String get failedAction => 'Couldn’t complete this action. Check the details and try again.';
+  String get failedAction =>
+      'Couldn’t complete this action. Check the details and try again.';
 
   @override
   String get reader => 'Quran reader';
@@ -664,7 +668,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get familyStop => 'سننا بند کریں';
 
   @override
-  String get familyVoiceUnavailable => 'اس آلے پر اس زبان کی آواز دستیاب نہیں ہے۔';
+  String get familyVoiceUnavailable =>
+      'اس آلے پر اس زبان کی آواز دستیاب نہیں ہے۔';
 
   @override
   String familyFallback(String language) {
@@ -672,13 +677,16 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get familyUnsupported => 'گھر والوں کی پسندیدہ زبان میں ابھی نمونہ موجود نہیں ہے۔ انگریزی پیغام کا جائزہ لیں۔';
+  String get familyUnsupported =>
+      'گھر والوں کی پسندیدہ زبان میں ابھی نمونہ موجود نہیں ہے۔ انگریزی پیغام کا جائزہ لیں۔';
 
   @override
-  String get familyPreviewWarning => 'یہ صرف نمونہ ہے۔ یہ زبان جاننے والے استاد دونوں پیغامات اپنے الفاظ میں لکھ کر بھیجنے سے پہلے ان کی تصدیق کر سکتے ہیں۔';
+  String get familyPreviewWarning =>
+      'یہ صرف نمونہ ہے۔ یہ زبان جاننے والے استاد دونوں پیغامات اپنے الفاظ میں لکھ کر بھیجنے سے پہلے ان کی تصدیق کر سکتے ہیں۔';
 
   @override
-  String get familyConfirmWording => 'مجھے اس زبان پر عبور ہے اور میں نے دونوں پیغامات کی جانچ کی ہے۔';
+  String get familyConfirmWording =>
+      'مجھے اس زبان پر عبور ہے اور میں نے دونوں پیغامات کی جانچ کی ہے۔';
 
   @override
   String get familyEnglish => 'انگریزی';
@@ -768,11 +776,6 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String familyExactRange(String passage, String first, String last) {
-    return '$passage ($first–$last)';
-  }
-
-  @override
   String familySurah(int number) {
     return 'سورت $number';
   }
@@ -805,7 +808,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get replacingTeacher => 'Current teacher';
 
   @override
-  String get confirmTransfer => 'I agree to end this assignment and share the existing learning record with the invited teacher.';
+  String get confirmTransfer =>
+      'I agree to end this assignment and share the existing learning record with the invited teacher.';
 
   @override
   String get joinFamily => 'Create a family account';
@@ -814,7 +818,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get readOnly => 'Open Quran';
 
   @override
-  String get lessonHeardTasks => 'Grade the parts heard today. Leave the others open.';
+  String get lessonHeardTasks =>
+      'Grade the parts heard today. Leave the others open.';
 
   @override
   String get lessonExtraRevision => 'Also set revision';
@@ -823,10 +828,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get lessonNextTasks => 'Next tasks';
 
   @override
-  String get demoInvitation => 'Enter your invitation to open the Madrasa demo.';
+  String get demoInvitation =>
+      'Enter your invitation to open the Madrasa demo.';
 
   @override
-  String get demoInviteError => 'Could not open the demo. Check the invitation and your connection.';
+  String get demoInviteError =>
+      'Could not open the demo. Check the invitation and your connection.';
 
   @override
   String get manageTeachers => 'Manage teachers';
@@ -835,10 +842,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get stopLessons => 'Stop lessons with this teacher';
 
   @override
-  String get stopLessonsDetail => 'Any lesson with this teacher will end. They will lose access to your child’s record. Your family will keep all progress and can choose another teacher later.';
+  String get stopLessonsDetail =>
+      'Any lesson with this teacher will end. They will lose access to your child’s record. Your family will keep all progress and can choose another teacher later.';
 
   @override
-  String get shareWithTeacher => 'I agree to share this pupil’s existing learning record with the invited teacher.';
+  String get shareWithTeacher =>
+      'I agree to share this pupil’s existing learning record with the invited teacher.';
 
   @override
   String get twStudents => 'طلبہ';
@@ -1043,4 +1052,136 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get twUpNext => 'اگلا طالب علم';
+
+  @override
+  String rangeAcrossSurahs(
+    String firstSurah,
+    String firstAyah,
+    String lastSurah,
+    String lastAyah,
+  ) {
+    return '$firstSurah $firstAyah – $lastSurah $lastAyah';
+  }
+
+  @override
+  String updateRead(String student, String passage, String when) {
+    return '$student read $passage $when.';
+  }
+
+  @override
+  String updateCame(String student, String when) {
+    return '$student came to the lesson $when.';
+  }
+
+  @override
+  String updateLateRead(String student, String when, String passage) {
+    return '$student came late $when and read $passage.';
+  }
+
+  @override
+  String updateLate(String student, String when) {
+    return '$student came late to the lesson $when.';
+  }
+
+  @override
+  String updateAbsent(String student, String when) {
+    return '$student missed the lesson $when.';
+  }
+
+  @override
+  String get updateToday => 'today';
+
+  @override
+  String updateOnDay(String day) {
+    return 'on $day';
+  }
+
+  @override
+  String get updateNoMistakes => 'No mistakes were marked.';
+
+  @override
+  String updateMistakes(int count, String focus) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mistakes to go over, mostly $focus.',
+      one: 'One mistake to go over: $focus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updateFocus(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'tajweed': 'tajweed',
+      'pronunciation': 'pronunciation',
+      'forgot': 'remembering the words',
+      'wrongWord': 'reading the right word',
+      'stop': 'where to stop and start',
+      'other': '$type',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String updateAnd(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String updateNext(String kind, String passage) {
+    return 'Next $kind: $passage.';
+  }
+
+  @override
+  String updateNextBy(String kind, String passage, String day) {
+    return 'Next $kind: $passage, by $day.';
+  }
+
+  @override
+  String updateSimpleCame(String student) {
+    return '$student came today.';
+  }
+
+  @override
+  String updateSimpleCameOn(String student, String day) {
+    return '$student came on $day.';
+  }
+
+  @override
+  String updateSimpleLate(String student) {
+    return '$student came late.';
+  }
+
+  @override
+  String updateSimpleAbsent(String student) {
+    return '$student missed the lesson.';
+  }
+
+  @override
+  String updateSimpleRead(String passage) {
+    return 'Read $passage.';
+  }
+
+  @override
+  String updateSimpleMistakes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mistakes to go over.',
+      one: '1 mistake to go over.',
+      zero: 'No mistakes.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updateSimpleNext(String passage) {
+    return 'Next: $passage.';
+  }
+
+  @override
+  String updateSimpleBy(String day) {
+    return 'By $day.';
+  }
 }
