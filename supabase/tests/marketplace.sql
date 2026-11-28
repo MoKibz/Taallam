@@ -14,7 +14,7 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000101","role":"authenticated"}';
 select public.publish_madrasa_listing('Fictional lessons',1250,'GBP',true);
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000108","role":"authenticated"}';
-select pg_temp.verify(pg_temp.refused($q$select * from public.browse_madrasas(pg_temp.id(201))$q$),'enrolled pupil cannot browse');
+select pg_temp.verify((select count(*)=1 from public.browse_madrasas(pg_temp.id(201))),'family of enrolled pupil can browse');
 select pg_temp.verify(pg_temp.refused($q$select * from public.marketplace_listings$q$),'direct listings blocked');
 select pg_temp.verify(pg_temp.refused($q$select public.request_marketplace_join(pg_temp.id(201),pg_temp.id(1))$q$),'enrolled pupil cannot join');
 select pg_temp.verify(pg_temp.refused($q$select public.accept_transfer_invite('fictional-transfer-bypass',pg_temp.id(201),pg_temp.id(301))$q$),'transfer invitation cannot bypass open enrolment');
@@ -26,9 +26,9 @@ select pg_temp.verify(pg_temp.refused($q$select public.write_marketplace_review(
 select public.write_marketplace_review(pg_temp.id(201),pg_temp.id(1),5,'Fictional experience');
 select pg_temp.verify((select count(*)=1 from public.marketplace_reviews_for(:'new_pupil',pg_temp.id(1))),'verified review visible to eligible pupil');
 select public.request_enrolment_leave(pg_temp.id(201));
-select pg_temp.verify(pg_temp.refused($q$select * from public.browse_madrasas(pg_temp.id(201))$q$),'pending leave blocks browsing');
+select pg_temp.verify((select count(*)=1 from public.browse_madrasas(pg_temp.id(201))),'pending leave permits browsing');
 select public.stop_student_lessons(pg_temp.id(201));
-select pg_temp.verify(pg_temp.refused($q$select * from public.browse_madrasas(pg_temp.id(201))$q$),'safety stop does not close enrolment');
+select pg_temp.verify((select count(*)=1 from public.browse_madrasas(pg_temp.id(201))),'safety stop permits browsing');
 select pg_temp.verify((select count(*)=8 from public.marks where student_id=pg_temp.id(201)),'guardian keeps pupil history after stop');
 select id as enrolment from public.enrolments where student_id=pg_temp.id(201) and status='leave_requested' \gset
 select pg_temp.verify(pg_temp.refused(format('select public.support_confirm_enrolment_leave(%L)', :'enrolment')),'support route unavailable to parent');
@@ -43,7 +43,7 @@ set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000102","r
 select public.review_marketplace_request(:'request',pg_temp.id(102),true);
 select pg_temp.verify((select count(*)=8 from public.marks where student_id=pg_temp.id(201)),'re-enrolment preserves history');
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000108","role":"authenticated"}';
-select pg_temp.verify(pg_temp.refused($q$select * from public.browse_madrasas(pg_temp.id(201))$q$),'re-enrolled pupil cannot browse');
+select pg_temp.verify((select count(*)=1 from public.browse_madrasas(pg_temp.id(201))),'re-family of enrolled pupil can browse');
 select pg_temp.verify((select count(*)=1 from public.browse_madrasas(:'new_pupil')),'eligibility is per pupil');
 select pg_temp.verify((select count(*)=1 from public.teacher_choices((select id from public.assignments where student_id=pg_temp.id(201) and ended_at is null)) where teacher_id=pg_temp.id(103)),'parent can choose a teacher in the same organisation');
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000101","role":"authenticated"}';

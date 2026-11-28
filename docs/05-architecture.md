@@ -183,3 +183,7 @@ Updated wrap-up clients include `homework_instruction` (text or null) in the aut
 ### Managing provider profiles
 
 `my_provider_profile()` returns one editable profile with publishing status, verification and unique view count, including defaults for a new profile. Madrasa admins and individual providers can use it. `save_provider_profile(p_description,p_rate_minor,p_currency,p_lesson_details,p_qualifications,p_video_url,p_published)` saves or publishes that profile using the caller's organisation. Only a service-role operator can call `set_individual_provider_approval(p_org,p_teacher,p_qualifications,p_approved)` after checking the named teacher's qualifications. Revocation unpublishes the profile.
+
+`browse_provider_profiles()` lists both provider types for a signed-in pupil or parent, including families already enrolled. It requires no pupil ID. `provider_profile_reviews(p_org)` returns only rating, body and creation time. Opening the detail page calls `record_provider_view(p_org)`, which counts an account once per provider. Staff access their own editor separately. Legacy school browsing RPCs share the family audience.
+
+`request_marketplace_join(p_student,p_org)` remains a guardian action and requires an available pupil. Staff continue to use `review_marketplace_request`; acceptance rechecks publication, consent, pupil availability and the approved individual teacher before creating the assignment. The stop and confirmed-departure procedures remain available.
