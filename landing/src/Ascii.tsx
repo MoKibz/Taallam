@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { usePrefersReducedMotion } from './bits';
 
-// Plain symbols only, lightest to heaviest. Never letters, so nothing here can read as text.
-const RAMP = ' .,:;~!+*=#%@';
+// Single Arabic letters, lightest to heaviest, with the Arabic zero as a point and the Arabic star.
+// Each one is drawn alone in its own cell, so letters never join into words. No Quran text, no words,
+// and none of the marks used in a mushaf: the choice of letter comes only from how dark the cell is.
+const RAMP = [' ', '٠', 'ا', 'ر', 'د', 'و', 'ل', 'ء', '٭', 'ح', 'ع', 'س', 'ض'];
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const hash = (x: number, y: number) => {
@@ -10,14 +12,14 @@ const hash = (x: number, y: number) => {
   return s - Math.floor(s);
 };
 
-const CW = 7.2, CH = 12.5; // cell size in CSS pixels
+const CW = 11, CH = 15; // cell size in CSS pixels
 const N = RAMP.length;
 const frac = (x: number) => x - Math.floor(x);
 const tri = (x: number) => Math.abs(2 * frac(x) - 1);
 
 /** A scatter of small stars: how dense the symbol in this cell is, or 0 for empty sky. */
 function starAt(c: number, r: number): number {
-  if (hash(c, r) <= 0.986) return 0;
+  if (hash(c, r) <= 0.978) return 0;
   const kind = hash(r + 31, c + 17);
   return kind > 0.72 ? 0.67 : kind > 0.4 ? 0.58 : 0.12; // a star, a small cross, or a far point
 }
@@ -59,7 +61,7 @@ function stillValue(px: number, py: number, c: number, r: number): number {
 }
 
 /**
- * A night sky over mountains, drawn in plain symbols, with stars falling onto the peaks. Decorative: hidden from assistive technology.
+ * A night sky over mountains, drawn in single Arabic letters, with stars falling onto the peaks. Decorative: hidden from assistive technology.
  *
  * Kept cheap on purpose. The scene itself is drawn once. Only the few things that move (falling stars
  * and twinkles) are redrawn, and only in the handful of cells they touch.
@@ -97,11 +99,12 @@ export function Ascii() {
       sheet.height = sh;
       const g = sheet.getContext('2d')!;
       g.fillStyle = getComputedStyle(canvas).color;
-      g.font = `${12 * dpr}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-      g.textBaseline = 'top';
+      g.font = `${12.5 * dpr}px 'Geeza Pro', 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif`;
+      g.textBaseline = 'middle';
+      g.textAlign = 'center';
       for (let i = 1; i < N; i++) {
         g.globalAlpha = 0.45 + 0.55 * (i / (N - 1));
-        g.fillText(RAMP[i], i * sw, 0);
+        g.fillText(RAMP[i], i * sw + sw / 2, sh * 0.46);
       }
 
       still.width = canvas.width;
