@@ -6,7 +6,8 @@ import 'package:uuid/uuid.dart';
 /// Only foreground time on a visible reading route contributes to the pupil's log.
 class ReadingTimer extends StatefulWidget {
   final Widget child;
-  const ReadingTimer({super.key, required this.child});
+  final bool visible;
+  const ReadingTimer({super.key, required this.child, this.visible = true});
   @override
   State<ReadingTimer> createState() => _ReadingTimerState();
 }
@@ -35,7 +36,10 @@ class _ReadingTimerState extends State<ReadingTimer>
 
   void check() {
     if (!mounted) return;
-    final visible = foreground && (ModalRoute.of(context)?.isCurrent ?? false);
+    final visible =
+        widget.visible &&
+        foreground &&
+        (ModalRoute.of(context)?.isCurrent ?? false);
     if (visible) {
       send(recording ? 'tick' : 'start');
     } else if (recording) {
@@ -50,6 +54,12 @@ class _ReadingTimerState extends State<ReadingTimer>
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => check());
     clock = Timer.periodic(const Duration(seconds: 20), (_) => check());
+  }
+
+  @override
+  void didUpdateWidget(ReadingTimer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.visible != oldWidget.visible) check();
   }
 
   @override

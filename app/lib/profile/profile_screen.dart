@@ -1,4 +1,5 @@
 import '../core/side_notice.dart';
+import '../l10n/teacher_tools_strings.dart';
 import '../core/reading_timer.dart';
 import '../core/avatars.dart';
 import '../hifz/hifz_lesson_parts.dart';
@@ -26,9 +27,13 @@ class ProfileScreen extends StatefulWidget {
     this.teacherWorkspace = false,
     this.embedded = false,
     this.onAssignmentChanged,
+    this.onSettings,
+    this.revision = 0,
     this.onCall,
     this.onStartInPerson,
   });
+  final VoidCallback? onSettings;
+  final int revision;
   final Student student;
   final UserRole role;
   final VoidCallback? onCall, onStartInPerson, onAssignmentChanged;
@@ -44,6 +49,12 @@ class _ProfileState extends State<ProfileScreen> {
   Future<StudentProgress> load() async {
     await QuranData.load();
     return StudentProgress.load(client, widget.student.id);
+  }
+
+  @override
+  void didUpdateWidget(ProfileScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.revision != widget.revision) progress = load();
   }
 
   void refresh() => setState(() {
@@ -151,7 +162,16 @@ class _ProfileState extends State<ProfileScreen> {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
+          automaticallyImplyLeading: widget.onSettings == null,
           title: Text(widget.student.fullName),
+          actions: [
+            if (widget.onSettings != null)
+              IconButton(
+                tooltip: TeacherToolsStrings.of(context).settings,
+                icon: const Icon(LucideIcons.settings),
+                onPressed: widget.onSettings,
+              ),
+          ],
           bottom: TabBar(
             isScrollable: true,
             tabs: [
