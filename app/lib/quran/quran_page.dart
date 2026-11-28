@@ -7,6 +7,9 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/theme.dart';
+import '../l10n/meaning_strings.dart';
+import '../l10n/word_letter_strings.dart';
+import 'word_letters.dart';
 import 'printed_art.dart';
 import 'foundation_page.dart';
 import '../l10n/app_localizations.dart';
@@ -312,7 +315,7 @@ class _QuranPageState extends State<QuranPage> {
                           builder: (context, value, child) =>
                               Opacity(opacity: value, child: child),
                           child: DecoratedBox(
-                            decoration: _highlight(
+                            decoration: quranHighlightDecoration(
                               context,
                               widget.highlights[word.id],
                             ),
@@ -464,12 +467,13 @@ class _QuranPageState extends State<QuranPage> {
                                       ),
                                     ),
                                   )
-                                : _WordMeaning(
+                                : QuranWordMeaning(
                                     key: ValueKey((
                                       selection.first.id,
                                       selection.last.id,
                                     )),
                                     words: selection,
+                                    layout: widget.layout,
                                     onClose: _dismissMeaning,
                                   ),
                           ),
@@ -532,19 +536,26 @@ class _MeaningPosition extends SingleChildLayoutDelegate {
       visible != old.visible;
 }
 
-class _WordMeaning extends StatefulWidget {
-  const _WordMeaning({super.key, required this.words, required this.onClose});
+class QuranWordMeaning extends StatefulWidget {
+  const QuranWordMeaning({
+    super.key,
+    required this.words,
+    this.layout = MushafLayout.madani15,
+    required this.onClose,
+  });
   final List<QuranWord> words;
+  final MushafLayout layout;
   final VoidCallback onClose;
 
   @override
-  State<_WordMeaning> createState() => _WordMeaningState();
+  State<QuranWordMeaning> createState() => _QuranWordMeaningState();
 }
 
-class _WordMeaningState extends State<_WordMeaning> {
-  late final Future<Map> meanings = _load();
+class _QuranWordMeaningState extends State<QuranWordMeaning> {
+  late final source = _load();
+  late bool fullVerses = widget.words.length > 1;
 
-  Future<Map> _load() async {
+  Future<({Map meanings, Map verses})> _load() async {
     final pages = widget.words
         .map((w) => QuranData.pageOf(w.id, MushafLayout.madani15))
         .toSet();
@@ -552,7 +563,10 @@ class _WordMeaningState extends State<_WordMeaning> {
       for (final p in pages)
         if (p > 0) FoundationPage.read(p),
     ]);
-    return {for (final response in data) ...?response['meanings'] as Map?};
+    return (
+      meanings: {for (final r in data) ...?r['meanings'] as Map?},
+      verses: {for (final r in data) ...?r['translations'] as Map?},
+    );
   }
 
   @override
@@ -608,6 +622,22 @@ class _WordMeaningState extends State<_WordMeaning> {
                             ),
                           ),
                         ),
+                        if (words.length == 1)
+                          IconButton(
+                            tooltip: readerSelectLetters(context),
+                            icon: const Icon(
+                              LucideIcons.textCursorInput,
+                              size: 18,
+                            ),
+                            onPressed: () => showWordLetters(
+                              context,
+                              words.single.text,
+                              fontFamily:
+                                  widget.layout == MushafLayout.indopak15
+                                  ? QuranData.indopakFontFamily
+                                  : null,
+                            ),
+                          ),
                         IconButton(
                           tooltip: labels.quranClose,
                           icon: const Icon(LucideIcons.x, size: 17),
@@ -615,14 +645,67 @@ class _WordMeaningState extends State<_WordMeaning> {
                         ),
                       ],
                     ),
-                    FutureBuilder<Map>(
+                    Wrap(
+                      spacing: 6,
+                      children: [
+                        for (final verses in [false, true])
+                          ChoiceChip(
+                            label: Text(
+                              verses
+                                  ? meaningLabels(context).verses
+                                  : meaningLabels(context).words,
+                            ),
+                            selected: fullVerses == verses,
+                            showCheckmark: false,
+                            onSelected: (_) =>
+                                setState(() => fullVerses = verses),
+                          ),
+                      ],
+                    ),
+                    FutureBuilder(
                       key: ValueKey((words.first.id, words.last.id)),
-                      future: meanings,
+                      future: source,
                       builder: (context, snapshot) {
+                        if (fullVerses) {
+                          final verses = words
+                              .map((word) => word.verse)
+                              .toSet();
+                          final remote = snapshot.data?.verses ?? const {};
+                          final complete = verses.every(
+                            (verse) => remote[verse] is String,
+                          );
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (final verse in verses) ...[
+                                Text(
+                                  labels.quranVerseLabel(verse),
+                                  style: type.labelMedium,
+                                ),
+                                Text(
+                                  complete
+                                      ? remote[verse] as String
+                                      : QuranData.translationForVerse(verse),
+                                  textDirection: TextDirection.ltr,
+                                  style: type.bodyLarge?.copyWith(
+                                    fontSize: 18,
+                                    height: 1.5,
+                                  ),
+                                ),
+                              ],
+                              Text(
+                                complete
+                                    ? 'Quran Foundation · Saheeh International'
+                                    : labels.quranTranslationCredit,
+                                style: type.labelSmall,
+                              ),
+                            ],
+                          );
+                        }
                         if (!snapshot.hasData) {
                           return const LinearProgressIndicator(minHeight: 2);
                         }
-                        final meanings = snapshot.requireData;
+                        final meanings = snapshot.requireData.meanings;
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -675,7 +758,10 @@ class _WordMeaningState extends State<_WordMeaning> {
   }
 }
 
-BoxDecoration _highlight(BuildContext context, WordHighlight? style) {
+BoxDecoration quranHighlightDecoration(
+  BuildContext context,
+  WordHighlight? style,
+) {
   final c = context.colors;
   // Range edges are thin bars, so only mistakes are boxed. The printed page
   // is always right-to-left: the range starts on the right edge of its first
