@@ -6,69 +6,147 @@ import '../core/theme.dart';
 import '../l10n/app_localizations.dart';
 
 /// The video leaves the tree immediately. Only the incoming surface animates.
-class TeacherCameraTile extends StatelessWidget {
+class TeacherCameraTile extends StatefulWidget {
   const TeacherCameraTile({super.key, required this.video, required this.wide});
   final Widget? video;
   final bool wide;
 
   @override
-  Widget build(BuildContext context) {
-    final child =
-        video ??
-        Semantics(
-          label: AppLocalizations.of(context)!.lessonCameraOff,
-          image: true,
-          child: Center(
-            child: Icon(
-              LucideIcons.videoOff,
-              size: wide ? 36 : 24,
-              color: context.colors.callForeground,
-            ),
-          ),
-        );
-    if (MediaQuery.disableAnimationsOf(context)) return child;
-    return TweenAnimationBuilder<double>(
-      key: ValueKey(video != null),
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOut,
-      tween: Tween(begin: 0, end: 1),
-      builder: (context, progress, surface) => CustomPaint(
-        foregroundPainter: progress >= 1
-            ? null
-            : _CameraMotion(
-                phase: video == null ? 1 - progress : progress,
-                color: context.colors.callForeground,
-              ),
-        child: Opacity(opacity: 0.15 + 0.85 * progress, child: surface),
-      ),
-      child: child,
-    );
-  }
+  State<TeacherCameraTile> createState() => _TeacherCameraTileState();
 }
 
-class _CameraMotion extends CustomPainter {
-  const _CameraMotion({required this.phase, required this.color});
-  final double phase;
-  final Color color;
+class _TeacherCameraTileState extends State<TeacherCameraTile>
+    with SingleTickerProviderStateMixin {
+  late final motion = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 650),
+    value: widget.video == null ? 0 : 1,
+  );
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final centre = size.center(Offset.zero);
-    final radius = math.min(size.shortestSide * 0.34, 34.0);
-    final brush = Paint();
-    for (var i = 0; i < 8; i++) {
-      final t = (phase * 1.45 - i * 0.055).clamp(0.0, 1.0);
-      final alpha = math.sin(math.pi * t);
-      if (alpha < 0.01) continue;
-      brush.color = color.withValues(alpha: alpha * 0.9);
-      final x = centre.dx + radius * (0.23 + t * 1.55);
-      final y =
-          centre.dy + radius * (0.32 - 0.7 * math.sin(math.pi * t) - 0.5 * t);
-      canvas.drawCircle(Offset(x, y), 1.1 + alpha, brush);
+  void didUpdateWidget(TeacherCameraTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if ((oldWidget.video == null) == (widget.video == null)) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      motion.value = widget.video == null ? 0 : 1;
+    } else if (widget.video == null) {
+      motion.reverse();
+    } else {
+      motion.forward();
     }
   }
 
   @override
-  bool shouldRepaint(_CameraMotion oldDelegate) =>
-      phase != oldDelegate.phase || color != oldDelegate.color;
+  void dispose() {
+    motion.dispose();
+    super.dispose();
+  }
+
+  Widget offIcon(BuildContext context) => Semantics(
+    image: true,
+    label: AppLocalizations.of(context)!.lessonCameraOff,
+    child: Center(
+      child: Icon(
+        LucideIcons.videoOff,
+        size: widget.wide ? 36 : 24,
+        color: context.colors.callForeground,
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final video = widget.video;
+    if (MediaQuery.disableAnimationsOf(context))
+      return video ?? offIcon(context);
+    return AnimatedBuilder(
+      animation: motion,
+      child: video,
+      builder: (context, live) {
+        final phase = Curves.easeInOutCubic.transform(motion.value);
+        if (phase == 0 && live == null) return offIcon(context);
+        if (phase == 1 && live != null) return live;
+        return ClipRect(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (live == null) offIcon(context),
+              ClipPath(
+                clipper: _CameraEdge(phase),
+                child:
+                    live ??
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            colors.callBackground,
+                            Color.alphaBlend(
+                              colors.callForeground.withValues(alpha: .18),
+                              colors.callBackground,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+              ),
+              IgnorePointer(
+                child: CustomPaint(
+                  painter: _Dust(phase, colors.callForeground),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+// A diagonal edge travels to the physical right on mute and retraces on resume.
+double _edge(Size size, double y, double phase) =>
+    size.width *
+    (1.15 - phase * 1.3 - .30 * (y / math.max(size.height, 1) - .5));
+
+class _CameraEdge extends CustomClipper<Path> {
+  const _CameraEdge(this.phase);
+  final double phase;
+  @override
+  Path getClip(Size size) => Path()
+    ..moveTo(_edge(size, 0, phase), 0)
+    ..lineTo(size.width, 0)
+    ..lineTo(size.width, size.height)
+    ..lineTo(_edge(size, size.height, phase), size.height)
+    ..close();
+  @override
+  bool shouldReclip(_CameraEdge old) => old.phase != phase;
+}
+
+class _Dust extends CustomPainter {
+  const _Dust(this.phase, this.color);
+  final double phase;
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final intensity = math.sin(math.pi * phase);
+    final brush = Paint();
+    for (var i = 0; i < 65; i++) {
+      final seed = (i * .618034) % 1;
+      final y =
+          size.height * ((i + .5) / 65) -
+          math.sin(seed * 6 + phase * 5) * 4 * intensity;
+      final x =
+          _edge(size, y, phase) -
+          seed * math.min(60, size.width * .24) * intensity;
+      brush.color = color.withValues(
+        alpha: intensity * (.12 + .65 * (1 - seed)),
+      );
+      canvas.drawCircle(Offset(x, y), .6 + (1 - seed) * 1.2, brush);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Dust old) => old.phase != phase || old.color != color;
 }
