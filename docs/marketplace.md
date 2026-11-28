@@ -44,3 +44,11 @@ A consenting guardian with a confirmed email can create or update a review throu
 The demo includes Al-Noor Madrasa with two named programmes and a fictional guardian review, and Ustadh Bilal with a checked individual profile. Ahmed's parent can browse for the whole family and use Safa, his unenrolled sibling, for the request walkthrough. Ahmed stays enrolled for the separate call demonstration.
 
 After applying the local migrations, run `scripts/seed_marketplace_demo.sh` to add these fixtures to a running seeded local demo. It preserves provider edits, reviews, lesson history and existing requests. A clean database reset loads them with the normal seed.
+
+## Showcase data, ratings and live refresh
+
+`scripts/seed_marketplace_showcase.sh` adds four more fictional providers (Dar Al-Huda Institute, Bayt Al-Quran Academy, Ustadha Khadija, Ustadh Hamza), three more programmes and 27 fictional reviews from eight fictional families to a running local demo. It is separate from the normal seed, so a clean reset and the SQL tests still see two providers. It can be run again safely. These reviews are inserted directly and do not come from recorded attendance, so do not describe them as verified.
+
+The family directory shows each provider's average rating and review count, read with one `provider_profile_reviews` call per provider. Families can filter by provider kind and track and sort by rating, review count, price or name. A profile shows the average, a bar for each rating and the reviews as cards. Reviews carry no name.
+
+The directory, an open profile and a family's request status refresh themselves every few seconds through the existing calls, with no new backend contract. The staff request queue already refreshed every ten seconds. A small Live badge pulses each time fresh data arrives.
