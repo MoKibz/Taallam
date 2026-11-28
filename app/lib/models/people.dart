@@ -50,6 +50,7 @@ final class Student {
   Student.fromJson(Map<String, dynamic> row)
     : id = row['id'] as String,
       profileId = row['profile_id'] as String?,
+      picture = row['picture'] as String? ?? 'car',
       fullName = row['full_name'] as String,
       track = _enum(StudentTrack.values, row['track'] as String),
       mushafLayout = _enum(MushafLayout.values, row['mushaf_layout'] as String),
@@ -58,6 +59,7 @@ final class Student {
 
   final String id;
   final String? profileId;
+  final String picture;
   final String fullName;
   final StudentTrack track;
   final MushafLayout mushafLayout;

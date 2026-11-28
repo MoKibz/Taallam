@@ -55,11 +55,11 @@ insert into public.profiles (id, full_name, role, language, org_id)
 select pg_temp.demo_id(n), full_name, role, language, pg_temp.demo_id(org)
 from demo_accounts;
 
-insert into public.students (id, profile_id, full_name, track, mushaf_layout, home_org_id)
+insert into public.students (id, profile_id, full_name, track, mushaf_layout, picture, home_org_id)
 values
-  (pg_temp.demo_id(201), pg_temp.demo_id(105), 'Ahmed', 'reading', 'madani15', pg_temp.demo_id(1)),
-  (pg_temp.demo_id(202), pg_temp.demo_id(106), 'Maryam', 'hifz',   'madani15', pg_temp.demo_id(1)),
-  (pg_temp.demo_id(203), pg_temp.demo_id(107), 'Zayd', 'reading',  'madani15', pg_temp.demo_id(1));
+  (pg_temp.demo_id(201), pg_temp.demo_id(105), 'Ahmed', 'reading', 'madani15', 'car', pg_temp.demo_id(1)),
+  (pg_temp.demo_id(202), pg_temp.demo_id(106), 'Maryam', 'hifz',   'madani15', 'kite', pg_temp.demo_id(1)),
+  (pg_temp.demo_id(203), pg_temp.demo_id(107), 'Zayd', 'reading',  'madani15', 'rocket', pg_temp.demo_id(1));
 
 insert into public.guardians (student_id, parent_id, consent_at)
 select pg_temp.demo_id(201 + n), pg_temp.demo_id(108 + n), now() - interval '29 days'

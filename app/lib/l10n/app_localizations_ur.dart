@@ -117,10 +117,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get back => 'Back';
 
   @override
-  String get lessonCall => 'Call student';
+  String get lessonCall => 'کال کریں';
 
   @override
-  String get lessonInPerson => 'Start in-person lesson';
+  String get lessonInPerson => 'بالمشافہ';
 
   @override
   String get lessonOnlineTitle => 'Live lesson';
@@ -141,7 +141,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get lessonRejoin => 'Rejoin lesson';
 
   @override
-  String get lessonListen => 'Listen in';
+  String get lessonListen => 'سنیں';
 
   @override
   String get lessonRange => 'Set reading range';
@@ -177,13 +177,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get lessonNote => 'Optional note';
 
   @override
-  String get lessonSaveMark => 'Save mark';
+  String get lessonSaveMark => 'نشان لگائیں';
 
   @override
-  String get lessonWrap => 'Wrap up';
+  String get lessonWrap => 'ختم کریں';
 
   @override
-  String get lessonFinish => 'End lesson';
+  String get lessonFinish => 'ختم کریں';
 
   @override
   String get lessonHide => 'Hide text on student’s screen';
@@ -649,7 +649,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get familySimple => 'آسان پیغام';
 
   @override
-  String get familyApprove => 'منظور کریں اور بھیجیں';
+  String get familyApprove => 'منظور کریں';
 
   @override
   String get familyVoice => 'پیغام سنیں';
@@ -833,4 +833,196 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get shareWithTeacher => 'I agree to share this pupil’s existing learning record with the invited teacher.';
+
+  @override
+  String get twStudents => 'طلبہ';
+
+  @override
+  String get twClasses => 'جماعتیں';
+
+  @override
+  String get twCalls => 'کالیں';
+
+  @override
+  String get twUpdates => 'تازہ اطلاعات';
+
+  @override
+  String get twLater => 'بعد میں';
+
+  @override
+  String get twNeeds => 'آپ کی توجہ درکار ہے';
+
+  @override
+  String get twReady => 'سبق کے لیے تیار';
+
+  @override
+  String get twUnscheduled => 'سبق کا وقت مقرر نہیں ہے';
+
+  @override
+  String get twTrackGroups => 'تعلیمی شعبے کے مطابق';
+
+  @override
+  String get twSearch => 'طلبہ تلاش کریں';
+
+  @override
+  String get twNoMatch => 'کوئی طالب علم نہیں ملا';
+
+  @override
+  String get twTasks => 'باقی کام';
+
+  @override
+  String get twLast => 'پچھلا سبق';
+
+  @override
+  String get twDrafts => 'مسودے';
+
+  @override
+  String get twSent => 'بھیجی گئی';
+
+  @override
+  String get twPastCalls => 'حالیہ کالیں';
+
+  @override
+  String get twMore => 'مزید';
+
+  @override
+  String get twClassRoster => 'طلبہ کی فہرست';
+
+  @override
+  String get twTodayCalls => 'آج کی کالیں';
+
+  @override
+  String get lessonNotNow => 'ابھی نہیں';
+
+  @override
+  String get lessonMute => 'مائیک بند کریں';
+
+  @override
+  String get lessonUnmute => 'مائیک کھولیں';
+
+  @override
+  String get lessonCamera => 'کیمرہ';
+
+  @override
+  String get lessonCameraOff => 'کیمرہ بند ہے';
+
+  @override
+  String get lessonLeave => 'نکلیں';
+
+  @override
+  String get lessonWorkspace => 'کام کی جگہ';
+
+  @override
+  String get lessonReturn => 'سبق پر واپس جائیں';
+
+  @override
+  String lessonHideFrom(String name) {
+    return '$name سے چھپائیں';
+  }
+
+  @override
+  String lessonHiddenFrom(String name) {
+    return '$name سے چھپا ہوا ہے';
+  }
+
+  @override
+  String lessonMarkCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نشان',
+      one: 'ایک نشان',
+      zero: 'کوئی نشان نہیں',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lessonComingBack => 'دہرائے جانے والے الفاظ';
+
+  @override
+  String get lessonRangeTitle => 'حدود';
+
+  @override
+  String get lessonCallNow => 'ابھی سبق جاری ہے';
+
+  @override
+  String get lessonReconnecting => 'دوبارہ رابطہ ہو رہا ہے…';
+
+  @override
+  String get lessonMarksTitle => 'نشان';
+
+  @override
+  String get lessonTools => 'سبق کے اوزار';
+
+  @override
+  String get lessonAddNote => 'نوٹ شامل کریں';
+
+  @override
+  String get choosePicture => 'تصویر منتخب کریں';
+
+  @override
+  String get pictureCar => 'گاڑی';
+
+  @override
+  String get pictureRocket => 'راکٹ';
+
+  @override
+  String get pictureKite => 'پتنگ';
+
+  @override
+  String get pictureBoat => 'کشتی';
+
+  @override
+  String get pictureBall => 'گیند';
+
+  @override
+  String get picturePlane => 'ہوائی جہاز';
+
+  @override
+  String get pictureBike => 'سائیکل';
+
+  @override
+  String get homeRead => 'پڑھیں';
+
+  @override
+  String get homeGoOver => 'دہرائیں';
+
+  @override
+  String get homeNoLessonTime => 'کوئی سبق طے نہیں ہے';
+
+  @override
+  String get homeFinished => 'سبق ختم ہوا';
+
+  @override
+  String get homeLastSix => 'پچھلے چھ اسباق';
+
+  @override
+  String get homeFull => 'مکمل';
+
+  @override
+  String get homeSimple => 'آسان';
+
+  @override
+  String get homeListen => 'سنیں';
+
+  @override
+  String homeAyahs(String range) {
+    return 'آیت $range';
+  }
+
+  @override
+  String get homeReadAlready => 'پڑھ لیا';
+
+  @override
+  String get homeOptions => 'اختیارات';
+
+  @override
+  String get homeNextLesson => 'اگلا سبق';
+
+  @override
+  String get homeNoLessons => 'ابھی کوئی سبق نہیں ہوا';
+
+  @override
+  String get twToday => 'آج';
 }

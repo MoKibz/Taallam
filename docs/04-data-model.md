@@ -47,6 +47,7 @@ The student profile. **Everything about progress hangs off this row, not off a t
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid pk | |
+| picture | text | Pupil-selected icon. One of car (default), rocket, kite, boat, ball, plane or bike. Only the pupil can change it. |
 | profile_id | uuid null | The student's own login, once they have one |
 | full_name | text | |
 | track | text | `reading`, `hifz` or `both` |

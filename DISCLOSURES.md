@@ -16,7 +16,7 @@ Hackathon rule: teams must disclose prior work and public libraries. Add a row w
 | PostgreSQL | Student records and access policies | PostgreSQL Licence |
 | intl | Localised formatting | BSD-3-Clause |
 | flutter_lints | Static checks | BSD-3-Clause |
-| Material Icons | Interface controls | Apache-2.0 |
+| Material Icons | Interface controls, teacher silhouette and six of the seven pupil pictures. The kite is drawn in Flutter for this app. | Apache-2.0 |
 | Colima, Lima, Docker CLI | Isolated local backend environment | MIT (Colima), Apache-2.0 (Lima and Docker CLI) |
 
 Package versions and transitive dependencies are recorded in the application lockfile. The seed accounts and their records were created for this demo.

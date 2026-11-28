@@ -117,10 +117,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get back => 'Back';
 
   @override
-  String get lessonCall => 'Call student';
+  String get lessonCall => 'اتصل';
 
   @override
-  String get lessonInPerson => 'Start in-person lesson';
+  String get lessonInPerson => 'حضوري';
 
   @override
   String get lessonOnlineTitle => 'Live lesson';
@@ -141,7 +141,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lessonRejoin => 'Rejoin lesson';
 
   @override
-  String get lessonListen => 'Listen in';
+  String get lessonListen => 'استمع';
 
   @override
   String get lessonRange => 'Set reading range';
@@ -177,13 +177,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lessonNote => 'Optional note';
 
   @override
-  String get lessonSaveMark => 'Save mark';
+  String get lessonSaveMark => 'تحديد';
 
   @override
-  String get lessonWrap => 'Wrap up';
+  String get lessonWrap => 'إنهاء';
 
   @override
-  String get lessonFinish => 'End lesson';
+  String get lessonFinish => 'إنهاء';
 
   @override
   String get lessonHide => 'Hide text on student’s screen';
@@ -649,7 +649,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get familySimple => 'النسخة المبسطة';
 
   @override
-  String get familyApprove => 'اعتماد وإرسال';
+  String get familyApprove => 'اعتماد';
 
   @override
   String get familyVoice => 'الاستماع إلى الرسالة';
@@ -833,4 +833,196 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shareWithTeacher => 'I agree to share this pupil’s existing learning record with the invited teacher.';
+
+  @override
+  String get twStudents => 'الطلاب';
+
+  @override
+  String get twClasses => 'الصفوف';
+
+  @override
+  String get twCalls => 'المكالمات';
+
+  @override
+  String get twUpdates => 'التحديثات';
+
+  @override
+  String get twLater => 'لاحقًا';
+
+  @override
+  String get twNeeds => 'يحتاجون إليك';
+
+  @override
+  String get twReady => 'جاهز للتدريس';
+
+  @override
+  String get twUnscheduled => 'لم تُحدّد مواعيد للدروس';
+
+  @override
+  String get twTrackGroups => 'حسب مسار التعلّم';
+
+  @override
+  String get twSearch => 'البحث عن طالب';
+
+  @override
+  String get twNoMatch => 'لا يوجد طلاب مطابقون';
+
+  @override
+  String get twTasks => 'المهام المفتوحة';
+
+  @override
+  String get twLast => 'الدرس السابق';
+
+  @override
+  String get twDrafts => 'المسودات';
+
+  @override
+  String get twSent => 'المرسلة';
+
+  @override
+  String get twPastCalls => 'المكالمات الأخيرة';
+
+  @override
+  String get twMore => 'المزيد';
+
+  @override
+  String get twClassRoster => 'قائمة الطلاب';
+
+  @override
+  String get twTodayCalls => 'مكالمات اليوم';
+
+  @override
+  String get lessonNotNow => 'ليس الآن';
+
+  @override
+  String get lessonMute => 'كتم الصوت';
+
+  @override
+  String get lessonUnmute => 'تشغيل الصوت';
+
+  @override
+  String get lessonCamera => 'الكاميرا';
+
+  @override
+  String get lessonCameraOff => 'الكاميرا متوقفة';
+
+  @override
+  String get lessonLeave => 'مغادرة';
+
+  @override
+  String get lessonWorkspace => 'مساحة العمل';
+
+  @override
+  String get lessonReturn => 'العودة إلى الدرس';
+
+  @override
+  String lessonHideFrom(String name) {
+    return 'إخفاء النص عن $name';
+  }
+
+  @override
+  String lessonHiddenFrom(String name) {
+    return 'النص مخفي عن $name';
+  }
+
+  @override
+  String lessonMarkCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count علامات',
+      one: 'علامة واحدة',
+      zero: 'لا علامات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lessonComingBack => 'كلمات متكررة';
+
+  @override
+  String get lessonRangeTitle => 'النطاق';
+
+  @override
+  String get lessonCallNow => 'في درس الآن';
+
+  @override
+  String get lessonReconnecting => 'جارٍ إعادة الاتصال…';
+
+  @override
+  String get lessonMarksTitle => 'العلامات';
+
+  @override
+  String get lessonTools => 'أدوات الدرس';
+
+  @override
+  String get lessonAddNote => 'إضافة ملاحظة';
+
+  @override
+  String get choosePicture => 'اختر صورة';
+
+  @override
+  String get pictureCar => 'سيارة';
+
+  @override
+  String get pictureRocket => 'صاروخ';
+
+  @override
+  String get pictureKite => 'طائرة ورقية';
+
+  @override
+  String get pictureBoat => 'قارب';
+
+  @override
+  String get pictureBall => 'كرة';
+
+  @override
+  String get picturePlane => 'طائرة';
+
+  @override
+  String get pictureBike => 'دراجة';
+
+  @override
+  String get homeRead => 'اقرأ';
+
+  @override
+  String get homeGoOver => 'مراجعة';
+
+  @override
+  String get homeNoLessonTime => 'لا يوجد درس مجدول';
+
+  @override
+  String get homeFinished => 'انتهى الدرس';
+
+  @override
+  String get homeLastSix => 'آخر ستة دروس';
+
+  @override
+  String get homeFull => 'كامل';
+
+  @override
+  String get homeSimple => 'مبسّط';
+
+  @override
+  String get homeListen => 'استمع';
+
+  @override
+  String homeAyahs(String range) {
+    return 'الآيات $range';
+  }
+
+  @override
+  String get homeReadAlready => 'تمت القراءة';
+
+  @override
+  String get homeOptions => 'خيارات';
+
+  @override
+  String get homeNextLesson => 'الدرس القادم';
+
+  @override
+  String get homeNoLessons => 'لا توجد دروس بعد';
+
+  @override
+  String get twToday => 'اليوم';
 }

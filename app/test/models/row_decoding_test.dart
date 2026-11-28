@@ -37,6 +37,7 @@ void main() {
     expect(student.track, StudentTrack.both);
     expect(student.mushafLayout, MushafLayout.madani15);
     expect(student.profileId, isNull);
+    expect(student.picture, 'car');
   });
 
   test('consent and assignment rows retain active and pending states', () {

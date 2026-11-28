@@ -316,13 +316,13 @@ abstract class AppLocalizations {
   /// No description provided for @lessonCall.
   ///
   /// In en, this message translates to:
-  /// **'Call student'**
+  /// **'Call'**
   String get lessonCall;
 
   /// No description provided for @lessonInPerson.
   ///
   /// In en, this message translates to:
-  /// **'Start in-person lesson'**
+  /// **'In person'**
   String get lessonInPerson;
 
   /// No description provided for @lessonOnlineTitle.
@@ -364,7 +364,7 @@ abstract class AppLocalizations {
   /// No description provided for @lessonListen.
   ///
   /// In en, this message translates to:
-  /// **'Listen in'**
+  /// **'Listen'**
   String get lessonListen;
 
   /// No description provided for @lessonRange.
@@ -436,19 +436,19 @@ abstract class AppLocalizations {
   /// No description provided for @lessonSaveMark.
   ///
   /// In en, this message translates to:
-  /// **'Save mark'**
+  /// **'Mark'**
   String get lessonSaveMark;
 
   /// No description provided for @lessonWrap.
   ///
   /// In en, this message translates to:
-  /// **'Wrap up'**
+  /// **'Finish'**
   String get lessonWrap;
 
   /// No description provided for @lessonFinish.
   ///
   /// In en, this message translates to:
-  /// **'End lesson'**
+  /// **'Finish'**
   String get lessonFinish;
 
   /// No description provided for @lessonHide.
@@ -1324,7 +1324,7 @@ abstract class AppLocalizations {
   /// No description provided for @familyApprove.
   ///
   /// In en, this message translates to:
-  /// **'Approve and send'**
+  /// **'Approve'**
   String get familyApprove;
 
   /// No description provided for @familyVoice.
@@ -1632,6 +1632,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I agree to share this pupil’s existing learning record with the invited teacher.'**
   String get shareWithTeacher;
+
+  /// No description provided for @twStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'Students'**
+  String get twStudents;
+
+  /// No description provided for @twClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes'**
+  String get twClasses;
+
+  /// No description provided for @twCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls'**
+  String get twCalls;
+
+  /// No description provided for @twUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get twUpdates;
+
+  /// No description provided for @twLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get twLater;
+
+  /// No description provided for @twNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you'**
+  String get twNeeds;
+
+  /// No description provided for @twReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to teach'**
+  String get twReady;
+
+  /// No description provided for @twUnscheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'No lesson times set'**
+  String get twUnscheduled;
+
+  /// No description provided for @twTrackGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'By learning track'**
+  String get twTrackGroups;
+
+  /// No description provided for @twSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search students'**
+  String get twSearch;
+
+  /// No description provided for @twNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching students'**
+  String get twNoMatch;
+
+  /// No description provided for @twTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Open tasks'**
+  String get twTasks;
+
+  /// No description provided for @twLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last lesson'**
+  String get twLast;
+
+  /// No description provided for @twDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts'**
+  String get twDrafts;
+
+  /// No description provided for @twSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get twSent;
+
+  /// No description provided for @twPastCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent calls'**
+  String get twPastCalls;
+
+  /// No description provided for @twMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get twMore;
+
+  /// No description provided for @twClassRoster.
+  ///
+  /// In en, this message translates to:
+  /// **'Roster'**
+  String get twClassRoster;
+
+  /// No description provided for @twTodayCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls today'**
+  String get twTodayCalls;
+
+  /// No description provided for @lessonNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get lessonNotNow;
+
+  /// No description provided for @lessonMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get lessonMute;
+
+  /// No description provided for @lessonUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get lessonUnmute;
+
+  /// No description provided for @lessonCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get lessonCamera;
+
+  /// No description provided for @lessonCameraOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera off'**
+  String get lessonCameraOff;
+
+  /// No description provided for @lessonLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get lessonLeave;
+
+  /// No description provided for @lessonWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace'**
+  String get lessonWorkspace;
+
+  /// No description provided for @lessonReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to lesson'**
+  String get lessonReturn;
+
+  /// No description provided for @lessonHideFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from {name}'**
+  String lessonHideFrom(String name);
+
+  /// No description provided for @lessonHiddenFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden from {name}'**
+  String lessonHiddenFrom(String name);
+
+  /// No description provided for @lessonMarkCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No marks} =1{1 mark} other{{count} marks}}'**
+  String lessonMarkCount(int count);
+
+  /// No description provided for @lessonComingBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming back'**
+  String get lessonComingBack;
+
+  /// No description provided for @lessonRangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Range'**
+  String get lessonRangeTitle;
+
+  /// No description provided for @lessonCallNow.
+  ///
+  /// In en, this message translates to:
+  /// **'In a lesson now'**
+  String get lessonCallNow;
+
+  /// No description provided for @lessonReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get lessonReconnecting;
+
+  /// No description provided for @lessonMarksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks'**
+  String get lessonMarksTitle;
+
+  /// No description provided for @lessonTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson tools'**
+  String get lessonTools;
+
+  /// No description provided for @lessonAddNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add note'**
+  String get lessonAddNote;
+
+  /// No description provided for @choosePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose picture'**
+  String get choosePicture;
+
+  /// No description provided for @pictureCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Car'**
+  String get pictureCar;
+
+  /// No description provided for @pictureRocket.
+  ///
+  /// In en, this message translates to:
+  /// **'Rocket'**
+  String get pictureRocket;
+
+  /// No description provided for @pictureKite.
+  ///
+  /// In en, this message translates to:
+  /// **'Kite'**
+  String get pictureKite;
+
+  /// No description provided for @pictureBoat.
+  ///
+  /// In en, this message translates to:
+  /// **'Boat'**
+  String get pictureBoat;
+
+  /// No description provided for @pictureBall.
+  ///
+  /// In en, this message translates to:
+  /// **'Ball'**
+  String get pictureBall;
+
+  /// No description provided for @picturePlane.
+  ///
+  /// In en, this message translates to:
+  /// **'Plane'**
+  String get picturePlane;
+
+  /// No description provided for @pictureBike.
+  ///
+  /// In en, this message translates to:
+  /// **'Bike'**
+  String get pictureBike;
+
+  /// No description provided for @homeRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get homeRead;
+
+  /// No description provided for @homeGoOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Go over'**
+  String get homeGoOver;
+
+  /// No description provided for @homeNoLessonTime.
+  ///
+  /// In en, this message translates to:
+  /// **'No lesson scheduled'**
+  String get homeNoLessonTime;
+
+  /// No description provided for @homeFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get homeFinished;
+
+  /// No description provided for @homeLastSix.
+  ///
+  /// In en, this message translates to:
+  /// **'Last six lessons'**
+  String get homeLastSix;
+
+  /// No description provided for @homeFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get homeFull;
+
+  /// No description provided for @homeSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple'**
+  String get homeSimple;
+
+  /// No description provided for @homeListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get homeListen;
+
+  /// No description provided for @homeAyahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah {range}'**
+  String homeAyahs(String range);
+
+  /// No description provided for @homeReadAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as read'**
+  String get homeReadAlready;
+
+  /// No description provided for @homeOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get homeOptions;
+
+  /// No description provided for @homeNextLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Next lesson'**
+  String get homeNextLesson;
+
+  /// No description provided for @homeNoLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'No lessons yet'**
+  String get homeNoLessons;
+
+  /// No description provided for @twToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get twToday;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

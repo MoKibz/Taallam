@@ -36,15 +36,15 @@
   "history": "Lesson history",
   "noHistory": "No lessons yet",
   "back": "Back",
-  "lessonCall": "Call student",
-  "lessonInPerson": "Start in-person lesson",
+  "lessonCall": "Call",
+  "lessonInPerson": "In person",
   "lessonOnlineTitle": "Live lesson",
   "lessonInPersonTitle": "In-person lesson",
   "lessonIncoming": "Your teacher is calling",
   "lessonActive": "Lesson in progress",
   "lessonAnswer": "Answer",
   "lessonRejoin": "Rejoin lesson",
-  "lessonListen": "Listen in",
+  "lessonListen": "Listen",
   "lessonRange": "Set reading range",
   "lessonTapStart": "Tap the first word",
   "lessonTapEnd": "Tap the last word",
@@ -56,9 +56,9 @@
   "lessonWrongWord": "Wrong or skipped word",
   "lessonStop": "Stopping or starting",
   "lessonNote": "Optional note",
-  "lessonSaveMark": "Save mark",
-  "lessonWrap": "Wrap up",
-  "lessonFinish": "End lesson",
+  "lessonSaveMark": "Mark",
+  "lessonWrap": "Finish",
+  "lessonFinish": "Finish",
   "lessonHide": "Hide text on student’s screen",
   "lessonTextHidden": "Recite from memory",
   "lessonNext": "Next task",
@@ -317,7 +317,7 @@
   "familySent": "Update sent",
   "familyFull": "Full message",
   "familySimple": "Simple version",
-  "familyApprove": "Approve and send",
+  "familyApprove": "Approve",
   "familyVoice": "Read aloud",
   "familyStop": "Stop reading",
   "familyVoiceUnavailable": "A voice for this language is unavailable on this device.",
@@ -491,5 +491,92 @@
   "manageTeachers": "Manage teachers",
   "stopLessons": "Stop lessons with this teacher",
   "stopLessonsDetail": "Any lesson with this teacher will end. They will lose access to your child’s record. Your family will keep all progress and can choose another teacher later.",
-  "shareWithTeacher": "I agree to share this pupil’s existing learning record with the invited teacher."
+  "shareWithTeacher": "I agree to share this pupil’s existing learning record with the invited teacher.",
+  "twStudents": "Students",
+  "twClasses": "Classes",
+  "twCalls": "Calls",
+  "twUpdates": "Updates",
+  "twLater": "Later",
+  "twNeeds": "Needs you",
+  "twReady": "Ready to teach",
+  "twUnscheduled": "No lesson times set",
+  "twTrackGroups": "By learning track",
+  "twSearch": "Search students",
+  "twNoMatch": "No matching students",
+  "twTasks": "Open tasks",
+  "twLast": "Last lesson",
+  "twDrafts": "Drafts",
+  "twSent": "Sent",
+  "twPastCalls": "Recent calls",
+  "twMore": "More",
+  "twClassRoster": "Roster",
+  "twTodayCalls": "Calls today",
+  "lessonNotNow": "Not now",
+  "lessonMute": "Mute",
+  "lessonUnmute": "Unmute",
+  "lessonCamera": "Camera",
+  "lessonCameraOff": "Camera off",
+  "lessonLeave": "Leave",
+  "lessonWorkspace": "Workspace",
+  "lessonReturn": "Back to lesson",
+  "lessonHideFrom": "Hide from {name}",
+  "lessonHiddenFrom": "Hidden from {name}",
+  "lessonMarkCount": "{count, plural, =0{No marks} =1{1 mark} other{{count} marks}}",
+  "lessonComingBack": "Coming back",
+  "lessonRangeTitle": "Range",
+  "lessonCallNow": "In a lesson now",
+  "lessonReconnecting": "Reconnecting…",
+  "lessonMarksTitle": "Marks",
+  "lessonTools": "Lesson tools",
+  "lessonAddNote": "Add note",
+  "@lessonMarkCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@lessonHiddenFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@lessonHideFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "choosePicture": "Choose picture",
+  "pictureCar": "Car",
+  "pictureRocket": "Rocket",
+  "pictureKite": "Kite",
+  "pictureBoat": "Boat",
+  "pictureBall": "Ball",
+  "picturePlane": "Plane",
+  "pictureBike": "Bike",
+  "homeRead": "Read",
+  "homeGoOver": "Go over",
+  "homeNoLessonTime": "No lesson scheduled",
+  "homeFinished": "Finished",
+  "homeLastSix": "Last six lessons",
+  "homeFull": "Full",
+  "homeSimple": "Simple",
+  "homeListen": "Listen",
+  "homeAyahs": "Ayah {range}",
+  "homeReadAlready": "Marked as read",
+  "homeOptions": "Options",
+  "homeNextLesson": "Next lesson",
+  "homeNoLessons": "No lessons yet",
+  "@homeAyahs": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "twToday": "Today"
 }

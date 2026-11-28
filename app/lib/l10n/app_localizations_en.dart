@@ -117,10 +117,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get back => 'Back';
 
   @override
-  String get lessonCall => 'Call student';
+  String get lessonCall => 'Call';
 
   @override
-  String get lessonInPerson => 'Start in-person lesson';
+  String get lessonInPerson => 'In person';
 
   @override
   String get lessonOnlineTitle => 'Live lesson';
@@ -141,7 +141,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lessonRejoin => 'Rejoin lesson';
 
   @override
-  String get lessonListen => 'Listen in';
+  String get lessonListen => 'Listen';
 
   @override
   String get lessonRange => 'Set reading range';
@@ -177,13 +177,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lessonNote => 'Optional note';
 
   @override
-  String get lessonSaveMark => 'Save mark';
+  String get lessonSaveMark => 'Mark';
 
   @override
-  String get lessonWrap => 'Wrap up';
+  String get lessonWrap => 'Finish';
 
   @override
-  String get lessonFinish => 'End lesson';
+  String get lessonFinish => 'Finish';
 
   @override
   String get lessonHide => 'Hide text on student’s screen';
@@ -649,7 +649,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get familySimple => 'Simple version';
 
   @override
-  String get familyApprove => 'Approve and send';
+  String get familyApprove => 'Approve';
 
   @override
   String get familyVoice => 'Read aloud';
@@ -833,4 +833,196 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareWithTeacher => 'I agree to share this pupil’s existing learning record with the invited teacher.';
+
+  @override
+  String get twStudents => 'Students';
+
+  @override
+  String get twClasses => 'Classes';
+
+  @override
+  String get twCalls => 'Calls';
+
+  @override
+  String get twUpdates => 'Updates';
+
+  @override
+  String get twLater => 'Later';
+
+  @override
+  String get twNeeds => 'Needs you';
+
+  @override
+  String get twReady => 'Ready to teach';
+
+  @override
+  String get twUnscheduled => 'No lesson times set';
+
+  @override
+  String get twTrackGroups => 'By learning track';
+
+  @override
+  String get twSearch => 'Search students';
+
+  @override
+  String get twNoMatch => 'No matching students';
+
+  @override
+  String get twTasks => 'Open tasks';
+
+  @override
+  String get twLast => 'Last lesson';
+
+  @override
+  String get twDrafts => 'Drafts';
+
+  @override
+  String get twSent => 'Sent';
+
+  @override
+  String get twPastCalls => 'Recent calls';
+
+  @override
+  String get twMore => 'More';
+
+  @override
+  String get twClassRoster => 'Roster';
+
+  @override
+  String get twTodayCalls => 'Calls today';
+
+  @override
+  String get lessonNotNow => 'Not now';
+
+  @override
+  String get lessonMute => 'Mute';
+
+  @override
+  String get lessonUnmute => 'Unmute';
+
+  @override
+  String get lessonCamera => 'Camera';
+
+  @override
+  String get lessonCameraOff => 'Camera off';
+
+  @override
+  String get lessonLeave => 'Leave';
+
+  @override
+  String get lessonWorkspace => 'Workspace';
+
+  @override
+  String get lessonReturn => 'Back to lesson';
+
+  @override
+  String lessonHideFrom(String name) {
+    return 'Hide from $name';
+  }
+
+  @override
+  String lessonHiddenFrom(String name) {
+    return 'Hidden from $name';
+  }
+
+  @override
+  String lessonMarkCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count marks',
+      one: '1 mark',
+      zero: 'No marks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lessonComingBack => 'Coming back';
+
+  @override
+  String get lessonRangeTitle => 'Range';
+
+  @override
+  String get lessonCallNow => 'In a lesson now';
+
+  @override
+  String get lessonReconnecting => 'Reconnecting…';
+
+  @override
+  String get lessonMarksTitle => 'Marks';
+
+  @override
+  String get lessonTools => 'Lesson tools';
+
+  @override
+  String get lessonAddNote => 'Add note';
+
+  @override
+  String get choosePicture => 'Choose picture';
+
+  @override
+  String get pictureCar => 'Car';
+
+  @override
+  String get pictureRocket => 'Rocket';
+
+  @override
+  String get pictureKite => 'Kite';
+
+  @override
+  String get pictureBoat => 'Boat';
+
+  @override
+  String get pictureBall => 'Ball';
+
+  @override
+  String get picturePlane => 'Plane';
+
+  @override
+  String get pictureBike => 'Bike';
+
+  @override
+  String get homeRead => 'Read';
+
+  @override
+  String get homeGoOver => 'Go over';
+
+  @override
+  String get homeNoLessonTime => 'No lesson scheduled';
+
+  @override
+  String get homeFinished => 'Finished';
+
+  @override
+  String get homeLastSix => 'Last six lessons';
+
+  @override
+  String get homeFull => 'Full';
+
+  @override
+  String get homeSimple => 'Simple';
+
+  @override
+  String get homeListen => 'Listen';
+
+  @override
+  String homeAyahs(String range) {
+    return 'Ayah $range';
+  }
+
+  @override
+  String get homeReadAlready => 'Marked as read';
+
+  @override
+  String get homeOptions => 'Options';
+
+  @override
+  String get homeNextLesson => 'Next lesson';
+
+  @override
+  String get homeNoLessons => 'No lessons yet';
+
+  @override
+  String get twToday => 'Today';
 }
