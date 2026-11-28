@@ -91,3 +91,7 @@ To run alongside another review build, use `MADRASA_REVIEW_PORT=5182 scripts/ui_
 On a Mac, drag across two or more words on the same printed page. On a touch screen, hold the first word, then drag. During a teacher's lesson the nearby menu offers marking and setting the reading range above the English option. Choose a mark and reopen the lesson from a family account to check that each selected word was saved. Tap outside or scroll to dismiss the menu. In personal reading, tap a word for its meaning where the translation source provides one.
 
 A pupil or consenting parent can save a reading edition for that pupil. Open the reader again to check the preference, then start a new lesson. Each participant sees the edition saved with that lesson. Existing lessons keep their original page numbering.
+
+In the reader, open the edition button and choose **Flowing text** to wrap the original words to the available width. Use the size controls for intermediate zoom levels. The right page arrow advances and the left arrow returns. A passage selection offers **Full verses** and **Word by word**. Full verses show the published translations of the verses containing the selection. Word by word shows available glosses for the selected words. The letters action exposes individual source characters, including vowel marks.
+
+Choose **Appearance → Taallam beige** from the teacher settings or family profile options to use the logo palette. **Original · system colours** follows the device's existing light or dark appearance. The choice is saved on that device.
