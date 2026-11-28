@@ -163,10 +163,14 @@ def main():
         "id": live, "teacher_id": new_id, "org_id": current["org_id"], "student_id": pupil_id,
         "mode": "online", "track": "reading",
     })
+    live_ticket = stack.call("/functions/v1/livekit-token", successor, {"session_id": live})
+    require(bool(live_ticket.get("token")), "Active teacher did not receive a room ticket")
     expect_refusal(lambda: stack.rpc(child, "stop_teaching_assignment", p_assignment=current["id"]),
                    {(400, "P0001")})
     stack.rpc(parent, "stop_teaching_assignment", p_assignment=current["id"])
     stack.rpc(parent, "stop_teaching_assignment", p_assignment=current["id"])
+    expect_refusal(lambda: stack.call("/functions/v1/livekit-token", successor, {"session_id": live}),
+                   {(403, "request refused")})
     [closed] = stack.rows(parent, "sessions", "ended_at", id=live)
     require(closed["ended_at"], "Guardian withdrawal must end an open lesson")
     require(stack.rows(successor, "students", "id") == [], "Withdrawn teacher retained pupil access")

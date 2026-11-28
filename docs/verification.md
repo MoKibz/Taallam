@@ -24,3 +24,16 @@ The hosted gate passed 25 checks at the origin and another 25 through Cloudflare
 Have a qualified Quran reader check the edition and printed-word alignment. Obtain permission from a word-gloss publisher before adding English word meanings. Ask fluent Urdu and Arabic readers to review the parent templates. Have the madrasa verify its teaching staff, and agree qualification and safeguarding criteria before admitting independent teachers outside the invited demo.
 
 Rehearse with an adult teacher and guardian on physical phones and a laptop, using actual microphones, camera, loudspeakers and the venue Wi-Fi. The browser and simulator checks used fictional accounts and synthetic media. Restricted-network connectivity, customer billing, store distribution and Windows operation have not been certified.
+
+## Implemented contract changes
+
+| Area | Change |
+|---|---|
+| Identity and pupil ownership | A stable pupil ID is independent of teacher and login. Guardians, assignments and one-use invitations support first registration, device login, transfers, withdrawal and later re-enrolment. Private invitation and reading-clock tables support these flows. |
+| Teaching and attendance | Sessions persist the current page, hidden-text state, join time and attendance. One open lesson per teacher, pupil and mode supports resume. Row-linked marks retain the original word ID. An append-only attendance-edit history records corrections. |
+| Lesson completion | The authenticated end-session endpoint forwards the caller to an idempotent database transaction that grades work, assigns the next tasks, saves notes and prepares a draft. Language is selected from the guardian’s preference. Sending a draft requires teacher approval. |
+| Live controls | Lesson broadcast channels are private. The currently assigned teacher can publish changes. The pupil’s answer records attendance. The parent only subscribes. The call server explicitly creates rooms and a durable close operation terminates media after completion or withdrawal. |
+| Reader | The approved King Fahd Complex printed-page edition and word-position index provide the stable word addresses. The licensed English translation is verse-level. The reader distinguishes unavailable glosses from available translations. |
+| Deployment | Teacher and Family share a Flutter codebase with separate entry points. Native and web invited clients use the same OVH Supabase and LiveKit services. The browser gate and native invitation protect the HTTP and WebSocket routes. |
+
+The [data contract](04-data-model.md), [service and event contract](05-architecture.md) and [numbered migrations](../supabase/migrations/) give the concrete fields, functions and permissions.
