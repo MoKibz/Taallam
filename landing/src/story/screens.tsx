@@ -73,7 +73,7 @@ export function MosqueScreen({ active }: { active: boolean }) {
             />
             <p className="t-sec">Saturday class</p>
             <ul className="sh-list">
-              <li className={step >= 1 ? 'picked' : ''}><Avatar kind="car" size="s" /><span><b>Ahmed</b><small>At-Tariq · ayah 1–17</small></span></li>
+              <li className={step >= 1 ? 'picked' : ''}><Avatar kind="car" size="s" /><span><b>Ahmed</b><small>At-Tariq · ayahs 1–17</small></span></li>
               <li><Avatar kind="kite" size="s" /><span><b>Maryam</b><small>Sabak · Al-Balad 1–10</small></span></li>
               <li><Avatar kind="rocket" size="s" /><span><b>Zayd</b><small>Reading · Al-A‘la 1–10</small></span></li>
             </ul>
@@ -125,7 +125,7 @@ export function PupilHomeScreen({ active }: { active: boolean }) {
         <ShellHead who={{ kind: 'car' }} title="Today" icons={[Bell, Ellipsis]} />
         <div className="mock-card">
           <span className="mock-small">Set by {TEACHER}</span>
-          <b className="mock-title">At-Tariq · ayah 1–17</b>
+          <b className="mock-title">At-Tariq · ayahs 1–17</b>
           <span className="mock-small">Reading · due Wednesday</span>
           <span className={`mock-read${step >= 4 ? ' pressed' : ''}`}><BookOpen size={18} />Read</span>
         </div>

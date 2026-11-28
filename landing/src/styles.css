@@ -362,14 +362,19 @@ main:focus { outline: none; }
 
 .hero {
   max-width: 1240px; margin: 0 auto;
-  padding: clamp(48px, 9vh, 120px) var(--s5) var(--s7);
+  padding: clamp(40px, 8vh, 104px) var(--s5) var(--s7);
   min-height: min(86vh, 820px);
-  display: flex; flex-direction: column; justify-content: center;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s7); align-content: center; align-items: center;
 }
+@media (min-width: 1000px) {
+  .hero { grid-template-columns: minmax(0, 1.15fr) minmax(360px, .85fr); gap: var(--s8, 64px); }
+  .hero h1 { font-size: clamp(2.6rem, 1rem + 3.3vw, 4.3rem) !important; }
+}
+.hero-side { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
 .hero h1 { font-size: clamp(2.5rem, 1.3rem + 4.6vw, 5.1rem); letter-spacing: -0.04em; line-height: 1.02; font-weight: 640; max-width: 12.5em; }
 .lede { margin: var(--s5) 0 var(--s6); font-size: clamp(1.05rem, 1rem + .35vw, 1.25rem); color: var(--ink-2); max-width: 36em; line-height: 1.55; }
 .follow {
-  margin-top: var(--s7); align-self: flex-start;
+  align-self: flex-start;
   display: inline-flex; align-items: center; gap: var(--s3);
   color: var(--ink); text-decoration: none; padding: var(--s2) var(--s4) var(--s2) var(--s2);
   border-radius: 32px; border: 1px solid var(--line);
@@ -380,6 +385,43 @@ main:focus { outline: none; }
 .follow b { font-weight: 620; font-size: 15px; }
 .follow small { font-size: 13px; color: var(--ink-3); }
 .follow-arrow { color: var(--second); }
+
+/* ------------------------------------------------------------ hero: the week */
+
+.week {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl);
+  padding: var(--s5); display: flex; flex-direction: column; gap: var(--s5);
+  box-shadow: 0 18px 40px -28px color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.wk-title { font-size: 13px; font-weight: 620; color: var(--ink-3); letter-spacing: .01em; }
+.wk-row { display: flex; flex-direction: column; gap: var(--s2); }
+.wk-label { font-size: 15px; font-weight: 640; color: var(--ink-2); }
+.wk-with .wk-label { color: var(--accent); }
+.wk-days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.wk-cell > * { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: inherit; }
+.wk-dot {
+  width: 100%; aspect-ratio: 1; max-width: 52px; border-radius: 14px; display: grid; place-items: center;
+  border: 1.5px dashed var(--line); color: var(--ink-3); background: transparent;
+  transition: transform var(--t-base) var(--ease-out), background var(--t-base) var(--ease), border-color var(--t-base) var(--ease);
+}
+.wk-day { font-size: 12px; font-weight: 560; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.wk-mosque .wk-dot { border: 1.5px solid transparent; background: var(--second-soft); color: var(--second-text); }
+.wk-with .wk-practice .wk-dot { border: 1.5px solid transparent; background: var(--accent-soft); color: var(--accent); }
+.wk-with .wk-call .wk-dot { border: 1.5px solid transparent; background: var(--accent); color: var(--on-accent); }
+.wk-cell a:hover .wk-dot { transform: translateY(-2px); }
+.wk-cell a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 14px; }
+.wk-note { font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+.wk-note a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
+.wk-key { list-style: none; margin: 0; padding: var(--s3) 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: var(--s4); font-size: 12.5px; color: var(--ink-3); }
+.wk-key li { display: inline-flex; align-items: center; gap: 6px; }
+
+/* The filled week arrives one day at a time, once. */
+.wk-with .wk-cell:not(.wk-mosque) .wk-dot { opacity: 0; transform: scale(.6); }
+.week.in .wk-with .wk-cell:not(.wk-mosque) .wk-dot { animation: wk-pop 420ms var(--ease-out) both; animation-delay: calc(500ms + var(--i) * 140ms); }
+@keyframes wk-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .wk-with .wk-cell:not(.wk-mosque) .wk-dot { opacity: 1; transform: none; animation: none !important; }
+}
 
 /* ------------------------------------------------------------ story: chapter text */
 
@@ -640,3 +682,5 @@ main:focus { outline: none; }
   .tablet .sh-nav { left: 4px; right: 4px; bottom: 0; }
   .sh-title { font-size: 23px; }
 }
+
+.t-chip, .t-btn-sm { white-space: nowrap; }
