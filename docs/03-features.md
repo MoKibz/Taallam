@@ -32,7 +32,7 @@ For the demo it is enough to ship Juz 30 and Surah Al-Fatiha, as long as the loa
 | `wrong_word` | A different word was said, or a word was skipped |
 | `stop` | Wrong place to stop or start |
 
-- **[MUST] Wrap-up sheet:** grade the task, set the next task, add a note, end.
+- **[MUST] Lesson summary.** Open a centred dialog. Teachers can grade selected tasks, draw a practice range on the Quran, give a custom homework instruction or add a private note before ending the lesson.
 - **[SHOULD] Hide text for hifz:** the teacher toggles the student's page to hidden while they recite from memory. The teacher still sees the page.
 - **[SHOULD] Parent listen-in.**
 - **[SHOULD] Minutes used** counted against the organisation's monthly allowance.
@@ -85,9 +85,9 @@ Two students with different marks must get visibly different practice lists. Thi
 
 ## 7. Parent updates
 
-- A teacher can also write a manual update for an assigned pupil without a lesson. A saved draft is available for review or discard. Sending requires explicit teacher approval and names the intended pupil.
-- **[MUST]** After each lesson, create a draft message from the lesson data using fixed templates. Example: "Maryam read Surah Al-Balad, ayahs 1–10 today. 2 mistakes, both pronunciation. Next lesson: ayahs 11–20. Please listen to her read once before Tuesday."
-- **[MUST]** Templates exist in the parent's language. Ship **English, Urdu and Arabic** first; Bengali and Somali if a fluent speaker can check them. Do not ship a language nobody on the team can read.
+- A teacher can also write a manual update for an assigned pupil without a lesson. A saved draft is available for review or discard. Sending requires explicit teacher approval. The composer identifies the pupil and names the linked parents or guardians who will receive the update.
+- **[MUST]** Create an empty feedback draft linked to the completed lesson. The teacher writes the message and can save it for later.
+- **[MUST]** Offer English, Urdu and Arabic for teacher-authored messages. The teacher can add a simpler version in their own words.
 - **[MUST]** The teacher sees the draft, can edit it, and taps Approve. Status goes `draft` → `approved` → `sent`.
 - **[SHOULD]** A **simple version** toggle: shorter sentences, larger text, icons for present, mistakes and homework, for parents with low reading confidence.
 - **[SHOULD]** Read-aloud of the message using the device's text-to-speech.
