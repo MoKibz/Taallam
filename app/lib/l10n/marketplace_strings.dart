@@ -13,7 +13,6 @@ class MarketplaceStrings {
   String get listing => 'Your listing';
   String get pupil => 'Choose a pupil';
   String get addPupil => 'Add a pupil';
-  String get noPupils => 'Add a pupil to find a madrasa.';
   String get pupilName => 'Pupil name';
   String get track => 'Learning track';
   String get reading => 'Reading';
@@ -24,13 +23,10 @@ class MarketplaceStrings {
       'Your child is heard but never seen. Only the teacher is on camera. You can listen to any lesson, see mistakes and notes, and stop lessons at any time. If recording is added, recordings are deleted after 48 hours.';
   String get create => 'Create pupil';
   String get leave => 'Manage enrolment';
-  String get blocked =>
-      'This pupil is enrolled. Request and confirm departure before finding another madrasa.';
   String get loadFailed => 'Could not load this information. Please try again.';
   String get actionFailed =>
       'Could not complete that action. Please try again.';
   String get retry => 'Try again';
-  String get noSchools => 'No madrasas are listed yet.';
   String get monthly => 'per month';
   String get apply => 'Request a place';
   String get requested => 'Request sent';
@@ -42,15 +38,15 @@ class MarketplaceStrings {
   String get cancelled => 'Cancelled';
   String get reviews => 'Reviews';
   String get noReviews => 'No reviews yet.';
-  String get writeReview => 'Review your madrasa';
+  String get writeReview => 'Review your teacher or madrasa';
   String get reviewHelp =>
-      'A verified parent can review a madrasa after their pupil attended a lesson.';
+      'A parent with a verified email can review a teacher or madrasa after their pupil attends a lesson.';
   String get rating => 'Rating';
   String get review => 'Your review';
   String get sendReview => 'Save review';
   String get reviewSaved => 'Review saved';
   String get reviewUnavailable =>
-      'A verified email and an attended lesson are required to review this madrasa.';
+      'A verified email and an attended lesson are required to leave a review here.';
   String get description => 'About your madrasa';
   String get rate => 'Monthly rate';
   String get currency => 'Currency code';

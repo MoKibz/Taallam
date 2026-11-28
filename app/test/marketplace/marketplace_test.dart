@@ -12,77 +12,104 @@ import 'package:madrasa_platform/marketplace/marketplace_screen.dart';
 import 'package:madrasa_platform/models/models.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-void main() {
-  testWidgets('Enrolled pupil cannot browse and new pupil requires consent', (
-    tester,
-  ) async {
-    final calls = <String>[];
-    final client = SupabaseClient(
-      'https://example.test',
-      'test',
-      httpClient: MockClient((request) async {
-        calls.add(request.url.path);
-        final result = switch (request.url.path) {
-          '/rest/v1/students' => [
-            {'id': 'p1', 'full_name': 'Fictional pupil'},
-          ],
-          '/rest/v1/enrolments' => [
-            {
-              'id': 'e1',
-              'student_id': 'p1',
-              'org_id': 'o1',
-              'status': 'active',
-            },
-          ],
-          '/rest/v1/assignments' => <dynamic>[],
-          '/rest/v1/rpc/my_marketplace_requests' => <dynamic>[],
-          _ => throw StateError('Unexpected ${request.url.path}'),
-        };
-        return http.Response(
-          jsonEncode(result),
-          200,
-          request: request,
-          headers: {'content-type': 'application/json'},
-        );
-      }),
-    );
-    client.auth.stopAutoRefresh();
-    await tester.binding.setSurfaceSize(const Size(600, 1100));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+final school = {
+  'org_id': 'o1',
+  'kind': 'madrasa',
+  'name': 'Fictional school',
+  'country': 'GB',
+  'languages': ['en'],
+  'tracks': ['reading'],
+  'description': 'Small classes',
+  'rate_minor': 2500,
+  'currency': 'GBP',
+};
 
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: MarketplaceScreen(role: UserRole.parent, client: client),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.textContaining('This pupil is enrolled'), findsOneWidget);
-    expect(calls, isNot(contains('/rest/v1/rpc/browse_madrasas')));
-    await tester.tap(find.text('Enrolment'));
-    await tester.pumpAndSettle();
-    expect(find.text('Currently enrolled'), findsOneWidget);
-    expect(find.text('Stop lessons now'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    expect(calls, isNot(contains('/rest/v1/rpc/browse_madrasas')));
-    await tester.tap(find.text('Add a pupil'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'Fictional pupil two');
-    expect(
-      tester
-          .widget<FilledButton>(
-            find.widgetWithText(FilledButton, 'Create pupil'),
-          )
-          .onPressed,
-      isNull,
-    );
-    expect(
-      find.textContaining('Your child is heard but never seen'),
-      findsOneWidget,
-    );
-  });
+void main() {
+  testWidgets(
+    'Enrolled family can browse, cannot join, and creating a pupil requires consent',
+    (tester) async {
+      final calls = <String>[];
+      final client = SupabaseClient(
+        'https://example.test',
+        'test',
+        httpClient: MockClient((request) async {
+          calls.add(request.url.path);
+          final result = switch (request.url.path) {
+            '/rest/v1/students' => [
+              {'id': 'p1', 'full_name': 'Fictional pupil'},
+            ],
+            '/rest/v1/enrolments' => [
+              {
+                'id': 'e1',
+                'student_id': 'p1',
+                'org_id': 'o1',
+                'status': 'active',
+              },
+            ],
+            '/rest/v1/rpc/browse_provider_profiles' => [school],
+            '/rest/v1/rpc/provider_profile_reviews' ||
+            '/rest/v1/rpc/record_provider_view' ||
+            '/rest/v1/assignments' => <dynamic>[],
+            '/rest/v1/rpc/my_marketplace_requests' => <dynamic>[],
+            _ => throw StateError('Unexpected ${request.url.path}'),
+          };
+          return http.Response(
+            jsonEncode(result),
+            200,
+            request: request,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+      client.auth.stopAutoRefresh();
+      await tester.binding.setSurfaceSize(const Size(600, 1100));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MarketplaceScreen(role: UserRole.parent, client: client),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Fictional school'));
+      await tester.pumpAndSettle();
+      expect(find.text('Small classes'), findsOneWidget);
+      expect(
+        find.textContaining('Complete the current enrolment'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Request a place for'), findsNothing);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Enrolment'));
+      await tester.pumpAndSettle();
+      expect(find.text('Currently enrolled'), findsOneWidget);
+      expect(find.text('Stop lessons now'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(calls, contains('/rest/v1/rpc/browse_provider_profiles'));
+      await tester.tap(find.text('Add a pupil'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextField).first,
+        'Fictional pupil two',
+      );
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Create pupil'),
+            )
+            .onPressed,
+        isNull,
+      );
+      expect(
+        find.textContaining('Your child is heard but never seen'),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('Eligible pupil can browse details and request a place', (
     tester,
@@ -93,26 +120,22 @@ void main() {
       'test',
       httpClient: MockClient((request) async {
         calls.add(request.url.path);
+        if (request.url.path.endsWith('/request_marketplace_join')) {
+          expect(jsonDecode(request.body), {'p_student': 'p1', 'p_org': 'o1'});
+        }
         final result = switch (request.url.path) {
           '/rest/v1/students' => [
             {'id': 'p1', 'full_name': 'Fictional pupil'},
           ],
           '/rest/v1/enrolments' ||
           '/rest/v1/assignments' ||
-          '/rest/v1/rpc/my_marketplace_requests' ||
-          '/rest/v1/rpc/marketplace_reviews_for' => <dynamic>[],
-          '/rest/v1/rpc/browse_madrasas' => [
-            {
-              'org_id': 'o1',
-              'name': 'Fictional school',
-              'country': 'GB',
-              'languages': ['en'],
-              'tracks': ['reading'],
-              'description': 'Small classes',
-              'rate_minor': 2500,
-              'currency': 'GBP',
-            },
+          '/rest/v1/rpc/record_provider_view' ||
+          '/rest/v1/rpc/provider_profile_reviews' => <dynamic>[],
+          '/rest/v1/rpc/my_marketplace_requests' => [
+            if (calls.contains('/rest/v1/rpc/request_marketplace_join'))
+              {'org_id': 'o1', 'status': 'pending'},
           ],
+          '/rest/v1/rpc/browse_provider_profiles' => [school],
           '/rest/v1/rpc/request_marketplace_join' => 'request-id',
           _ => throw StateError('Unexpected ${request.url.path}'),
         };
@@ -139,10 +162,26 @@ void main() {
     await tester.tap(find.text('Fictional school'));
     await tester.pumpAndSettle();
     expect(find.text('Small classes'), findsOneWidget);
-    await tester.tap(find.text('Request a place'));
+    await tester.tap(find.text('Request a place for Fictional pupil'));
     await tester.pumpAndSettle();
     expect(find.text('Request sent'), findsOneWidget);
-    expect(calls, contains('/rest/v1/rpc/request_marketplace_join'));
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Pending'), findsOneWidget);
+    await tester.tap(find.text('Fictional school').first);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Request sent'),
+          )
+          .onPressed,
+      isNull,
+    );
+    expect(
+      calls.where((path) => path.endsWith('/request_marketplace_join')),
+      hasLength(1),
+    );
   });
   testWidgets(
     'Admin edits an existing listing and a teacher accepts a request',
@@ -265,9 +304,9 @@ void main() {
               ];
             case '/rest/v1/enrolments':
             case '/rest/v1/assignments':
-            case '/rest/v1/rpc/my_marketplace_requests':
+            case '/rest/v1/rpc/browse_provider_profiles':
               result = <dynamic>[];
-            case '/rest/v1/rpc/browse_madrasas':
+            case '/rest/v1/rpc/my_marketplace_requests':
               browsed.add(
                 (jsonDecode(request.body) as Map)['p_student'] as String,
               );
@@ -301,4 +340,69 @@ void main() {
       expect(browsed, ['chosen']);
     },
   );
+
+  for (final role in [UserRole.student, UserRole.parent]) {
+    testWidgets(
+      '${role.name} can see an individual profile without a selected pupil',
+      (tester) async {
+        final calls = <String>[];
+        final client = SupabaseClient(
+          'https://example.test',
+          'test',
+          httpClient: MockClient((request) async {
+            calls.add(request.url.path);
+            final result = switch (request.url.path) {
+              '/rest/v1/rpc/browse_provider_profiles' => [
+                {
+                  ...school,
+                  'name': 'Fictional tutor',
+                  'kind': 'individual',
+                  'qualifications': 'Reading certificate',
+                },
+              ],
+              '/rest/v1/rpc/provider_profile_reviews' => [
+                {'body': 'Clear teaching', 'rating': 4},
+              ],
+              '/rest/v1/rpc/record_provider_view' => null,
+              '/rest/v1/students' when role == UserRole.parent => <dynamic>[],
+              _ => throw StateError('Unexpected ${request.url.path}'),
+            };
+            return http.Response(
+              jsonEncode(result),
+              200,
+              request: request,
+              headers: {'content-type': 'application/json'},
+            );
+          }),
+        );
+        client.auth.stopAutoRefresh();
+        await tester.binding.setSurfaceSize(const Size(390, 844));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: MarketplaceScreen(role: role, client: client),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Fictional tutor'), findsOneWidget);
+        if (role == UserRole.student) {
+          expect(find.text('Add a pupil'), findsNothing);
+        }
+        await tester.tap(find.text('Fictional tutor'));
+        await tester.pumpAndSettle();
+        expect(find.text('Reading certificate'), findsOneWidget);
+        expect(find.text('Clear teaching'), findsOneWidget);
+        expect(find.textContaining('Request a place for'), findsNothing);
+        expect(
+          calls.where((path) => path.endsWith('/record_provider_view')),
+          hasLength(1),
+        );
+        if (role == UserRole.student) {
+          expect(calls, isNot(contains('/rest/v1/students')));
+        }
+      },
+    );
+  }
 }

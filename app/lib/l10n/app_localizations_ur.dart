@@ -63,7 +63,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get leavePending => 'داخلہ ختم ہونے کی تصدیق کا انتظار ہے';
 
   @override
-  String get leavePendingDetail => 'مزید مدارس دیکھنے سے پہلے استاد یا مجاز معاون عملے کو درخواست کی تصدیق کرنی ہوگی۔';
+  String get leavePendingDetail => 'اس طالب علم کے لیے نئی جگہ کی درخواست سے پہلے استاد یا مجاز معاون عملے کو روانگی کی تصدیق کرنی ہوگی۔';
 
   @override
   String get leaveClosed => 'داخلہ ختم ہونے کی تصدیق ہوگئی';

@@ -10,6 +10,8 @@ import '../auth/onboarding.dart';
 import '../core/shell/shell.dart';
 import '../core/theme.dart';
 import '../l10n/marketplace_strings.dart';
+import '../l10n/family_marketplace_strings.dart';
+import 'provider_profile.dart';
 import '../l10n/app_localizations.dart';
 import '../parent/leave_screen.dart';
 import 'provider_editor.dart';
@@ -27,8 +29,10 @@ class MarketplaceScreen extends StatelessWidget {
   final String? initialStudentId;
 
   @override
-  Widget build(BuildContext context) => role == UserRole.parent
+  Widget build(BuildContext context) =>
+      role == UserRole.parent || role == UserRole.student
       ? _FamilyMarketplace(
+          parent: role == UserRole.parent,
           client: client ?? Supabase.instance.client,
           initialStudentId: initialStudentId,
         )
@@ -49,7 +53,12 @@ String _money(int minor, String currency, String locale) {
 }
 
 class _FamilyMarketplace extends StatefulWidget {
-  const _FamilyMarketplace({required this.client, this.initialStudentId});
+  const _FamilyMarketplace({
+    required this.parent,
+    required this.client,
+    this.initialStudentId,
+  });
+  final bool parent;
   final SupabaseClient client;
   final String? initialStudentId;
   @override
@@ -59,19 +68,24 @@ class _FamilyMarketplace extends StatefulWidget {
 class _FamilyMarketplaceState extends State<_FamilyMarketplace> {
   SupabaseClient get db => widget.client;
   List<RowData>? pupils;
-  List<RowData> schools = [], requests = [], enrolments = [], history = [];
+  List<RowData> requests = [], enrolments = [], history = [];
+  late Future<List<RowData>> directory = _profiles();
+  Future<List<RowData>> _profiles() async =>
+      _rows(await db.rpc('browse_provider_profiles'));
   String? selected;
-  bool loading = true, busy = false, failed = false;
+  bool loading = true, failed = false, opening = false;
+  Future<void>? familyLoad;
   int generation = 0;
 
   @override
   void initState() {
     super.initState();
     selected = widget.initialStudentId;
-    _loadPupils();
+    if (widget.parent) familyLoad = _loadPupils();
   }
 
   Future<void> _loadPupils({String? select}) async {
+    setState(() => loading = true);
     try {
       final data = _rows(
         await db.from('students').select('id,full_name').order('full_name'),
@@ -103,7 +117,6 @@ class _FamilyMarketplaceState extends State<_FamilyMarketplace> {
     setState(() {
       loading = true;
       failed = false;
-      schools = [];
       requests = [];
       enrolments = [];
       history = [];
@@ -123,24 +136,17 @@ class _FamilyMarketplaceState extends State<_FamilyMarketplace> {
       final teachingHistory = _rows(
         await db
             .from('assignments')
-            .select('org_id,organisations(name)')
+            .select('org_id,ended_at,organisations(name)')
             .eq('student_id', student),
       );
       final myRequests = _rows(
         await db.rpc('my_marketplace_requests', params: {'p_student': student}),
       );
-      // The server checks eligibility again; a stale client cannot bypass it.
-      final listings = links.isEmpty
-          ? _rows(
-              await db.rpc('browse_madrasas', params: {'p_student': student}),
-            )
-          : <RowData>[];
       if (!mounted || request != generation) return;
       setState(() {
         enrolments = links;
         history = teachingHistory;
         requests = myRequests;
-        schools = listings;
         loading = false;
       });
     } catch (_) {
@@ -158,19 +164,35 @@ class _FamilyMarketplaceState extends State<_FamilyMarketplace> {
       context: context,
       builder: (_) => _NewPupilDialog(client: db),
     );
-    if (id != null && mounted) await _loadPupils(select: id);
+    if (id != null && mounted) await (familyLoad = _loadPupils(select: id));
   }
 
   Future<void> _school(RowData school) async {
-    final student = selected;
-    if (student == null) return;
+    if (opening) return;
+    opening = true;
+    if (widget.parent && loading) await familyLoad;
+    if (!mounted) return;
+    final pupil = pupils?.where((p) => p['id'] == selected).firstOrNull;
+    final enrolled =
+        enrolments.isNotEmpty || history.any((a) => a['ended_at'] == null);
+    final pending = requests.any(
+      (r) => r['org_id'] == school['org_id'] && r['status'] == 'pending',
+    );
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            _SchoolDetail(student: student, school: school, client: db),
+        builder: (_) => _SchoolDetail(
+          school: school,
+          client: db,
+          parent: widget.parent,
+          pupil: pupil,
+          enrolled: enrolled,
+          pending: pending,
+          eligibilityKnown: !loading && !failed,
+        ),
       ),
     );
-    if (mounted) await _loadSelected();
+    opening = false;
+    if (mounted && widget.parent) await (familyLoad = _loadPupils());
   }
 
   Future<void> _manageEnrolment() async {
@@ -185,7 +207,7 @@ class _FamilyMarketplaceState extends State<_FamilyMarketplace> {
         ),
       ),
     );
-    if (mounted) await _loadSelected();
+    if (mounted) await (familyLoad = _loadSelected());
   }
 
   Future<void> _review(String org) async {
@@ -206,107 +228,213 @@ class _FamilyMarketplaceState extends State<_FamilyMarketplace> {
   @override
   Widget build(BuildContext context) {
     final l = MarketplaceStrings.of(context);
+    final copy = FamilyMarketplaceStrings.of(context);
     final locale = Localizations.localeOf(context).toString();
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ScreenHeader(back: true, title: l.title),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(MadrasaSpace.lg),
-                children: [
-                  if (pupils != null && pupils!.isNotEmpty)
-                    DropdownButtonFormField<String>(
-                      initialValue: selected,
-                      decoration: InputDecoration(labelText: l.pupil),
-                      items: [
-                        for (final p in pupils!)
-                          DropdownMenuItem(
-                            value: p['id'] as String,
-                            child: Text(p['full_name'] as String),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ScreenHeader(back: true, title: copy.title),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: () async {
+                      setState(() => directory = _profiles());
+                      if (widget.parent) await (familyLoad = _loadPupils());
+                      await directory.catchError((Object _) => <RowData>[]);
+                    },
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.all(MadrasaSpace.lg),
+                      children: [
+                        if (widget.parent && pupils?.isNotEmpty == true) ...[
+                          DropdownButtonFormField<String>(
+                            key: ValueKey(selected),
+                            initialValue: selected,
+                            decoration: InputDecoration(labelText: l.pupil),
+                            items: [
+                              for (final p in pupils!)
+                                DropdownMenuItem(
+                                  value: p['id'] as String,
+                                  child: Text(p['full_name'] as String),
+                                ),
+                            ],
+                            onChanged: (value) {
+                              setState(() => selected = value);
+                              familyLoad = _loadSelected();
+                            },
                           ),
-                      ],
-                      onChanged: (value) {
-                        setState(() => selected = value);
-                        _loadSelected();
-                      },
-                    ),
-                  if (pupils != null && pupils!.isEmpty) Text(l.noPupils),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: busy ? null : _newPupil,
-                    icon: const Icon(Icons.person_add_outlined),
-                    label: Text(l.addPupil),
-                  ),
-                  const SizedBox(height: 20),
-                  if (loading)
-                    const Center(child: CircularProgressIndicator())
-                  else if (failed) ...[
-                    Text(l.loadFailed),
-                    TextButton(onPressed: _loadPupils, child: Text(l.retry)),
-                  ] else if (selected != null) ...[
-                    if (enrolments.isNotEmpty) ...[
-                      Text(l.blocked),
-                      OutlinedButton(
-                        onPressed: _manageEnrolment,
-                        child: Text(AppLocalizations.of(context)!.leaveTitle),
-                      ),
-                    ] else ...[
-                      if (schools.isEmpty) Text(l.noSchools),
-                      for (final school in schools)
-                        ShellRow(
-                          title: school['name'] as String,
-                          subtitle:
-                              '${school['country']} · ${_money(school['rate_minor'] as int, school['currency'] as String, locale)} ${l.monthly}',
-                          onTap: () => _school(school),
+                          const SizedBox(height: 16),
+                        ],
+                        FutureBuilder<List<RowData>>(
+                          future: directory,
+                          builder: (context, snap) {
+                            if (snap.hasError) {
+                              return Column(
+                                children: [
+                                  Text(l.loadFailed),
+                                  TextButton(
+                                    onPressed: () =>
+                                        setState(() => directory = _profiles()),
+                                    child: Text(l.retry),
+                                  ),
+                                ],
+                              );
+                            }
+                            if (!snap.hasData) {
+                              return const Center(
+                                child: CircularProgressIndicator(),
+                              );
+                            }
+                            final providers = snap.requireData;
+                            if (providers.isEmpty) return Text(copy.empty);
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (final provider in providers)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 10),
+                                    child: Material(
+                                      color: context.colors.surface,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          MadrasaRadius.card,
+                                        ),
+                                        side: BorderSide(
+                                          color: context.colors.line,
+                                        ),
+                                      ),
+                                      child: ShellRow(
+                                        leading: CircleAvatar(
+                                          backgroundColor:
+                                              context.colors.accentSoft,
+                                          foregroundColor:
+                                              context.colors.accent,
+                                          child: Icon(
+                                            provider['kind'] == 'individual'
+                                                ? Icons.person_outline
+                                                : Icons.school_outlined,
+                                          ),
+                                        ),
+                                        title: provider['name'] as String,
+                                        subtitle: [
+                                          provider['kind'] == 'individual'
+                                              ? copy.teacher
+                                              : copy.madrasa,
+                                          '${_money(provider['rate_minor'] as int, provider['currency'] as String, locale)} ${l.monthly}',
+                                        ].join(' · '),
+                                        trailing: const Icon(
+                                          Icons.chevron_right,
+                                        ),
+                                        onTap: () => _school(provider),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            );
+                          },
                         ),
-                    ],
-                    if (history.isNotEmpty) ...[
-                      const SizedBox(height: 20),
-                      Text(
-                        l.writeReview,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      for (final id
-                          in history.map((h) => h['org_id'] as String).toSet())
-                        TextButton(
-                          onPressed: () => _review(id),
-                          child: Text(
-                            (history.firstWhere(
-                                          (h) => h['org_id'] == id,
-                                        )['organisations']
-                                        as Map?)?['name']
-                                    as String? ??
+                        if (widget.parent) ...[
+                          const SizedBox(height: 16),
+                          if (failed) ...[
+                            Text(l.loadFailed),
+                            TextButton(
+                              onPressed: () => familyLoad = _loadPupils(),
+                              child: Text(l.retry),
+                            ),
+                          ] else if (!loading) ...[
+                            if (enrolments.isNotEmpty) ...[
+                              Text(copy.enrolled),
+                              Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: OutlinedButton(
+                                  onPressed: _manageEnrolment,
+                                  child: Text(
+                                    AppLocalizations.of(context)!.leaveTitle,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            if (pupils?.isEmpty == true) Text(copy.needsPupil),
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: TextButton.icon(
+                                onPressed: _newPupil,
+                                icon: const Icon(Icons.person_add_outlined),
+                                label: Text(l.addPupil),
+                              ),
+                            ),
+                            if (history.isNotEmpty) ...[
+                              const SizedBox(height: 16),
+                              Text(
                                 l.writeReview,
-                          ),
-                        ),
-                    ],
-                    const SizedBox(height: 24),
-                    Text(
-                      l.myRequests,
-                      style: Theme.of(context).textTheme.titleLarge,
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                              for (final id
+                                  in history
+                                      .map((h) => h['org_id'] as String)
+                                      .toSet())
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: TextButton(
+                                    onPressed: () => _review(id),
+                                    child: Text(
+                                      (history.firstWhere(
+                                                    (h) => h['org_id'] == id,
+                                                  )['organisations']
+                                                  as Map?)?['name']
+                                              as String? ??
+                                          l.writeReview,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                            if (requests.isNotEmpty) ...[
+                              const SizedBox(height: 16),
+                              Text(
+                                l.myRequests,
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                              FutureBuilder<List<RowData>>(
+                                future: directory,
+                                builder: (context, snap) => Column(
+                                  children: [
+                                    for (final request in requests)
+                                      ListTile(
+                                        title: Text(
+                                          snap.data
+                                                      ?.where(
+                                                        (p) =>
+                                                            p['org_id'] ==
+                                                            request['org_id'],
+                                                      )
+                                                      .firstOrNull?['name']
+                                                  as String? ??
+                                              l.requests,
+                                        ),
+                                        subtitle: Text(
+                                          _status(
+                                            l,
+                                            request['status'] as String,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ],
+                        ],
+                      ],
                     ),
-                    if (requests.isEmpty) Text(l.noRequests),
-                    for (final request in requests)
-                      ListTile(
-                        title: Text(_status(l, request['status'] as String)),
-                        subtitle: Text(
-                          schools
-                                      .where(
-                                        (s) => s['org_id'] == request['org_id'],
-                                      )
-                                      .firstOrNull?['name']
-                                  as String? ??
-                              l.requests,
-                        ),
-                      ),
-                  ],
-                ],
-              ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -412,37 +540,70 @@ class _NewPupilDialogState extends State<_NewPupilDialog> {
 
 class _SchoolDetail extends StatefulWidget {
   const _SchoolDetail({
-    required this.student,
     required this.school,
     required this.client,
+    required this.parent,
+    required this.pupil,
+    required this.enrolled,
+    required this.pending,
+    required this.eligibilityKnown,
   });
   final SupabaseClient client;
-  final String student;
   final RowData school;
+  final RowData? pupil;
+  final bool parent, enrolled, pending, eligibilityKnown;
   @override
   State<_SchoolDetail> createState() => _SchoolDetailState();
 }
 
 class _SchoolDetailState extends State<_SchoolDetail> {
-  SupabaseClient get db => widget.client;
-  late Future<List<RowData>> reviews = _load();
+  late Future<List<RowData>> reviews = _loadReviews();
   bool busy = false, sent = false, failed = false;
-  Future<List<RowData>> _load() async => _rows(
-    await db.rpc(
-      'marketplace_reviews_for',
-      params: {'p_student': widget.student, 'p_org': widget.school['org_id']},
+  @override
+  void initState() {
+    super.initState();
+    _recordView();
+  }
+
+  Future<void> _recordView() async {
+    try {
+      await widget.client.rpc(
+        'record_provider_view',
+        params: {'p_org': widget.school['org_id']},
+      );
+    } on Exception {
+      // Counting a view must never keep a family from reading the profile.
+    }
+  }
+
+  Future<List<RowData>> _loadReviews() async => _rows(
+    await widget.client.rpc(
+      'provider_profile_reviews',
+      params: {'p_org': widget.school['org_id']},
     ),
   );
+
   Future<void> _apply() async {
-    if (busy || sent) return;
+    if (busy ||
+        sent ||
+        !widget.parent ||
+        widget.enrolled ||
+        widget.pending ||
+        !widget.eligibilityKnown ||
+        widget.pupil == null) {
+      return;
+    }
     setState(() {
       busy = true;
       failed = false;
     });
     try {
-      await db.rpc(
+      await widget.client.rpc(
         'request_marketplace_join',
-        params: {'p_student': widget.student, 'p_org': widget.school['org_id']},
+        params: {
+          'p_student': widget.pupil!['id'],
+          'p_org': widget.school['org_id'],
+        },
       );
       if (mounted) setState(() => sent = true);
     } catch (_) {
@@ -454,79 +615,92 @@ class _SchoolDetailState extends State<_SchoolDetail> {
 
   @override
   Widget build(BuildContext context) {
-    final l = MarketplaceStrings.of(context), school = widget.school;
-    final locale = Localizations.localeOf(context).toString();
+    final l = MarketplaceStrings.of(context);
+    final copy = FamilyMarketplaceStrings.of(context);
+    final pupil = widget.pupil;
+    final requested = sent || widget.pending;
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ScreenHeader(back: true, title: school['name'] as String),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(MadrasaSpace.lg),
-                children: [
-                  Text(school['description'] as String),
-                  const SizedBox(height: 12),
-                  Text(
-                    '${_money(school['rate_minor'] as int, school['currency'] as String, locale)} ${l.monthly}',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  Text(
-                    [
-                      school['country'],
-                      ...(school['languages'] as List),
-                      ...(school['tracks'] as List).map(
-                        (track) => switch (track) {
-                          'reading' => l.reading,
-                          'hifz' => l.hifz,
-                          'both' => l.both,
-                          _ => l.track,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 880),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ScreenHeader(back: true, title: copy.title),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.all(MadrasaSpace.lg),
+                    children: [
+                      ProviderProfileBody(profile: widget.school),
+                      const SizedBox(height: 24),
+                      Text(
+                        l.reviews,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      FutureBuilder<List<RowData>>(
+                        future: reviews,
+                        builder: (context, snapshot) {
+                          if (snapshot.hasError) {
+                            return TextButton(
+                              onPressed: () =>
+                                  setState(() => reviews = _loadReviews()),
+                              child: Text(l.retry),
+                            );
+                          }
+                          if (!snapshot.hasData) {
+                            return const Center(
+                              child: CircularProgressIndicator(),
+                            );
+                          }
+                          if (snapshot.requireData.isEmpty) {
+                            return Text(l.noReviews);
+                          }
+                          return Column(
+                            children: [
+                              for (final r in snapshot.requireData)
+                                ListTile(
+                                  leading: const Icon(Icons.star_outline),
+                                  title: Text('${r['rating']} / 5'),
+                                  subtitle: Text(r['body'] as String),
+                                ),
+                            ],
+                          );
                         },
                       ),
-                    ].join(' · '),
+                    ],
                   ),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: busy || sent ? null : _apply,
-                    child: Text(sent ? l.requested : l.apply),
-                  ),
-                  if (failed) Text(l.actionFailed),
-                  const SizedBox(height: 24),
-                  Text(
-                    l.reviews,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  FutureBuilder<List<RowData>>(
-                    future: reviews,
-                    builder: (context, snapshot) {
-                      if (snapshot.hasError) {
-                        return TextButton(
-                          onPressed: () => setState(() {
-                            reviews = _load();
-                          }),
-                          child: Text(l.retry),
-                        );
-                      }
-                      if (!snapshot.hasData) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      if (snapshot.data!.isEmpty) return Text(l.noReviews);
-                      return Column(
-                        children: [
-                          for (final r in snapshot.data!)
-                            ListTile(
-                              title: Text('${r['rating']} / 5'),
-                              subtitle: Text(r['body'] as String),
+                ),
+                if (widget.parent)
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (failed) Text(l.actionFailed),
+                        if (!widget.eligibilityKnown)
+                          Text(l.loadFailed)
+                        else if (widget.enrolled)
+                          Text(copy.enrolled)
+                        else if (pupil == null)
+                          Text(copy.needsPupil)
+                        else
+                          FilledButton(
+                            onPressed: busy || requested ? null : _apply,
+                            child: Text(
+                              requested
+                                  ? l.requested
+                                  : copy.requestFor(
+                                      pupil['full_name'] as String,
+                                    ),
                             ),
-                        ],
-                      );
-                    },
+                          ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

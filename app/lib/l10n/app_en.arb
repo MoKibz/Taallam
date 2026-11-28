@@ -18,7 +18,7 @@
   "leaveRequest": "Request to leave",
   "leaveRequestDetail": "Ask to end this enrolment. Lessons may continue until the departure is confirmed. Your child keeps their learning record.",
   "leavePending": "Awaiting departure confirmation",
-  "leavePendingDetail": "The teacher or authorised support must confirm before this pupil can browse other madrasas.",
+  "leavePendingDetail": "The teacher or authorised support must confirm departure before this pupil can request a new place.",
   "leaveClosed": "Departure confirmed",
   "leaveClosedDetail": "Your child keeps their learning record. Use Find a madrasa to look for a new place.",
   "leaveStop": "Stop lessons now",

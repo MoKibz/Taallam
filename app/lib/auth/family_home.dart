@@ -9,6 +9,7 @@ import '../core/shell/shell.dart';
 import '../core/theme.dart';
 import '../hifz/hifz_lesson_parts.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n/family_marketplace_strings.dart';
 import '../models/models.dart';
 import '../parent/parent_home.dart';
 import '../parent/leave_screen.dart';
@@ -86,10 +87,7 @@ class _FamilyHomeState extends State<FamilyHome> {
             MoreItem('device', LucideIcons.monitorSmartphone, l.deviceCode),
           ],
         ],
-        if (parent) ...[
-          MoreItem('directory', LucideIcons.search, l.findMadrasa),
-          MoreItem('invite', LucideIcons.mail, l.acceptInvite),
-        ],
+        if (parent) MoreItem('invite', LucideIcons.mail, l.acceptInvite),
         MoreItem('appearance', LucideIcons.swatchBook, l.appearanceTitle),
         MoreItem('signout', LucideIcons.logOut, l.signOut),
       ],
@@ -115,10 +113,6 @@ class _FamilyHomeState extends State<FamilyHome> {
           }
         case 'teacher':
           await open(TransferScreen(student: s!));
-        case 'directory':
-          await open(
-            DirectoryScreen(role: UserRole.parent, initialStudentId: s?.id),
-          );
         case 'invite':
           await open(
             const OnboardingForm(mode: SetupMode.invitation, family: true),
@@ -214,6 +208,14 @@ class _FamilyHomeState extends State<FamilyHome> {
       titleChoicesTooltip: l.children,
       onTitleChoice: (id) => setState(() => chosen = id),
     );
+    Widget marketplace() => ShellRow(
+      leading: Icon(LucideIcons.store, color: context.colors.accent),
+      title: FamilyMarketplaceStrings.of(context).title,
+      trailing: const Icon(LucideIcons.chevronRight),
+      onTap: () => open(
+        DirectoryScreen(role: widget.profile.role, initialStudentId: s?.id),
+      ),
+    );
     if (!parent && s != null) {
       final pupil = s;
       return StudentNavigation(
@@ -251,6 +253,7 @@ class _FamilyHomeState extends State<FamilyHome> {
                             title: Text(l.hifz),
                             onTap: () => open(HifzToday(student: pupil)),
                           ),
+                        marketplace(),
                       ],
                     ),
                   ),
@@ -325,6 +328,7 @@ class _FamilyHomeState extends State<FamilyHome> {
                             key: ValueKey((s.id, revision)),
                             student: s,
                           ),
+                        marketplace(),
                       ],
                     ),
                   ),
