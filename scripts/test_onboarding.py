@@ -9,6 +9,7 @@ import json
 import secrets
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode, urlsplit
@@ -106,7 +107,23 @@ def main():
     expect_refusal(lambda: stack.rpc(parent, "accept_invitation", **acceptance, p_consent=False),
                    {(400, "P0001")})
     require(stack.rows(teacher, "students", "id") == [], "Consent must precede assignment")
-    stack.rpc(parent, "accept_invitation", **acceptance, p_consent=True)
+    draft = stack.rpc(parent, "family_signup_open", p_code=invitation)
+    require(draft["student_name"] == invite_args["p_name"], "Teacher prefill missing")
+    stack.rpc(parent, "family_signup_save", p_draft=draft["draft_id"], p_version=draft["version"],
+              p_student_name="Fictional Pupil", p_guardian_name="Fictional Guardian",
+              p_guardian_phone="07700 900123", p_language="ur")
+    resumed = stack.rpc(parent, "family_signup_open")
+    require(resumed["draft_id"] == draft["draft_id"] and resumed["guardian_phone"] == "07700 900123",
+            "Saved details must return when the verified parent resumes")
+    def finish(_):
+        return stack.rpc(parent, "family_signup_finish", p_draft=resumed["draft_id"],
+                         p_version=resumed["version"], p_consent=True)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(finish, range(2)))
+    require(results == [{"status": "completed"}] * 2, "Concurrent submissions must complete exactly once")
+    require(stack.rpc(parent, "family_signup_open", p_code=invitation) == {"status": "completed"},
+            "A redeemed link must return only the receipt")
     expect_refusal(lambda: stack.rpc(parent, "accept_invitation", **acceptance, p_consent=True),
                    {(400, "P0001")})
     [guardian] = stack.rows(parent, "guardians", "student_id,parent_id,consent_at", parent_id=parent_id)
@@ -143,7 +160,12 @@ def main():
     require(stack.rows(child, "marks", "id", student_id=pupil_id) == [{"id": mark}],
             "Pupil must see the recorded mark before transfer")
     offer = stack.rpc(successor, "invite_pupil", **invite_args, p_teacher=new_id)
-    stack.rpc(parent, "accept_transfer_invite", p_code=offer, p_student=pupil_id, p_previous=assignment["id"])
+    expect_refusal(lambda: stack.rpc(parent, "accept_transfer_invite", p_code=offer,
+                                     p_student=pupil_id, p_previous=assignment["id"]), {(400, "P0001")})
+    stack.rpc(parent, "request_enrolment_leave", p_student=pupil_id)
+    [enrolment] = stack.rows(parent, "enrolments", "id", student_id=pupil_id, status="leave_requested")
+    stack.rpc(teacher, "confirm_enrolment_leave", p_enrolment=enrolment["id"])
+    stack.rpc(parent, "accept_transfer_invite", p_code=offer, p_student=pupil_id, p_previous=None)
     for token in [parent, child, successor]:
         require(stack.rows(token, "students", "id,profile_id") == expected, "Pupil identity changed")
         require(stack.rows(token, "sessions", "id", student_id=pupil_id) == [{"id":lesson}],
@@ -177,6 +199,11 @@ def main():
     require(stack.rows(child, "marks", "id", student_id=pupil_id) == [{"id": mark}],
             "Pupil's mark must remain visible without a current teacher")
     invitation = stack.rpc(teacher, "invite_pupil", **invite_args, p_teacher=old_id)
+    expect_refusal(lambda: stack.rpc(parent, "browse_madrasas", p_student=pupil_id), {(400, "P0001")})
+    stack.rpc(parent, "request_enrolment_leave", p_student=pupil_id)
+    [enrolment] = stack.rows(parent, "enrolments", "id", student_id=pupil_id, status="leave_requested")
+    stack.rpc(successor, "confirm_enrolment_leave", p_enrolment=enrolment["id"])
+    stack.rpc(parent, "browse_madrasas", p_student=pupil_id)
     stack.rpc(parent, "accept_transfer_invite", p_code=invitation, p_student=pupil_id, p_previous=None)
     require(stack.rows(teacher, "marks", "id", student_id=pupil_id) == [{"id": mark}],
             "Consented re-enrolment must preserve the existing pupil")

@@ -16,16 +16,15 @@ The picture version is `madrasa-platform-flow.png`. This file is the detailed ve
 ## B. Student joins
 
 **B1. Madrasa pupil (hybrid)**
-1. Teacher or admin types the child's name and the parent's phone or email, and picks the track (reading, hifz or both).
-2. The app creates the student profile and sends the **parent** an invite link.
-3. The parent opens the link, creates their account, and accepts. Accepting is the consent step (it states: audio-only for the child, teacher on camera, parents can listen in, recordings kept 48 hours).
-4. The student signs in on their own device with a simple code shown in the parent's app.
-5. The student is assigned to the teacher.
+1. A teacher or admin enters the pupil's name and track and the guardian's email, then shares the invitation link.
+2. The matching verified guardian can open the link, save corrections and contact details, and resume while the invitation is valid.
+3. Final consent creates the guardian link and teacher assignment together. Reopening a completed invitation as the same guardian returns only a completion receipt.
+4. The guardian can issue a separate one-time code for the pupil's device.
 
-**B2. New family (online)**
-1. A parent signs up and browses madrasas and individual teachers (name, country, languages, tracks offered).
-2. The parent sends a join request. The madrasa admin or the teacher accepts.
-3. Continue from B1 step 3.
+**B2. New family (marketplace backend)**
+1. A parent creates a pupil profile with consent, or selects an existing unenrolled pupil.
+2. They browse published madrasa listings and reviews, then request a place for that pupil.
+3. The receiving organisation accepts and assigns a teacher. The same pupil keeps their history. Independent teachers still use direct invitations.
 
 ## C. Live lesson
 
@@ -63,7 +62,7 @@ This is what makes the profile continuous across mosque days and app days.
 
 ## G. Changing teacher
 
-1. An admin (or the parent, for an individual teacher) ends the current assignment and starts a new one with another teacher, in the same or a different organisation.
+1. An admin can reassign a pupil within their madrasa. To move to a different organisation, the guardian requests departure for that pupil. The responsible teacher or support confirms it. A guardian can stop lessons and teacher access immediately while departure is pending. Once departure is confirmed, the guardian can browse for that pupil and enrol them with their existing profile.
 2. The new teacher sees the full profile: every past mark, task, note and pattern.
 3. Nothing in the profile is deleted or reset. The old teacher loses access.
 
