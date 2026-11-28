@@ -70,6 +70,8 @@ flutter:
   assets:
     - assets/pupil_photos/
     - assets/quran/
+    - assets/fonts/DigitalKhattIndoPak.ttf
+    - assets/quran/indopak/
     - assets/quran/pages/
     - assets/quran/licenses/
   generate: true
