@@ -74,6 +74,7 @@ class MoreSheet<T> extends StatelessWidget {
                         child: Semantics(
                           button: true,
                           label: item.label,
+                          onTap: () => onSelected(item.value),
                           excludeSemantics: true,
                           child: InkWell(
                             borderRadius: BorderRadius.circular(

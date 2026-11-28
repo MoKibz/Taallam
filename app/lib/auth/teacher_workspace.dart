@@ -52,6 +52,26 @@ enum _Section {
 /// The Students chips: every pupil, a learning track, or the needs-help list.
 enum StudentFilter { all, reading, hifz, help }
 
+/// Pupils whose name contains [query] and who fit [filter]. A pupil on both
+/// tracks shows under Reading and Hifz; [flagged] holds the needs-help ids.
+List<Student> filterPupils(
+  List<Student> pupils, {
+  String query = '',
+  StudentFilter filter = StudentFilter.all,
+  Set<String> flagged = const {},
+}) {
+  final q = query.trim().toLowerCase();
+  return pupils.where((s) {
+    if (!s.fullName.toLowerCase().contains(q)) return false;
+    return switch (filter) {
+      StudentFilter.all => true,
+      StudentFilter.reading => s.track != StudentTrack.hifz,
+      StudentFilter.hifz => s.track != StudentTrack.reading,
+      StudentFilter.help => flagged.contains(s.id),
+    };
+  }).toList();
+}
+
 class TeacherWorkspace extends StatefulWidget {
   const TeacherWorkspace({
     super.key,
@@ -234,19 +254,12 @@ class _TeacherState extends State<TeacherWorkspace> {
       setState(() => studentFilter = value);
 
   /// Pupils matching the search box and the chosen chip.
-  List<Student> visiblePupils(_WorkspaceData d) {
-    final query = search.trim().toLowerCase();
-    final flagged = {for (final f in d.flags) f['id'] as String};
-    return widget.pupils.where((s) {
-      if (!s.fullName.toLowerCase().contains(query)) return false;
-      return switch (studentFilter) {
-        StudentFilter.all => true,
-        StudentFilter.reading => s.track != StudentTrack.hifz,
-        StudentFilter.hifz => s.track != StudentTrack.reading,
-        StudentFilter.help => flagged.contains(s.id),
-      };
-    }).toList();
-  }
+  List<Student> visiblePupils(_WorkspaceData d) => filterPupils(
+    widget.pupils,
+    query: search,
+    filter: studentFilter,
+    flagged: {for (final f in d.flags) f['id'] as String},
+  );
 
   Widget studentChips({EdgeInsetsGeometry? padding}) => ChipRow<StudentFilter>(
     padding: padding ?? const EdgeInsets.symmetric(horizontal: MadrasaSpace.lg),

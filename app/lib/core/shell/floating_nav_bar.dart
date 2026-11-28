@@ -54,9 +54,9 @@ class FloatingNavBar extends StatelessWidget {
           shape: StadiumBorder(side: BorderSide(color: c.line, width: .5)),
           shadows: [
             BoxShadow(
-              color: c.ink.withValues(alpha: .10),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
+              color: c.ink.withValues(alpha: .06),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -125,6 +125,7 @@ class _Item extends StatelessWidget {
       button: true,
       selected: active,
       label: item.count > 0 ? '${item.label} ${item.count}' : item.label,
+      onTap: onTap,
       excludeSemantics: true,
       child: Tooltip(
         message: item.label,

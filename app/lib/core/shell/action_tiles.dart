@@ -47,6 +47,7 @@ class ActionTiles extends StatelessWidget {
               label: tile.count > 0
                   ? '${tile.label} ${tile.count}'
                   : tile.label,
+              onTap: tile.onPressed,
               excludeSemantics: true,
               child: Opacity(
                 opacity: tile.onPressed == null ? .45 : 1,

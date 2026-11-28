@@ -116,6 +116,12 @@ extension _TeacherPhone on _TeacherState {
       ),
     ),
   );
+  Widget small(String value) => Text(
+    value,
+    style: Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(color: context.colors.ink2),
+  );
   Widget muted(String value) => Text(
     value,
     style: Theme.of(
@@ -238,11 +244,11 @@ extension _TeacherPhone on _TeacherState {
           heroIdentity(next, taskFor(d, next)),
           if (booked != null && live == null) ...[
             const SizedBox(height: MadrasaSpace.md),
-            muted('${l.homeNextLesson} · ${lessonTimeLabel(context, booked)}'),
+            small('${l.homeNextLesson} · ${lessonTimeLabel(context, booked)}'),
           ],
           if (last != null) ...[
             const SizedBox(height: MadrasaSpace.xs),
-            muted('${l.twLast} · ${lastSummary(last)}'),
+            small('${l.twLast} · ${lastSummary(last)}'),
           ],
         ])
       else ...[
@@ -511,9 +517,11 @@ extension _TeacherPhone on _TeacherState {
     leading: time == null
         ? PupilAvatar(student: s, size: 36)
         : SizedBox(
-            width: 44,
+            width: 52,
             child: Text(
               time,
+              maxLines: 1,
+              softWrap: false,
               style: const TextStyle(fontFeatures: MadrasaType.figures),
             ),
           ),

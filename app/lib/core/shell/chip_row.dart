@@ -51,6 +51,7 @@ class ChipRow<T> extends StatelessWidget {
             button: true,
             selected: active,
             label: label,
+            onTap: () => onSelected(item.value),
             excludeSemantics: true,
             child: InkWell(
               customBorder: shellCapsule,

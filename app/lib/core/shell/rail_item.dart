@@ -31,6 +31,7 @@ class RailItem extends StatelessWidget {
       button: true,
       selected: selected,
       label: count > 0 ? '$label $count' : label,
+      onTap: onTap,
       excludeSemantics: true,
       child: InkWell(
         customBorder: shellCapsule,
