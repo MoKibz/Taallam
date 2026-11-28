@@ -19,6 +19,10 @@ final class LessonSession {
       textHidden = row['text_hidden'] as bool,
       fromWord = row['from_word'] as String?,
       toWord = row['to_word'] as String?,
+      homeworkCompletedAt = _optionalDate(
+        row['homework_completed_at'] as String?,
+      ),
+      homeworkInstruction = row['homework_instruction'] as String?,
       attendance = row['attendance'] == null
           ? null
           : _enum(Attendance.values, row['attendance'] as String),
@@ -44,6 +48,8 @@ final class LessonSession {
   final int currentPage;
   final MushafLayout mushafLayout;
   final bool textHidden;
+  final DateTime? homeworkCompletedAt;
+  final String? homeworkInstruction;
   final String? fromWord;
   final String? toWord;
   final Attendance? attendance;

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../l10n/teacher_action_strings.dart';
+import '../l10n/wrap_strings.dart';
+import 'homework_passage_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
@@ -22,10 +24,14 @@ class WrapUpSheet extends StatefulWidget {
     required this.first,
     required this.last,
     required this.hifz,
+    this.layout = MushafLayout.madani15,
+    this.page = 1,
   });
   final List<StudentTask> tasks;
   final String? first, last;
   final bool hifz;
+  final MushafLayout layout;
+  final int page;
   final Future<void> Function(Map<String, dynamic>) onSubmit;
   @override
   State<WrapUpSheet> createState() => _WrapState();
@@ -56,7 +62,7 @@ class _WrapState extends State<WrapUpSheet> {
   late final selected = <TaskKind>{
     if (widget.first != null && widget.last != null) primary,
   };
-  String note = '';
+  String note = '', instruction = '';
   String? error;
 
   void grade(String id, String status, bool chosen) => setState(() {
@@ -72,10 +78,6 @@ class _WrapState extends State<WrapUpSheet> {
   Future<void> finish() async {
     if (submitting) return;
     final l = AppLocalizations.of(context)!;
-    if (!widget.hifz && grades.length != widget.tasks.length) {
-      setState(() => error = l.lessonGradeRequired);
-      return;
-    }
     final planned = [
       for (final task in next.values)
         if (selected.contains(task.kind)) task.toJson(),
@@ -99,6 +101,9 @@ class _WrapState extends State<WrapUpSheet> {
             {'task_id': grade.key, 'status': grade.value},
         ],
         'next_tasks': planned,
+        'homework_instruction': instruction.trim().isEmpty
+            ? null
+            : instruction.trim(),
         'note': note.trim().isEmpty ? null : note.trim(),
       });
     } catch (_) {
@@ -125,24 +130,31 @@ class _WrapState extends State<WrapUpSheet> {
           taskLabel(l, task.kind),
           style: Theme.of(context).textTheme.titleSmall,
         ),
-      Row(
-        children: [
-          Expanded(
-            child: TextFormField(
-              initialValue: task.first,
-              onChanged: (v) => task.first = v,
-              decoration: InputDecoration(labelText: l.lessonFirst),
+      OutlinedButton.icon(
+        key: ValueKey('pick-${task.kind.name}'),
+        icon: const Icon(LucideIcons.bookOpen),
+        label: Text(
+          task.first.isEmpty
+              ? WrapStrings.of(context).choose
+              : rangeReference(l, task.first, task.last),
+        ),
+        onPressed: () async {
+          final range = await showDialog<(String, String)>(
+            context: context,
+            builder: (_) => HomeworkPassagePicker(
+              layout: widget.layout,
+              page: widget.page,
+              first: task.first.isEmpty ? null : task.first,
+              last: task.last.isEmpty ? null : task.last,
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: TextFormField(
-              initialValue: task.last,
-              onChanged: (v) => task.last = v,
-              decoration: InputDecoration(labelText: l.lessonLast),
-            ),
-          ),
-        ],
+          );
+          if (mounted && range != null) {
+            setState(() {
+              task.first = range.$1;
+              task.last = range.$2;
+            });
+          }
+        },
       ),
       ListTile(
         contentPadding: EdgeInsets.zero,
@@ -175,12 +187,7 @@ class _WrapState extends State<WrapUpSheet> {
         absorbing: submitting,
         child: SafeArea(
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              20,
-              20,
-              20 + MediaQuery.viewInsetsOf(context).bottom,
-            ),
+            padding: EdgeInsets.fromLTRB(20, 20, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,9 +199,7 @@ class _WrapState extends State<WrapUpSheet> {
                 if (widget.tasks.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Text(
-                      widget.hifz ? l.lessonHeardTasks : l.lessonGrade,
-                    ),
+                    child: Text(l.lessonHeardTasks),
                   ),
                 for (final task in widget.tasks) ...[
                   Text(
@@ -255,7 +260,20 @@ class _WrapState extends State<WrapUpSheet> {
                     if (selected.contains(k)) taskFields(next[k]!, l),
                 ],
                 TextField(
-                  decoration: InputDecoration(labelText: l.lessonNote),
+                  key: const ValueKey('wrap-homework'),
+                  decoration: InputDecoration(
+                    labelText: WrapStrings.of(context).instruction,
+                  ),
+                  maxLength: 2000,
+                  maxLines: 2,
+                  onChanged: (v) => instruction = v,
+                ),
+                TextField(
+                  key: const ValueKey('wrap-private-note'),
+                  maxLength: 2000,
+                  decoration: InputDecoration(
+                    labelText: WrapStrings.of(context).privateNote,
+                  ),
                   maxLines: 2,
                   onChanged: (v) => note = v,
                 ),

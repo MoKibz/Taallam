@@ -37,6 +37,7 @@ class QuranPage extends StatefulWidget {
     this.onMarkSelection,
     this.onRangeGestureStarted,
     this.onSetReadingRange,
+    this.onRangePicked,
     this.highlightedVerse,
     this.fitWidth = false,
     this.enlarged = false,
@@ -54,6 +55,7 @@ class QuranPage extends StatefulWidget {
   final ValueChanged<List<String>>? onMarkSelection;
   final VoidCallback? onRangeGestureStarted;
   final void Function(String first, String last)? onSetReadingRange;
+  final void Function(String first, String last)? onRangePicked;
   final String? highlightedVerse;
   final bool fitWidth, enlarged;
   final ValueChanged<bool>? onZoomChanged;
@@ -253,6 +255,12 @@ class _QuranPageState extends State<QuranPage> {
 
   void _finishSelection() {
     if (!_dragging) return;
+    final picked = widget.onRangePicked;
+    if (picked != null && _selected != null && _end != null) {
+      picked(_selected!.id, _end!.id);
+      _dismissMeaning();
+      return;
+    }
     setState(() {
       _dragging = false;
       _actions =
