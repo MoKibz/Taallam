@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'onboarding.dart';
+import '../core/theme.dart';
+import '../quran/reader_screen.dart';
 import '../l10n/app_localizations.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -19,17 +22,29 @@ class _SignInState extends State<SignInScreen> {
     super.dispose();
   }
 
-  Future<void> submit() async {
+  Future<void> submit({bool register = false}) async {
     if (busy) return;
     setState(() {
       busy = true;
       failed = false;
     });
     try {
-      await Supabase.instance.client.auth.signInWithPassword(
-        email: email.text.trim(),
-        password: password.text,
-      );
+      if (register) {
+        final result = await Supabase.instance.client.auth.signUp(
+          email: email.text.trim(),
+          password: password.text,
+        );
+        if (result.session == null && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context)!.confirmEmail)),
+          );
+        }
+      } else {
+        await Supabase.instance.client.auth.signInWithPassword(
+          email: email.text.trim(),
+          password: password.text,
+        );
+      }
     } catch (_) {
       if (mounted) setState(() => failed = true);
     } finally {
@@ -50,15 +65,25 @@ class _SignInState extends State<SignInScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Align(
+                  Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: Icon(Icons.menu_book_outlined, size: 42),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: c.colors.accentSoft,
+                        borderRadius: BorderRadius.circular(MadrasaRadius.card),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(MadrasaSpace.md),
+                        child: Icon(
+                          Icons.menu_book_outlined,
+                          color: c.colors.accent,
+                          size: 32,
+                        ),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 22),
-                  Text(
-                    l.title,
-                    style: const TextStyle(fontFamily: 'Georgia', fontSize: 52),
-                  ),
+                  Text(l.title, style: Theme.of(c).textTheme.displaySmall),
                   Text(
                     widget.family ? l.family : l.workspace,
                     style: Theme.of(c).textTheme.titleMedium,
@@ -88,6 +113,30 @@ class _SignInState extends State<SignInScreen> {
                     onPressed: busy ? null : submit,
                     child: Text(l.signIn),
                   ),
+                  TextButton(
+                    onPressed: busy ? null : () => submit(register: true),
+                    child: Text(l.createAccount),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ReaderScreen()),
+                    ),
+                    child: Text(l.reader),
+                  ),
+                  if (widget.family)
+                    TextButton(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const OnboardingForm(
+                            mode: SetupMode.device,
+                            family: true,
+                          ),
+                        ),
+                      ),
+                      child: Text(l.useDeviceCode),
+                    ),
                 ],
               ),
             ),

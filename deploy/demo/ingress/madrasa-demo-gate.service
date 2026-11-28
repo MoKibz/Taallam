@@ -1,0 +1,17 @@
+[Unit]
+Description=Madrasa demo invitation gate
+After=network.target
+[Service]
+DynamicUser=yes
+ExecStart=/usr/bin/python3 -B /usr/local/lib/madrasa-demo-gate/gate.py
+LoadCredential=invite.sha256:/etc/madrasa-demo-gate/invite.sha256
+LoadCredential=cookie.key:/etc/madrasa-demo-gate/cookie.key
+LoadCredential=demo-accounts.json:/etc/madrasa-demo-gate/demo-accounts.json
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_INET
+[Install]
+WantedBy=multi-user.target

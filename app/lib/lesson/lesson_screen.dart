@@ -1,0 +1,744 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../auth/student_finished.dart';
+import '../core/theme.dart';
+import '../core/avatars.dart';
+import 'teacher_lesson_host.dart';
+import 'lesson_launcher.dart' show lessonTeacherName;
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
+
+import '../l10n/app_localizations.dart';
+import '../hifz/hifz_lesson_parts.dart';
+import '../models/models.dart';
+import '../quran/quran_page.dart';
+import 'call_panel.dart';
+import 'lesson_channel.dart';
+import 'mark_sheet.dart';
+import 'wrap_up_sheet.dart';
+
+export 'lesson_launcher.dart' show IncomingLessonBanner, LessonLauncher;
+
+class LessonScreen extends StatefulWidget {
+  const LessonScreen({
+    super.key,
+    required this.sessionId,
+    required this.role,
+    this.onMinimise,
+    this.onFinished,
+    this.keyboardFocus,
+    this.media,
+  });
+  final VoidCallback? onMinimise, onFinished;
+  final FocusNode? keyboardFocus;
+  final LessonMediaControls? media;
+  final String sessionId;
+  final UserRole role;
+  @override
+  State<LessonScreen> createState() => _LessonScreenState();
+}
+
+class _LessonScreenState extends State<LessonScreen> {
+  final client = Supabase.instance.client;
+  late final channel = LessonChannel(client, widget.sessionId);
+  late Future<Student> loading;
+  final mediaKey = GlobalKey();
+  late final media = widget.media ?? LessonMediaControls();
+  Timer? chromeTimer;
+  bool chrome = true;
+  String? teacherName;
+  List<String> repeats = [];
+  Offset wordPosition = Offset.zero;
+  bool selecting = false, busy = false, exiting = false;
+  String? first;
+
+  @override
+  void initState() {
+    super.initState();
+    channel.addListener(changed);
+    loading = load();
+    showChrome();
+  }
+
+  Future<Student> load() async {
+    await channel.open();
+    await QuranData.load();
+    final row = await client
+        .from('students')
+        .select()
+        .eq('id', channel.session!.studentId)
+        .single();
+    final pupil = Student.fromJson(row);
+    teacherName = await lessonTeacherName(
+      pupil.id,
+      channel.session!.teacherId,
+    ).catchError((Object _) => null);
+    if (widget.role == UserRole.teacher) {
+      final rows = await client
+          .from('repeated_words')
+          .select('word_id')
+          .eq('student_id', pupil.id)
+          .order('session_count', ascending: false)
+          .limit(3);
+      repeats = [for (final row in rows) row['word_id'] as String];
+    }
+    return pupil;
+  }
+
+  void changed() {
+    if (!mounted) return;
+    if (channel.session?.endedAt != null && !exiting) {
+      exiting = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final navigator = Navigator.of(context);
+        final route = ModalRoute.of(context);
+        if (route != null) navigator.popUntil((r) => r == route || r.isFirst);
+        if (widget.onFinished != null) {
+          widget.onFinished!();
+          return;
+        }
+        if (widget.role == UserRole.student) {
+          final studentId = channel.session!.studentId;
+          final sessionId = widget.sessionId;
+          navigator.pushReplacement(
+            MaterialPageRoute<void>(
+              builder: (c) => StudentFinished(
+                studentId: studentId,
+                sessionId: sessionId,
+                onDone: () => Navigator.of(c).pop(),
+              ),
+            ),
+          );
+        } else {
+          navigator.maybePop();
+        }
+      });
+    }
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    chromeTimer?.cancel();
+    if (widget.media == null) media.dispose();
+    channel.removeListener(changed);
+    channel.dispose();
+    super.dispose();
+  }
+
+  void showChrome() {
+    if (widget.role == UserRole.teacher) return;
+    if (!chrome) setState(() => chrome = true);
+    chromeTimer?.cancel();
+    chromeTimer = Timer(MadrasaMotion.chromeTimeout, () {
+      if (mounted) setState(() => chrome = false);
+    });
+  }
+
+  Future<void> perform(Future<void> Function() action) async {
+    if (busy) return;
+    setState(() => busy = true);
+    try {
+      await action();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.lessonUnavailable),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> wordTapped(String word) async {
+    if (busy) return;
+    if (selecting) {
+      if (first == null) {
+        setState(() => first = word);
+        return;
+      }
+      if (QuranData.wordsInRange(first!, word).isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.lessonWrongOrder),
+          ),
+        );
+        return;
+      }
+      await perform(() async {
+        await channel.setRange(first!, word);
+        if (mounted) {
+          setState(() {
+            selecting = false;
+            first = null;
+          });
+        }
+      });
+      return;
+    }
+    final existing = channel.page.marks.values
+        .where((m) => m['word_id'] == word)
+        .firstOrNull;
+    if (existing != null) {
+      await perform(() => channel.removeMark(existing['id'] as String));
+      return;
+    }
+    if (!mounted) return;
+    final mark = await pickMark(word);
+    if (mark != null && mounted) {
+      await perform(() => channel.addMark({...mark, 'id': const Uuid().v4()}));
+    }
+  }
+
+  Future<Map<String, dynamic>?> pickMark(String word) {
+    final picker = MarkSheet(word: word, page: channel.page.page);
+    final size = MediaQuery.sizeOf(context);
+    final wide = size.width >= 840;
+    return wide
+        ? showGeneralDialog<Map<String, dynamic>>(
+            context: context,
+            barrierDismissible: true,
+            barrierLabel: MaterialLocalizations.of(
+              context,
+            ).modalBarrierDismissLabel,
+            barrierColor: Theme.of(
+              context,
+            ).colorScheme.scrim.withValues(alpha: .08),
+            transitionDuration: MadrasaMotion.sheet,
+            pageBuilder: (c, _, _) => SafeArea(
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: (wordPosition.dx + 8).clamp(8.0, size.width - 332),
+                    top: (wordPosition.dy - 48).clamp(
+                      8.0,
+                      (size.height - 455).clamp(8.0, size.height),
+                    ),
+                    child: Material(
+                      elevation: 8,
+                      borderRadius: BorderRadius.circular(12),
+                      clipBehavior: Clip.antiAlias,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: 316,
+                          maxHeight: size.height - 48,
+                        ),
+                        child: picker,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        : showMadrasaSheet<Map<String, dynamic>>(
+            context: context,
+            isScrollControlled: true,
+            showDragHandle: true,
+            builder: (_) => picker,
+          );
+  }
+
+  Future<void> finish() async {
+    final s = channel.session!;
+    final rows = await client
+        .from('tasks')
+        .select()
+        .eq('student_id', s.studentId)
+        .eq('status', 'set')
+        .order('created_at');
+    if (!mounted) return;
+    final wrap = await showMadrasaSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => WrapUpSheet(
+        tasks: rows
+            .map(StudentTask.fromJson)
+            .where(
+              (task) => s.track == LessonTrack.hifz
+                  ? task.kind != TaskKind.reading
+                  : task.kind == TaskKind.reading,
+            )
+            .toList(),
+        first: channel.page.from,
+        last: channel.page.to,
+        hifz: s.track == LessonTrack.hifz,
+      ),
+    );
+    if (wrap == null || !mounted) return;
+    await channel.end(wrap);
+    if (mounted && !exiting) {
+      exiting = true;
+      if (widget.onFinished != null) {
+        widget.onFinished!();
+      } else {
+        Navigator.pop(context);
+      }
+    }
+  }
+
+  void selectRange() => setState(() {
+    selecting = !selecting;
+    first = null;
+  });
+
+  Future<void> selectPart(Student pupil, StudentTask task) => perform(() async {
+    final target = QuranData.pageOf(task.fromWord, pupil.mushafLayout);
+    if (target > 0) await channel.setPage(target);
+    await channel.setRange(task.fromWord, task.toWord);
+  });
+
+  String mistakeLabel(String type, AppLocalizations l) => switch (type) {
+    'tajweed' => l.lessonTajweed,
+    'pronunciation' => l.lessonPronunciation,
+    'forgot' => l.lessonForgot,
+    'wrong_word' => l.lessonWrongWord,
+    'stop' => l.lessonStop,
+    _ => type,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final isTeacher = widget.role == UserRole.teacher;
+    return Scaffold(
+      backgroundColor: context.colors.paper,
+      body: SafeArea(
+        child: FutureBuilder<Student>(
+          future: loading,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(
+                child: TextButton(
+                  onPressed: () => setState(() {
+                    loading = load();
+                  }),
+                  child: Text('${l.lessonJoinError}  ${l.retry}'),
+                ),
+              );
+            }
+            final s = channel.session, pupil = snapshot.data;
+            if (pupil == null || s == null) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (s.endedAt != null) return Center(child: Text(l.lessonEnded));
+            final page = channel.page;
+            final wide = isTeacher && MediaQuery.sizeOf(context).width >= 840;
+            final online = s.mode == LessonMode.online;
+            final hifz =
+                isTeacher &&
+                pupil.track != StudentTrack.reading &&
+                s.track == LessonTrack.hifz;
+            final name = pupil.fullName.split(' ').first;
+            final pages = QuranData.availablePages;
+            final idx = pages.indexOf(page.page);
+            VoidCallback? turn(int step) =>
+                !busy && idx + step >= 0 && idx + step < pages.length
+                ? () => perform(() => channel.setPage(pages[idx + step]))
+                : null;
+            final next = IconButton(
+              tooltip: l.lessonNextPage,
+              icon: const Icon(Icons.chevron_left),
+              onPressed: turn(1),
+            );
+            final previous = IconButton(
+              tooltip: l.lessonPrevPage,
+              icon: const Icon(Icons.chevron_right),
+              onPressed: turn(-1),
+            );
+            final finishButton = FilledButton(
+              onPressed: busy ? null : () => perform(finish),
+              style: FilledButton.styleFrom(
+                backgroundColor: context.colors.mark,
+                foregroundColor: context.colors.onAccent,
+              ),
+              child: Text(l.lessonFinish),
+            );
+            final rangeLabel = page.from == null || page.to == null
+                ? l.lessonRangeTitle
+                : l.lessonRangeValue(page.from!, page.to!);
+            final hide = OutlinedButton.icon(
+              icon: Icon(
+                page.hidden
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+              ),
+              onPressed: busy
+                  ? null
+                  : () => perform(() => channel.setHidden(!page.hidden)),
+              label: Text(
+                page.hidden ? l.lessonHiddenFrom(name) : l.lessonHideFrom(name),
+              ),
+            );
+            final marks = l.lessonMarkCount(page.marks.length);
+            final reader = Listener(
+              behavior: HitTestBehavior.opaque,
+              onPointerDown: (e) {
+                wordPosition = e.position;
+                showChrome();
+              },
+              child: ColoredBox(
+                color: context.colors.quranPage,
+                child: QuranPage(
+                  page: page.page,
+                  layout: pupil.mushafLayout,
+                  hidden: page.hidden && !isTeacher,
+                  highlights: {
+                    if (isTeacher)
+                      for (final word in repeats) word: WordHighlight.repeated,
+                    if (page.from != null) page.from!: WordHighlight.start,
+                    if (page.to != null) page.to!: WordHighlight.end,
+                    for (final m in page.marks.values)
+                      m['word_id']
+                          as String: isTeacher && repeats.contains(m['word_id'])
+                          ? WordHighlight.repeated
+                          : WordHighlight.mistake,
+                    if (selecting && first != null) first!: WordHighlight.start,
+                  },
+                  onWordTap: isTeacher ? wordTapped : null,
+                ),
+              ),
+            );
+            final call = online
+                ? CallPanel(
+                    key: mediaKey,
+                    controls: media,
+                    teacherName: teacherName ?? l.teacher,
+                    wide: wide,
+                    session: s,
+                    role: widget.role,
+                    refreshLesson: () async {
+                      await channel.refresh();
+                      return channel.session?.endedAt != null;
+                    },
+                  )
+                : null;
+            List<Widget> mediaButtons() => [
+              if (widget.role != UserRole.parent)
+                ListenableBuilder(
+                  listenable: media,
+                  builder: (c, _) => IconButton(
+                    tooltip: media.microphoneOn ? l.lessonMute : l.lessonUnmute,
+                    onPressed: media.canMute ? media.toggleMic : null,
+                    icon: Icon(
+                      media.microphoneOn
+                          ? Icons.mic_none
+                          : Icons.mic_off_outlined,
+                    ),
+                  ),
+                ),
+              if (isTeacher)
+                ListenableBuilder(
+                  listenable: media,
+                  builder: (c, _) => IconButton(
+                    tooltip: media.cameraOn
+                        ? l.lessonCamera
+                        : l.lessonCameraOff,
+                    onPressed: media.canUseCamera ? media.toggleCamera : null,
+                    icon: Icon(
+                      media.cameraOn
+                          ? Icons.videocam_outlined
+                          : Icons.videocam_off_outlined,
+                    ),
+                  ),
+                ),
+            ];
+            if (!isTeacher) {
+              return Listener(
+                behavior: HitTestBehavior.translucent,
+                onPointerDown: (_) => showChrome(),
+                child: Column(
+                  children: [
+                    if (call != null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        child: call,
+                      ),
+                    Expanded(child: reader),
+                    IgnorePointer(
+                      ignoring: !chrome,
+                      child: ExcludeSemantics(
+                        excluding: !chrome,
+                        child: AnimatedOpacity(
+                          opacity: chrome ? 1 : 0,
+                          duration: MadrasaMotion.standard,
+                          child: SafeArea(
+                            top: false,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                ...mediaButtons(),
+                                TextButton.icon(
+                                  key: const ValueKey('lesson-leave'),
+                                  onPressed: () => Navigator.maybePop(context),
+                                  icon: const Icon(Icons.call_end),
+                                  label: Text(l.lessonLeave),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
+            Widget rangeTools({required bool sheet}) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l.lessonRangeTitle),
+                  subtitle: Text(rangeLabel),
+                  trailing: IconButton(
+                    tooltip: l.lessonRange,
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: busy
+                        ? null
+                        : () {
+                            if (sheet) Navigator.pop(context);
+                            selectRange();
+                          },
+                  ),
+                ),
+                if (hifz)
+                  HifzLessonParts(
+                    studentId: pupil.id,
+                    onSelect: (t) => selectPart(pupil, t),
+                  ),
+                if (hifz && online) hide,
+                const Divider(),
+                Text(
+                  l.lessonMarksTitle,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                if (page.marks.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(marks),
+                  ),
+                for (final mark in page.marks.values)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(mark['word_id'] as String),
+                    subtitle: Text(mistakeLabel(mark['type'] as String, l)),
+                    trailing: IconButton(
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).deleteButtonTooltip,
+                      onPressed: () => perform(
+                        () => channel.removeMark(mark['id'] as String),
+                      ),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ),
+                if (repeats.isNotEmpty) ...[
+                  const Divider(),
+                  Text(
+                    l.lessonComingBack,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  for (final word in repeats)
+                    TextButton(
+                      onPressed: () => perform(() async {
+                        final p = QuranData.pageOf(word, pupil.mushafLayout);
+                        if (p > 0) await channel.setPage(p);
+                      }),
+                      child: Text(word),
+                    ),
+                ],
+              ],
+            );
+            void tools() => showMadrasaSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              showDragHandle: true,
+              builder: (c) => SafeArea(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: ListenableBuilder(
+                    listenable: channel,
+                    builder: (_, _) => rangeTools(sheet: true),
+                  ),
+                ),
+              ),
+            );
+            void minimise() {
+              if (widget.onMinimise != null) {
+                widget.onMinimise!();
+              } else {
+                Navigator.maybePop(context);
+              }
+            }
+
+            final toolstrip = Material(
+              color: context.colors.surface,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Row(
+                  children: [
+                    if (wide)
+                      TextButton.icon(
+                        onPressed: minimise,
+                        icon: const Icon(Icons.arrow_back),
+                        label: Text(l.lessonWorkspace),
+                      )
+                    else
+                      IconButton(
+                        key: const ValueKey('lesson-minimise'),
+                        tooltip: l.lessonWorkspace,
+                        onPressed: minimise,
+                        icon: const Icon(Icons.keyboard_arrow_down),
+                      ),
+                    if (wide) const Spacer(),
+                    if (wide) next,
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: wide
+                            ? CrossAxisAlignment.center
+                            : CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            pupil.fullName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          Text(
+                            wide ? l.lessonPage(page.page) : rangeLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (wide) previous,
+                    if (wide) const Spacer(),
+                    if (!wide) LessonTimer(start: s.startedAt),
+                    if (!wide)
+                      IconButton(
+                        tooltip: l.lessonTools,
+                        onPressed: tools,
+                        icon: const Icon(Icons.tune),
+                      ),
+                    if (wide) finishButton,
+                  ],
+                ),
+              ),
+            );
+            final body = Column(
+              children: [
+                SizedBox(height: 56, child: toolstrip),
+                const Divider(),
+                if (selecting)
+                  Text(first == null ? l.lessonTapStart : l.lessonTapEnd),
+                Expanded(
+                  child: wide
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(child: reader),
+                            const VerticalDivider(width: 1),
+                            SizedBox(
+                              width: 320,
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    ?call,
+                                    ListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      leading: PupilAvatar(student: pupil),
+                                      title: Text(pupil.fullName),
+                                      subtitle: LessonTimer(start: s.startedAt),
+                                    ),
+                                    if (online) Row(children: mediaButtons()),
+                                    const Divider(),
+                                    rangeTools(sheet: false),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : Column(
+                          children: [
+                            if (call != null)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 4,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(child: call),
+                                    ...mediaButtons(),
+                                  ],
+                                ),
+                              ),
+                            Expanded(child: reader),
+                            const Divider(),
+                            Row(
+                              children: [
+                                next,
+                                Expanded(child: Center(child: Text(marks))),
+                                previous,
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    end: 8,
+                                  ),
+                                  child: finishButton,
+                                ),
+                              ],
+                            ),
+                            if (hifz && online) hide,
+                          ],
+                        ),
+                ),
+              ],
+            );
+            return CallbackShortcuts(
+              bindings: {
+                if (turn(1) != null)
+                  const SingleActivator(LogicalKeyboardKey.arrowLeft): turn(1)!,
+                if (turn(-1) != null)
+                  const SingleActivator(LogicalKeyboardKey.arrowRight): turn(
+                    -1,
+                  )!,
+                if (online)
+                  const SingleActivator(LogicalKeyboardKey.keyM):
+                      media.toggleMic,
+                const SingleActivator(LogicalKeyboardKey.escape): () {
+                  if (selecting) {
+                    selectRange();
+                  } else {
+                    minimise();
+                  }
+                },
+              },
+              child: Focus(
+                focusNode: widget.keyboardFocus,
+                autofocus: true,
+                child: body,
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

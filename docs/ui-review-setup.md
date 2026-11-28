@@ -1,0 +1,78 @@
+# Local UI review
+
+Run the commands from the repository root on a Mac with Flutter, Docker, the Supabase CLI and LiveKit Server installed. Native targets also need Xcode and CocoaPods. Use a separate signed-in client for each person in a call. For example, run the teacher on Mac, the pupil in the iPhone simulator and the parent in a browser. These clients share the same local database.
+
+## Start the services
+
+On this Mac, start the project's Docker engine. With Docker Desktop, start Docker Desktop instead and use its Docker context.
+
+```sh
+colima start --profile madrasa
+docker context use colima-madrasa
+```
+
+Start Supabase. For a clean review, reset the local database to the fictional fixtures. Resetting replaces local lessons, marks, messages and account changes. It also makes the fixture dates relative to today.
+
+```sh
+supabase start --exclude studio,imgproxy,logflare,vector,storage-api,supavisor,mailpit,postgres-meta
+scripts/reset_seed.sh
+```
+
+Start the local call server and edge functions in a separate terminal. Keep it running through the call and wrap-up.
+
+```sh
+scripts/serve_calls_local.sh
+```
+
+## Open the clients
+
+The iOS launcher boots the existing simulator named **Madrasa Family QA**. On a new Mac, install an iOS Simulator runtime in Xcode, then list the available devices. If the named simulator is missing, create it once. The example uses the device type and runtime on the review Mac. Choose an installed compatible pair from the lists if your Xcode version differs.
+
+```sh
+xcrun simctl list devices available
+xcrun simctl list devicetypes
+xcrun simctl list runtimes
+# Only if Madrasa Family QA is missing
+xcrun simctl create "Madrasa Family QA" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro com.apple.CoreSimulator.SimRuntime.iOS-26-2
+```
+
+Use a separate terminal for each launcher and leave it running during the review.
+
+| Target | Command | Open |
+|---|---|---|
+| Web | `scripts/ui_review.sh web` | [Local Flutter app](http://localhost:5180) |
+| iOS | `scripts/ui_review.sh ios` | iPhone Simulator |
+| macOS | `scripts/ui_review.sh macos` | Native Mac window |
+
+Each launcher reads the running local stack and supplies its connection settings to Flutter automatically. Each target opens with **Teacher**, **Student** and **Parent** cards. Tap one to sign in immediately as Ustadha Amina, Ahmed or his parent Samira. Amina also teaches Maryam (hifz) and Zayd (reading). For a browser-only rehearsal, open the local URL in three tabs and pick a different role in each. Reloading a local review tab returns to the chooser. The fictional identities come from the [seed file](../supabase/seed.sql).
+
+## Find the screens
+
+The app routes are `/signin`, `/` (the signed-in home), and `/invite/:code` (family onboarding). The lesson, reader, pupil record and register open inside the app. Use the controls below to reach their actual states.
+
+| View | Tap path and what to look for |
+|---|---|
+| Teacher home and wide layout | Sign in as Amina. **Today** shows pupils, lesson actions and **Needs you**. Make the Mac or browser window at least 840 logical pixels wide to see the sidebar. Below that width, **Today**, **Students** and **Updates** move to the bottom bar. |
+| Students and pupil record | **Students → Ahmed** opens his reading record, recent lesson, practice and history. On a wide window the record appears beside the list. On a phone it opens a separate screen. Select **Maryam → Hifz** for her memorisation work. |
+| Register | On a wide window select **Register** in the sidebar. On a narrow window use **More → Register**. Today's seeded entries include Ahmed's late arrival and Maryam's absence. |
+| Teacher updates | **Updates → Drafts** shows messages awaiting review. Open **Review parent update**, inspect the full and simple wording, then **Approve** to release it to the family. **Updates → Sent** shows approved messages. |
+| Pupil home and reader | Open Ahmed's account. **Read** opens his assigned passage. A printed word under **Go over** opens that word for practice. The avatar's **Options → Quran reader** opens the standalone reader. Tap the page to reveal the controls, then **English** to show the verse translation. |
+| Parent home and updates | Open Samira's account. **Last six lessons** shows Ahmed's attendance. **Latest update → Full / Simple** switches between versions of his approved message. Pull down to refresh after a teacher approves another update. |
+
+## Walk through one lesson
+
+1. Keep Ahmed's pupil home visible. On Amina's screen open **Students → Ahmed → Call**. Starting the call rings Ahmed. **In person** opens a different lesson that has no media.
+2. On the pupil screen, **Your teacher is calling → Answer** opens the shared page. An already joined lesson offers **Rejoin lesson**. Amina can tap a printed word and choose **Tajweed** to mark it. Check the same word on Ahmed's page.
+3. On the parent home, tap **Listen** during the online lesson. Samira can hear the lesson and see the teacher's video when available. Only the teacher can publish video. The pupil uses audio and the parent listens silently.
+4. On Amina's screen, tap **Finish** to open wrap-up. Choose **Done** or **Needs repeat** for each assigned task, review the next task and tap **Finish** again. Keep the pupil in the room for this step.
+5. Ahmed's **Finished** screen shows the next task and words marked during this lesson. Tap **Done** to return home. On Amina's screen, return to **Updates → Drafts** to review the new parent update.
+
+## Review limits
+
+- Ahmed's seeded appointment becomes linked to Amina's next eligible online call that day. Amina starts it from his record. The current teacher workspace has no scheduling controls and may display **No lesson times set** even with an appointment in the local database. The family home can also show **No lesson scheduled**.
+- Aaliyah’s parent invitation is pending in the seed. Her record stays hidden from the teacher until the family accepts.
+- The printed pages and English verse translation work from the bundled edition. The word-meaning popup needs the Quran Foundation service. Without its server credentials or a connection, it shows the unavailable state.
+- The local call server advertises Mac loopback. Use the Mac, its browser and its iOS simulator together. Physical phones need a reachable call service. Use the Mac or browser teacher client to check camera capture. Pupil and parent views require no camera permission.
+- English parent updates can be reviewed and approved directly. Urdu and Arabic require a fluent teacher to edit both versions and confirm their wording before approval.
+
+To replay from the original data, end the active lesson, close the review clients, run `scripts/reset_seed.sh` and reopen the clients. For the broader device and media test record, see the [verification report](verification.md).

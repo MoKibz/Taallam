@@ -81,6 +81,41 @@ void main() {
     },
   );
 
+  testWidgets(
+    'adult repeat emphasis keeps a clay outline without covering printed ink',
+    (tester) async {
+      await tester.pumpWidget(
+        host(
+          const QuranPage(
+            page: 1,
+            layout: MushafLayout.madani15,
+            highlights: {
+              '1:1:1': WordHighlight.mistake,
+              '1:1:2': WordHighlight.repeated,
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      BoxDecoration decoration(String id, WordHighlight style) {
+        final hit = find.descendant(
+          of: find.byKey(ValueKey<(String, WordHighlight?)>((id, style))),
+          matching: find.byType(DecoratedBox),
+        );
+        return tester.widget<DecoratedBox>(hit).decoration as BoxDecoration;
+      }
+
+      final mark = decoration('1:1:1', WordHighlight.mistake);
+      final repeat = decoration('1:1:2', WordHighlight.repeated);
+      final normalLine = (mark.border! as Border).top;
+      final repeatLine = (repeat.border! as Border).top;
+      expect(repeatLine.width, greaterThan(normalLine.width));
+      expect(repeatLine.color, normalLine.color);
+      expect(mark.color, isNull);
+      expect(repeat.color, isNull);
+    },
+  );
+
   testWidgets('text hidden removes artwork, callbacks, and word semantics', (
     tester,
   ) async {
@@ -134,7 +169,7 @@ void main() {
     await tester.fling(find.byType(PageView), const Offset(-500, 0), 1000);
     await tester.pumpAndSettle();
     expect(find.text('Page 603'), findsOneWidget);
-    await tester.tap(find.text('Go to surah'));
+    await tester.tap(find.byTooltip('Go to surah'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('1. ${QuranData.surahs.first.name}'));
     await tester.pumpAndSettle();

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Madrasa Platform — Flow</title>
+<style>
+  :root{
+    --ink:#14213d; --muted:#5b6478; --line:#dde2ec; --bg:#f4f6fa;
+    --teal:#0f766e; --teal-l:#e6f4f2; --gold:#b7791f; --gold-l:#fdf4e3;
+    --blue:#2b6cb0; --blue-l:#e8f1fb; --purple:#6b46c1; --purple-l:#f1ecfb;
+  }
+  @page{size:1600px 1000px;margin:0}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg)}
+  body{color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .slide{position:relative;width:1600px;height:1000px;overflow:hidden}
+  .abs{position:absolute}
+  h1{font-size:36px;margin:0;line-height:1.1}
+  .sub{font-size:18px;color:var(--muted)}
+  .lane{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;border-bottom:2px solid var(--line);padding-bottom:4px}
+  .box{position:absolute;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:14px 18px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+  .box h3{margin:0;font-size:19px}
+  .box p{margin:0;font-size:16px;color:#2c3650}
+  .purple{background:var(--purple-l);border-color:#cdbcf0}
+  .teal{background:var(--teal-l);border-color:#a9d8d2}
+  .blue{background:var(--blue-l);border-color:#b3cfee}
+  .gold{background:var(--gold-l);border-color:#ecd29f}
+  .dark{background:var(--ink);border-color:var(--ink);color:#fff}
+  .dark p{color:#dfe6f3} .dark b{color:#7ee0d4}
+  .num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;font-weight:700;margin-right:8px;flex:0 0 26px}
+  .dark .num{background:#7ee0d4;color:var(--ink)}
+  .group{position:absolute;border:2px dashed #9aa5ba;border-radius:16px}
+  .glabel{position:absolute;background:var(--bg);padding:0 10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:8px}
+  .mini div{position:relative;background:#fff;border:1px solid #a9d8d2;border-radius:10px;padding:8px 12px;font-size:15.5px}
+  .mini div:not(:last-child)::after{content:"➜";position:absolute;right:-22px;top:50%;transform:translateY(-50%);color:var(--teal)}
+  .note{font-size:14px;font-weight:600;color:var(--teal)}
+  svg{position:absolute;left:0;top:0}
+</style>
+</head>
+<body>
+<div class="slide">
+  <div class="abs" style="left:40px;top:30px"><h1>Madrasa Platform <span class="sub">· how it works</span></h1></div>
+  <div class="abs sub" style="left:40px;top:80px;width:1520px">Connects madrasas and teachers with students online, in the UK and abroad. Two things to learn: <b style="color:var(--ink)">reading the Quran</b> and <b style="color:var(--ink)">hifz</b>.</div>
+
+  <!-- lanes -->
+  <div class="abs lane" style="left:40px;top:128px;width:740px">Who teaches</div>
+  <div class="abs lane" style="left:820px;top:128px;width:740px">Who learns</div>
+
+  <!-- row 1 -->
+  <div class="box purple" style="left:40px;top:166px;width:350px;height:128px"><h3>🕌 Madrasa</h3><p>Signs up and adds its own teachers and pupils.</p></div>
+  <div class="box purple" style="left:430px;top:166px;width:350px;height:128px"><h3>👤 Individual teacher</h3><p>Signs up alone and takes their own students.</p></div>
+  <div class="box blue" style="left:820px;top:166px;width:350px;height:128px"><h3>🧒 Madrasa pupil</h3><p>At the mosque 2 days a week. The other days, learns with the teacher on the app.</p></div>
+  <div class="box blue" style="left:1210px;top:166px;width:350px;height:128px"><h3>🌍 New family</h3><p>Finds a madrasa or teacher on the platform, in the UK or abroad.</p></div>
+
+  <!-- connect bar -->
+  <div class="box dark" style="left:40px;top:336px;width:1520px;height:70px;flex-direction:row;align-items:center;justify-content:flex-start;gap:0">
+    <span class="num">1</span><h3 style="margin-right:14px">The platform links each student to a teacher</h3>
+    <p>Madrasa pupils get a link from their madrasa. New families choose a madrasa or teacher.</p>
+  </div>
+
+  <!-- row 3 -->
+  <div class="box gold" style="left:40px;top:452px;width:460px;height:196px">
+    <h3><span class="num">2</span>Student profile</h3>
+    <p>Every student gets one: progress, mistakes, notes, what they know.</p>
+    <p><b>It belongs to the student.</b> If the teacher changes, the progress stays.</p>
+  </div>
+
+  <div class="group" style="left:570px;top:452px;width:990px;height:196px"></div>
+  <div class="glabel" style="left:596px;top:442px"><span style="color:var(--ink)">3</span> · Pick what to learn</div>
+  <div class="box" style="left:592px;top:478px;width:462px;height:150px">
+    <h3>📖 Reading the Quran</h3>
+    <p>Arabic text with the English translation, and the meaning of each word when you tap it.</p>
+  </div>
+  <div class="box" style="left:1076px;top:478px;width:462px;height:150px">
+    <h3>🧠 Hifz (memorising)</h3>
+    <p><b>Sabak</b> (new lesson) → <b>Sabqi</b> (recent revision) → <b>Manzil</b> (old revision).</p>
+  </div>
+
+  <!-- row 4 -->
+  <div class="box gold" style="left:40px;top:716px;width:460px;height:196px">
+    <h3><span class="num">5</span>After the lesson</h3>
+    <p>Attendance and mistakes are saved.</p>
+    <p>The next lesson or homework is set.</p>
+    <p>The parent gets a short update.</p>
+  </div>
+  <div class="box teal" style="left:570px;top:716px;width:990px;height:196px">
+    <h3><span class="num">4</span>Live lesson <span class="note" style="margin-left:10px">📹 teacher on camera · 🎙️ student audio only</span></h3>
+    <div class="mini">
+      <div><b>Teacher calls</b><br>Student sees the teacher.</div>
+      <div><b>Same Quran</b><br>Both see the same page.</div>
+      <div><b>Student reads</b><br>Or recites from memory.</div>
+      <div><b>Teacher marks</b><br>Mistakes show up live.</div>
+    </div>
+  </div>
+
+  <div class="abs sub" style="left:40px;top:940px;width:1520px;text-align:center;font-size:16px">The loop repeats every lesson, whether it happens at the mosque or on the app.</div>
+
+  <svg width="1600" height="1000" viewBox="0 0 1600 1000" fill="none">
+    <defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14213d"/></marker></defs>
+    <g stroke="#14213d" stroke-width="2.5" marker-end="url(#a)">
+      <path d="M215 294V334"/><path d="M605 294V334"/><path d="M995 294V334"/><path d="M1385 294V334"/>
+      <path d="M270 406V450"/>
+      <path d="M500 550H568"/>
+      <path d="M1065 648V714"/>
+      <path d="M570 814H502"/>
+      <path d="M270 716V650"/>
+    </g>
+    <rect x="282" y="670" width="140" height="26" rx="13" fill="#f4f6fa"/>
+    <text x="292" y="688" font-size="14" font-weight="600" fill="#5b6478" font-family="-apple-system,Segoe UI,sans-serif">saved to profile</text>
+  </svg>
+</div>
+</body>
+</html>

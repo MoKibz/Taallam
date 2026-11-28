@@ -55,11 +55,20 @@ insert into public.profiles (id, full_name, role, language, org_id)
 select pg_temp.demo_id(n), full_name, role, language, pg_temp.demo_id(org)
 from demo_accounts;
 
-insert into public.students (id, profile_id, full_name, track, mushaf_layout, home_org_id)
+insert into public.students (id, profile_id, full_name, track, mushaf_layout, picture, home_org_id)
 values
-  (pg_temp.demo_id(201), pg_temp.demo_id(105), 'Ahmed', 'reading', 'madani15', pg_temp.demo_id(1)),
-  (pg_temp.demo_id(202), pg_temp.demo_id(106), 'Maryam', 'hifz',   'madani15', pg_temp.demo_id(1)),
-  (pg_temp.demo_id(203), pg_temp.demo_id(107), 'Zayd', 'reading',  'madani15', pg_temp.demo_id(1));
+  (pg_temp.demo_id(201), pg_temp.demo_id(105), 'Ahmed', 'reading', 'madani15', 'car', pg_temp.demo_id(1)),
+  (pg_temp.demo_id(202), pg_temp.demo_id(106), 'Maryam', 'hifz',   'madani15', 'kite', pg_temp.demo_id(1)),
+  (pg_temp.demo_id(203), pg_temp.demo_id(107), 'Zayd', 'reading',  'madani15', 'rocket', pg_temp.demo_id(1));
+
+-- A pending family invitation has no guardian consent or assignment yet.
+-- The test-only code is intentionally fictional; only its digest is stored.
+insert into public.students (id, full_name, track, home_org_id)
+values (pg_temp.demo_id(204), 'Aaliyah', 'reading', pg_temp.demo_id(1));
+insert into private.invites (digest, kind, student_id, teacher_id, org_id, recipient, expires_at)
+values (encode(extensions.digest('fictional-family-invite', 'sha256'), 'hex'), 'family',
+        pg_temp.demo_id(204), pg_temp.demo_id(102), pg_temp.demo_id(1),
+        'aaliyah.parent@madrasa.test', now() + interval '7 days');
 
 insert into public.guardians (student_id, parent_id, consent_at)
 select pg_temp.demo_id(201 + n), pg_temp.demo_id(108 + n), now() - interval '29 days'
@@ -92,6 +101,16 @@ select pg_temp.demo_id(n), pg_temp.demo_id(pupil), pg_temp.demo_id(102), pg_temp
        lesson_start + interval '15 minutes', start_word, end_word, page, false, 'present'
 from scheduled;
 
+-- Today's register includes a late arrival and a missed lesson. These are
+-- completed records, not scheduled or ringing calls.
+insert into public.sessions
+  (id, student_id, teacher_id, org_id, mode, track, started_at, joined_at, ended_at, attendance)
+values
+  (pg_temp.demo_id(409), pg_temp.demo_id(201), pg_temp.demo_id(102), pg_temp.demo_id(1),
+   'online', 'reading', now(), now(), now(), 'late'),
+  (pg_temp.demo_id(410), pg_temp.demo_id(202), pg_temp.demo_id(102), pg_temp.demo_id(1),
+   'online', 'hifz', now(), null, now(), 'absent');
+
 with mistakes(n, lesson, word_id, kind) as (values
   (501, 401, '1:4:2',   'tajweed'),       (502, 401, '1:1:2',   'pronunciation'),
   (503, 402, '1:4:2',   'tajweed'),       (504, 402, '1:3:2',   'tajweed'),
@@ -115,6 +134,34 @@ values
   (pg_temp.demo_id(602), pg_temp.demo_id(202), 'sabak', '113:1:1', '113:3:4',
    current_date, 'set', pg_temp.demo_id(102), pg_temp.demo_id(408)),
   (pg_temp.demo_id(603), pg_temp.demo_id(203), 'reading', '1:1:1', '1:3:2',
-   current_date, 'set', pg_temp.demo_id(102), null);
+   current_date, 'set', pg_temp.demo_id(102), null),
+  (pg_temp.demo_id(604), pg_temp.demo_id(202), 'sabqi', '112:1:1', '112:4:5',
+   current_date, 'set', pg_temp.demo_id(102), pg_temp.demo_id(408)),
+  (pg_temp.demo_id(605), pg_temp.demo_id(202), 'manzil', '1:1:1', '1:7:3',
+   current_date, 'set', pg_temp.demo_id(102), pg_temp.demo_id(408));
+
+insert into public.notes (id, student_id, author_id, kind, body, created_at)
+values (pg_temp.demo_id(801), pg_temp.demo_id(201), pg_temp.demo_id(102), 'strength',
+        'Ahmed read steadily. Continue practising the marked words.', now() - interval '2 days');
+
+-- The appointment is due now and does not create a session or ring a pupil.
+insert into public.scheduled_lessons (id, student_id, teacher_id, org_id, scheduled_at)
+values (pg_temp.demo_id(901), pg_temp.demo_id(201), pg_temp.demo_id(102),
+        pg_temp.demo_id(1), now());
+
+-- English is the checked fallback. Parent-language preferences are recorded by
+-- the insert trigger; these drafts still require a teacher's approval.
+insert into public.parent_messages
+  (id, student_id, session_id, language, body, body_simple, status, approved_by, sent_at)
+values
+  (pg_temp.demo_id(710), pg_temp.demo_id(201), pg_temp.demo_id(403), 'en',
+   'Ahmed completed a reading lesson. Please practise the marked words.',
+   'Ahmed read today. Please practise.', 'draft', null, null),
+  (pg_temp.demo_id(711), pg_temp.demo_id(202), pg_temp.demo_id(408), 'en',
+   'Maryam completed a hifz lesson. Please review the marked words.',
+   'Maryam read today. Please review.', 'draft', null, null),
+  (pg_temp.demo_id(712), pg_temp.demo_id(201), pg_temp.demo_id(404), 'en',
+   'Ahmed completed a reading lesson. Please continue the reading task.',
+   'Ahmed read today. Please practise.', 'sent', pg_temp.demo_id(102), now() - interval '2 days');
 
 commit;

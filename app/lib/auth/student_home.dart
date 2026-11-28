@@ -1,0 +1,359 @@
+import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../core/avatars.dart';
+import '../core/reading_timer.dart';
+import '../core/theme.dart';
+import '../l10n/app_localizations.dart';
+import '../lesson/lesson_launcher.dart';
+import '../models/models.dart';
+import '../quran/printed_art.dart';
+import '../quran/quran_page.dart';
+import '../quran/reader_screen.dart';
+
+String chapterTitle(AppLocalizations l, String id) {
+  final number = int.parse(id.split(':').first);
+  return QuranData.surahs.where((s) => s.number == number).firstOrNull?.name ??
+      l.familySurah(number);
+}
+
+(String, String) taskPassage(AppLocalizations l, StudentTask task) {
+  final from = task.fromWord.split(':'), to = task.toWord.split(':');
+  final first = chapterTitle(l, task.fromWord);
+  if (from.first != to.first) {
+    return (
+      l.familyPassages(first, chapterTitle(l, task.toWord)),
+      l.homeAyahs('${from[0]}:${from[1]}–${to[0]}:${to[1]}'),
+    );
+  }
+  return (
+    first,
+    l.homeAyahs(from[1] == to[1] ? from[1] : '${from[1]}–${to[1]}'),
+  );
+}
+
+Future<void> openReading(
+  BuildContext context,
+  MushafLayout layout, {
+  String? wordId,
+}) async {
+  await QuranData.load();
+  if (!context.mounted) return;
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => ReadingTimer(
+        child: ReaderScreen(
+          page: wordId == null
+              ? QuranData.availablePages.first
+              : QuranData.pageOf(wordId, layout),
+          layout: layout,
+          wordId: wordId,
+        ),
+      ),
+    ),
+  );
+}
+
+class StudentHome extends StatefulWidget {
+  const StudentHome({super.key, required this.student});
+  final Student student;
+  @override
+  State<StudentHome> createState() => _StudentHomeState();
+}
+
+class _StudentHomeState extends State<StudentHome> {
+  final db = Supabase.instance.client;
+  late final tasks = db
+      .from('tasks')
+      .stream(primaryKey: ['id'])
+      .eq('student_id', widget.student.id)
+      .map((rows) {
+        final open = rows
+            .map(StudentTask.fromJson)
+            .where((t) => t.status == TaskStatus.set)
+            .toList();
+        open.sort(
+          (a, b) =>
+              (a.dueDate ?? a.createdAt).compareTo(b.dueDate ?? b.createdAt),
+        );
+        return open;
+      });
+  late final lessons = db
+      .from('sessions')
+      .stream(primaryKey: ['id'])
+      .eq('student_id', widget.student.id)
+      .map((rows) {
+        final completed =
+            rows
+                .map(LessonSession.fromJson)
+                .where((s) => s.endedAt != null)
+                .toList()
+              ..sort((a, b) => b.endedAt!.compareTo(a.endedAt!));
+        return completed.firstOrNull?.id;
+      })
+      .distinct()
+      .asyncMap(loadWords);
+  late final contacts = db.rpc<List<Map<String, dynamic>>>(
+    'student_contacts',
+    params: {'p_student': widget.student.id},
+  );
+  late final edition = QuranData.load();
+  bool saving = false;
+  String? justRead;
+
+  Future<List<String>> loadWords(String? lesson) async {
+    final (repeat, marks, _) = await (
+      db
+          .from('repeated_words')
+          .select('word_id')
+          .eq('student_id', widget.student.id)
+          .order('session_count', ascending: false)
+          .order('word_id'),
+      lesson == null
+          ? Future.value(<Map<String, dynamic>>[])
+          : db
+                .from('marks')
+                .select('word_id')
+                .eq('student_id', widget.student.id)
+                .eq('session_id', lesson)
+                .order('created_at'),
+      edition,
+    ).wait;
+    return {
+          for (final row in [...repeat, ...marks]) row['word_id'] as String,
+        }
+        .where(
+          (id) => QuranData.availablePages.contains(
+            QuranData.pageOf(id, widget.student.mushafLayout),
+          ),
+        )
+        .take(3)
+        .toList();
+  }
+
+  Future<void> markRead(StudentTask task) async {
+    setState(() => saving = true);
+    try {
+      await db.rpc('mark_task_read', params: {'task_id': task.id});
+      if (mounted) setState(() => justRead = task.id);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.failedAction)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final layout = widget.student.mushafLayout;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FutureBuilder<void>(
+          future: edition,
+          builder: (context, editionState) => StreamBuilder<List<StudentTask>>(
+            stream: tasks,
+            builder: (context, snapshot) {
+              if (snapshot.hasError || editionState.hasError) {
+                return Text(l.unavailable);
+              }
+              if (!snapshot.hasData ||
+                  editionState.connectionState != ConnectionState.done) {
+                return const LinearProgressIndicator();
+              }
+              final task = snapshot.requireData.firstOrNull;
+              return StudentTaskCard(
+                task: task,
+                completed:
+                    task != null &&
+                    (task.selfReadAt != null || justRead == task.id),
+                onRead: () =>
+                    openReading(context, layout, wordId: task?.fromWord),
+                onDone: task == null || saving ? null : () => markRead(task),
+              );
+            },
+          ),
+        ),
+        StreamBuilder<List<String>>(
+          stream: lessons,
+          builder: (context, snap) {
+            if (snap.hasError) return Text(l.unavailable);
+            return PracticeWords(words: snap.data ?? const [], layout: layout);
+          },
+        ),
+        const SizedBox(height: MadrasaSpace.xl),
+        IncomingLessonBanner(
+          studentId: widget.student.id,
+          role: UserRole.student,
+          idle: FutureBuilder<List<Map<String, dynamic>>>(
+            future: contacts,
+            builder: (context, snap) {
+              final names = (snap.data ?? [])
+                  .where((row) => row['role'] == 'teacher')
+                  .map((row) => row['full_name'] as String)
+                  .toList();
+              return IdleLesson(teachers: names);
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class StudentTaskCard extends StatelessWidget {
+  const StudentTaskCard({
+    super.key,
+    required this.task,
+    required this.completed,
+    required this.onRead,
+    required this.onDone,
+  });
+  final StudentTask? task;
+  final bool completed;
+  final VoidCallback onRead;
+  final VoidCallback? onDone;
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final passage = task == null ? null : taskPassage(l, task!);
+    return Card(
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: context.colors.line),
+        borderRadius: BorderRadius.circular(MadrasaRadius.sheet),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(MadrasaSpace.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              passage?.$1 ?? l.noTask,
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            if (passage != null)
+              Text(passage.$2, style: TextStyle(color: context.colors.ink2)),
+            const SizedBox(height: MadrasaSpace.lg),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(MadrasaSpace.tap, 54),
+              ),
+              onPressed: onRead,
+              child: Text(l.homeRead),
+            ),
+            if (task != null) ...[
+              const SizedBox(height: MadrasaSpace.sm),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: context.colors.surface2,
+                  foregroundColor: context.colors.ink,
+                ),
+                onPressed: completed ? null : onDone,
+                icon: const Icon(Icons.check),
+                label: Text(completed ? l.homeReadAlready : l.done),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class PracticeWords extends StatelessWidget {
+  const PracticeWords({super.key, required this.words, required this.layout});
+  final List<String> words;
+  final MushafLayout layout;
+  @override
+  Widget build(BuildContext context) {
+    if (words.isEmpty) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.only(top: MadrasaSpace.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l.homeGoOver,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
+          ),
+          const SizedBox(height: MadrasaSpace.sm),
+          Row(
+            children: [
+              for (final (i, id) in words.take(3).indexed) ...[
+                if (i > 0) const SizedBox(width: MadrasaSpace.sm),
+                Expanded(
+                  child: FutureBuilder<PrintedPage>(
+                    future: QuranData.page(QuranData.pageOf(id, layout)),
+                    builder: (context, snap) {
+                      final page = snap.data;
+                      final word = page?.words
+                          .where((w) => w.id == id)
+                          .firstOrNull;
+                      return SizedBox(
+                        height: 72,
+                        child: Card(
+                          margin: EdgeInsets.zero,
+                          clipBehavior: Clip.antiAlias,
+                          child: Semantics(
+                            label: word == null
+                                ? id
+                                : l.quranWordLabel(word.text, id),
+                            button: true,
+                            child: InkWell(
+                              onTap: () =>
+                                  openReading(context, layout, wordId: id),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: MadrasaSpace.md,
+                                  vertical: MadrasaSpace.md,
+                                ),
+                                child: word == null
+                                    ? const SizedBox.shrink()
+                                    : PrintedWord(page: page!, word: word),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class IdleLesson extends StatelessWidget {
+  const IdleLesson({super.key, this.teachers = const []});
+  final List<String> teachers;
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: MadrasaSpace.lg,
+          vertical: MadrasaSpace.xs,
+        ),
+        leading: teachers.length == 1
+            ? TeacherAvatar(name: teachers.first, size: 48)
+            : const Icon(Icons.schedule_outlined),
+        title: Text(l.homeNextLesson),
+        subtitle: Text([l.homeNoLessonTime, ...teachers].join(' · ')),
+      ),
+    );
+  }
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="utf-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F2EC">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1B1916">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Madrasa</title>
+  <style>
+    html, body { min-height: 100%; margin: 0; background: #F5F2EC; color: #1C2233; }
+    body { display: grid; place-items: center; font: 600 25px system-ui, sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      html, body { background: #1B1916; color: #EDE6D6; }
+    }
+  </style>
+</head>
+<body>
+  <p id="loading" role="status">Madrasa</p>
+  <script>
+    // GoTrue broadcasts even when persistence is disabled. Give its local review
+    // channel a document-specific name so each tab can represent a participant.
+    window.madrasaIsolateReviewAuth = function(channel) {
+      if (!window.BroadcastChannel) return;
+      const scope = crypto.randomUUID();
+      const OriginalChannel = window.BroadcastChannel;
+      window.BroadcastChannel = class extends OriginalChannel {
+        constructor(name) {
+          super(name === channel ? channel + '-' + scope : name);
+        }
+      };
+    };
+    window.addEventListener('flutter-first-frame', () => {
+      document.getElementById('loading')?.remove();
+    }, { once: true });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

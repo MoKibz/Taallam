@@ -1,0 +1,234 @@
+import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
+import '../models/models.dart';
+import '../quran/quran_data.dart';
+
+String taskLabel(AppLocalizations l, TaskKind kind) => switch (kind) {
+  TaskKind.reading => l.reading,
+  TaskKind.sabak => l.sabak,
+  TaskKind.sabqi => l.sabqi,
+  TaskKind.manzil => l.manzil,
+};
+
+class WrapUpSheet extends StatefulWidget {
+  const WrapUpSheet({
+    super.key,
+    required this.tasks,
+    required this.first,
+    required this.last,
+    required this.hifz,
+  });
+  final List<StudentTask> tasks;
+  final String? first, last;
+  final bool hifz;
+  @override
+  State<WrapUpSheet> createState() => _WrapState();
+}
+
+class _NextTask {
+  _NextTask(this.kind, this.first, this.last);
+  final TaskKind kind;
+  String first, last;
+  DateTime due = DateTime.now().add(const Duration(days: 1));
+  Map<String, String> toJson() => {
+    'kind': kind.name,
+    'from_word': first.trim(),
+    'to_word': last.trim(),
+    'due_date': due.toIso8601String().split('T').first,
+  };
+}
+
+class _WrapState extends State<WrapUpSheet> {
+  final grades = <String, String>{};
+  late final primary = widget.hifz ? TaskKind.sabak : TaskKind.reading;
+  late final next = <TaskKind, _NextTask>{
+    primary: _NextTask(primary, widget.first ?? '', widget.last ?? ''),
+    if (widget.hifz)
+      for (final k in [TaskKind.sabqi, TaskKind.manzil])
+        k: _NextTask(k, '', ''),
+  };
+  late final selected = {primary};
+  String note = '';
+  String? error;
+
+  void grade(String id, String status, bool chosen) => setState(() {
+    if (chosen) {
+      grades[id] = status;
+    } else {
+      grades.remove(id);
+    }
+  });
+
+  void finish() {
+    final l = AppLocalizations.of(context)!;
+    if (!widget.hifz && grades.length != widget.tasks.length) {
+      setState(() => error = l.lessonGradeRequired);
+      return;
+    }
+    final planned = [
+      for (final task in next.values)
+        if (selected.contains(task.kind)) task.toJson(),
+    ];
+    if (planned.any(
+      (task) =>
+          QuranData.wordsInRange(task['from_word']!, task['to_word']!).isEmpty,
+    )) {
+      setState(() => error = l.lessonInvalidWords);
+      return;
+    }
+    Navigator.pop(context, <String, dynamic>{
+      'grades': [
+        for (final grade in grades.entries)
+          {'task_id': grade.key, 'status': grade.value},
+      ],
+      'next_tasks': planned,
+      'note': note.trim().isEmpty ? null : note.trim(),
+    });
+  }
+
+  Widget taskFields(_NextTask task, AppLocalizations l) => Column(
+    key: ValueKey(task.kind),
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (widget.hifz)
+        Text(
+          taskLabel(l, task.kind),
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+      Row(
+        children: [
+          Expanded(
+            child: TextFormField(
+              initialValue: task.first,
+              onChanged: (v) => task.first = v,
+              decoration: InputDecoration(labelText: l.lessonFirst),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: TextFormField(
+              initialValue: task.last,
+              onChanged: (v) => task.last = v,
+              decoration: InputDecoration(labelText: l.lessonLast),
+            ),
+          ),
+        ],
+      ),
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(l.lessonDue),
+        subtitle: Text(
+          MaterialLocalizations.of(context).formatMediumDate(task.due),
+        ),
+        trailing: IconButton(
+          tooltip: l.lessonDate,
+          icon: const Icon(Icons.calendar_today),
+          onPressed: () async {
+            final today = DateUtils.dateOnly(DateTime.now());
+            final chosen = await showDatePicker(
+              context: context,
+              initialDate: task.due,
+              firstDate: today,
+              lastDate: DateTime(today.year + 3),
+            );
+            if (mounted && chosen != null) setState(() => task.due = chosen);
+          },
+        ),
+      ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          20,
+          20,
+          20 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l.lessonWrap,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            if (widget.tasks.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Text(widget.hifz ? l.lessonHeardTasks : l.lessonGrade),
+              ),
+            for (final task in widget.tasks) ...[
+              Text(
+                '${taskLabel(l, task.kind)} · ${l.lessonRangeValue(task.fromWord, task.toWord)}',
+              ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  ChoiceChip(
+                    label: Text(l.done),
+                    selected: grades[task.id] == 'done',
+                    onSelected: (v) => grade(task.id, 'done', v),
+                  ),
+                  ChoiceChip(
+                    label: Text(l.needsRepeat),
+                    selected: grades[task.id] == 'needs_repeat',
+                    onSelected: (v) => grade(task.id, 'needs_repeat', v),
+                  ),
+                ],
+              ),
+            ],
+            const Divider(),
+            Text(
+              widget.hifz ? l.lessonNextTasks : l.lessonNext,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            taskFields(next[primary]!, l),
+            if (widget.hifz) ...[
+              Text(l.lessonExtraRevision),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final k in [TaskKind.sabqi, TaskKind.manzil])
+                    FilterChip(
+                      label: Text(taskLabel(l, k)),
+                      selected: selected.contains(k),
+                      onSelected: (v) => setState(() {
+                        if (v) {
+                          selected.add(k);
+                        } else {
+                          selected.remove(k);
+                        }
+                      }),
+                    ),
+                ],
+              ),
+              for (final k in [TaskKind.sabqi, TaskKind.manzil])
+                if (selected.contains(k)) taskFields(next[k]!, l),
+            ],
+            TextField(
+              decoration: InputDecoration(labelText: l.lessonNote),
+              maxLines: 2,
+              onChanged: (v) => note = v,
+            ),
+            if (error != null)
+              Text(
+                error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              onPressed: finish,
+              icon: const Icon(Icons.check),
+              label: Text(l.lessonFinish),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

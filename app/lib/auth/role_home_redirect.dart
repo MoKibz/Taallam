@@ -1,155 +1,198 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/models.dart';
 import '../data/repositories.dart';
 import '../l10n/app_localizations.dart';
+import '../core/theme.dart';
+import '../core/reading_timer.dart';
+import 'family_home.dart';
+import 'teacher_workspace.dart';
+import '../core/avatars.dart';
+import '../profile/profile_screen.dart';
+import '../quran/reader_screen.dart';
+import '../register/register_screen.dart';
+import 'onboarding.dart';
+import 'parent_lock.dart';
+import 'directory_screen.dart';
 
-class RoleHome extends StatefulWidget {
-  final bool family;
+final _homeProvider = FutureProvider.autoDispose
+    .family<(Profile?, List<Student>), String>((ref, id) async {
+      final db = Supabase.instance.client;
+      final repo = PlatformRepositories(db);
+      final profile = await repo.profileById(id);
+      if (profile == null) return (null, <Student>[]);
+      final pupils = profile.role == UserRole.teacher
+          ? await repo.studentsForTeacher(id)
+          : (await db
+                    .from('students')
+                    .select()
+                    .order('full_name', ascending: true))
+                .map(Student.fromJson)
+                .toList();
+      return (profile, pupils);
+    });
+
+class RoleHome extends ConsumerStatefulWidget {
   const RoleHome({super.key, required this.family});
+  final bool family;
   @override
-  State<RoleHome> createState() => _RoleHomeState();
+  ConsumerState<RoleHome> createState() => _HomeState();
 }
 
-class _RoleHomeState extends State<RoleHome> {
-  final client = Supabase.instance.client;
-  late Future<(Profile, List<Student>)> home = load();
-  Future<(Profile, List<Student>)> load() async {
-    final repo = PlatformRepositories(client);
-    final profile = (await repo.profileById(client.auth.currentUser!.id))!;
-    final pupils = profile.role == UserRole.teacher
-        ? await repo.studentsForTeacher(profile.id)
-        : (await client.from('students').select().order('full_name'))
-              .map(Student.fromJson)
-              .toList();
-    return (profile, pupils);
+class _HomeState extends ConsumerState<RoleHome> {
+  final db = Supabase.instance.client;
+  void refresh() {
+    final id = db.auth.currentUser?.id;
+    if (id != null) ref.invalidate(_homeProvider(id));
+  }
+
+  Future<void> open(Widget screen) async {
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => screen));
+    if (mounted) refresh();
   }
 
   @override
-  Widget build(BuildContext c) {
-    final l = AppLocalizations.of(c)!;
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final user = db.auth.currentUser;
+    if (user == null) return const SizedBox();
+    final data = ref.watch(_homeProvider(user.id));
+    return data.when(
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (_, _) => Scaffold(
+        body: Center(
+          child: TextButton(onPressed: refresh, child: Text(l.retry)),
+        ),
+      ),
+      data: (result) {
+        final (profile, pupils) = result;
+        if (profile == null) {
+          return OnboardingForm(
+            mode: widget.family ? SetupMode.invitation : SetupMode.provider,
+            family: widget.family,
+            onComplete: refresh,
+          );
+        }
+        ParentLock.observeRole(
+          context,
+          user.id,
+          profile.role == UserRole.parent,
+        );
+        final familyRole =
+            profile.role == UserRole.parent || profile.role == UserRole.student;
+        final allowed = familyRole == widget.family;
+        if (!allowed) {
+          return Scaffold(
+            appBar: AppBar(
+              actions: [
+                TextButton(onPressed: db.auth.signOut, child: Text(l.signOut)),
+              ],
+            ),
+            body: Center(child: Text(l.wrongApp)),
+          );
+        }
+        if (familyRole) {
+          return FamilyHome(
+            profile: profile,
+            pupils: pupils,
+            onRefresh: refresh,
+          );
+        }
+        if (profile.role == UserRole.teacher) {
+          return TeacherWorkspace(
+            profile: profile,
+            pupils: pupils,
+            onRefresh: refresh,
+          );
+        }
+        return _adminHome(profile, pupils);
+      },
+    );
+  }
+
+  Widget _adminHome(Profile profile, List<Student> pupils) {
+    final l = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l.title),
+        title: Text(profile.fullName),
         actions: [
-          TextButton(
-            onPressed: () => client.auth.signOut(),
-            child: Text(l.signOut),
+          IconButton(
+            tooltip: l.signOut,
+            icon: const Icon(Icons.logout),
+            onPressed: db.auth.signOut,
           ),
         ],
       ),
-      body: FutureBuilder(
-        future: home,
-        builder: (context, s) {
-          if (s.hasError) {
-            return Center(
-              child: TextButton(
-                onPressed: () => setState(() => home = load()),
-                child: Text('${l.unavailable}  ${l.retry}'),
-              ),
-            );
-          }
-          if (!s.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final (profile, pupils) = s.requireData;
-          final familyRole =
-              profile.role == UserRole.parent ||
-              profile.role == UserRole.student;
-          if (widget.family != familyRole) {
-            return Center(child: Text(l.wrongApp));
-          }
-          final section = switch (profile.role) {
-            UserRole.parent => l.children,
-            UserRole.student => l.record,
-            _ => l.pupils,
-          };
-          return ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 30),
-            children: [
-              Text(profile.fullName, style: Theme.of(c).textTheme.titleMedium),
-              const SizedBox(height: 12),
-              Text(
-                section,
-                style: const TextStyle(fontFamily: 'Georgia', fontSize: 40),
-              ),
-              const SizedBox(height: 24),
-              if (pupils.isEmpty) Text(l.empty),
-              for (final pupil in pupils) ...[
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(pupil.fullName),
-                  subtitle: Text(switch (pupil.track) {
-                    StudentTrack.reading => l.reading,
-                    StudentTrack.hifz => l.hifz,
-                    StudentTrack.both => l.both,
-                  }),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.push(
-                    c,
-                    MaterialPageRoute(
-                      builder: (_) => RecordScreen(
-                        pupil: pupil,
-                        student: profile.role == UserRole.student,
-                      ),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 850),
+            child: ListView(
+              padding: const EdgeInsets.all(MadrasaSpace.xl),
+              children: [
+                Text(l.admin, style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(height: MadrasaSpace.xs),
+                Text(
+                  l.workspace,
+                  style: Theme.of(context).textTheme.displaySmall,
+                ),
+                const SizedBox(height: MadrasaSpace.xl),
+                Wrap(
+                  spacing: MadrasaSpace.sm,
+                  runSpacing: MadrasaSpace.sm,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: () =>
+                          open(const OnboardingForm(mode: SetupMode.pupil)),
+                      icon: const Icon(Icons.person_add_alt),
+                      label: Text(l.invitePupil),
+                    ),
+                    OutlinedButton(
+                      onPressed: () =>
+                          open(const OnboardingForm(mode: SetupMode.staff)),
+                      child: Text(l.inviteStaff),
+                    ),
+                    OutlinedButton(
+                      onPressed: () =>
+                          open(const DirectoryScreen(role: UserRole.admin)),
+                      child: Text(l.joinRequests),
+                    ),
+                    OutlinedButton(
+                      onPressed: () =>
+                          open(const RegisterScreen(editable: false)),
+                      child: Text(l.register),
+                    ),
+                    OutlinedButton(
+                      onPressed: () =>
+                          open(const ReadingTimer(child: ReaderScreen())),
+                      child: Text(l.reader),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: MadrasaSpace.xxl),
+                Text(l.pupils, style: Theme.of(context).textTheme.titleLarge),
+                const Divider(),
+                if (pupils.isEmpty) ListTile(title: Text(l.empty)),
+                for (final pupil in pupils) ...[
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: PupilAvatar(student: pupil),
+                    title: Text(pupil.fullName),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => open(
+                      ProfileScreen(student: pupil, role: UserRole.admin),
                     ),
                   ),
-                ),
-                const Divider(),
+                  const Divider(),
+                ],
               ],
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class RecordScreen extends StatefulWidget {
-  const RecordScreen({super.key, required this.pupil, required this.student});
-  final Student pupil;
-  final bool student;
-  @override
-  State<RecordScreen> createState() => _RecordState();
-}
-
-class _RecordState extends State<RecordScreen> {
-  final client = Supabase.instance.client;
-  late final tasks = client
-      .from('tasks')
-      .select()
-      .eq('student_id', widget.pupil.id)
-      .eq('status', 'set')
-      .order('created_at');
-  @override
-  Widget build(BuildContext c) {
-    final l = AppLocalizations.of(c)!;
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.pupil.fullName)),
-      body: FutureBuilder(
-        future: tasks,
-        builder: (c, s) {
-          if (s.hasError) return Center(child: Text(l.unavailable));
-          if (!s.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          return ListView(
-            padding: const EdgeInsets.all(28),
-            children: [
-              Text(
-                l.today,
-                style: const TextStyle(fontSize: 32, fontFamily: 'Georgia'),
-              ),
-              const SizedBox(height: 16),
-              if (s.requireData.isEmpty) Text(l.noTask),
-              for (final row in s.requireData)
-                ListTile(
-                  title: Text('${row["from_word"]} – ${row["to_word"]}'),
-                  subtitle: Text(l.range),
-                ),
-            ],
-          );
-        },
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -1,0 +1,22 @@
+{
+  "quranReader": "Quran reader",
+  "quranEnglishTranslation": "English verse translation",
+  "quranChooseSurah": "Choose a surah",
+  "quranPreviousPage": "Previous page",
+  "quranNextPage": "Next page",
+  "quranPageLabel": "Page {page}",
+  "@quranPageLabel": {"placeholders":{"page":{"type":"int"}}},
+  "quranVerseLabel": "Verse {reference}",
+  "@quranVerseLabel": {"placeholders":{"reference":{"type":"String"}}},
+  "quranMeaningUnavailable": "An English meaning for this word is unavailable in this edition.",
+  "quranPageUnavailable": "This page is outside the installed selection.",
+  "quranLayoutUnavailable": "This layout is unavailable in the installed edition.",
+  "quranClose": "Close",
+  "quranTextHidden": "Text hidden",
+  "quranTranslationCredit": "Translation by Talal Itani, ClearQuran.com",
+  "quranZoomIn": "Enlarge page",
+  "quranZoomOut": "Fit page",
+  "quranWordLabel": "{word}, {reference}",
+  "@quranWordLabel": {"placeholders":{"word":{"type":"String"},"reference":{"type":"String"}}},
+  "quranJump": "Go to surah"
+}

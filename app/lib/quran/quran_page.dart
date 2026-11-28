@@ -1,6 +1,8 @@
-import 'foundation_page.dart';
 import 'package:flutter/material.dart';
 
+import '../core/theme.dart';
+import 'printed_art.dart';
+import 'foundation_page.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import 'quran_data.dart';
@@ -107,23 +109,28 @@ class _QuranPageState extends State<QuranPage> {
                 );
                 return Stack(
                   children: [
-                    Positioned.fill(
-                      child: Image.asset(
-                        QuranData.imageAsset(page.number),
-                        fit: BoxFit.fill,
-                        excludeFromSemantics: true,
-                        filterQuality: FilterQuality.medium,
-                      ),
-                    ),
+                    Positioned.fill(child: PrintedArt(page: page.number)),
                     for (final word in page.words)
                       if (widget.highlights.containsKey(word.id) ||
                           widget.highlightedVerse == word.verse)
                         Positioned.fromRect(
                           rect: scaled(word.box).inflate(1),
                           child: IgnorePointer(
-                            child: DecoratedBox(
-                              decoration: _highlight(
+                            child: TweenAnimationBuilder<double>(
+                              key: ValueKey((
+                                word.id,
                                 widget.highlights[word.id],
+                              )),
+                              tween: Tween(begin: 0, end: 1),
+                              duration: MadrasaMotion.mark,
+                              curve: MadrasaMotion.enterCurve,
+                              builder: (context, value, child) =>
+                                  Opacity(opacity: value, child: child),
+                              child: DecoratedBox(
+                                decoration: _highlight(
+                                  context,
+                                  widget.highlights[word.id],
+                                ),
                               ),
                             ),
                           ),
@@ -157,21 +164,22 @@ class _QuranPageState extends State<QuranPage> {
   }
 }
 
-BoxDecoration _highlight(WordHighlight? style) {
-  final color = switch (style) {
-    WordHighlight.mistake => const Color(0xffc51d27),
-    WordHighlight.repeated => const Color(0xff99081c),
-    WordHighlight.start => const Color(0xff00705a),
-    WordHighlight.end => const Color(0xff2854a3),
-    null => const Color(0xff94752b),
-  };
+BoxDecoration _highlight(BuildContext context, WordHighlight? style) {
+  final c = context.colors;
+  final isMark =
+      style == WordHighlight.mistake || style == WordHighlight.repeated;
+  final color = isMark
+      ? c.mark
+      : style == WordHighlight.end
+      ? c.second
+      : c.accent;
   return BoxDecoration(
-    color: color.withValues(alpha: style == WordHighlight.repeated ? .18 : .07),
+    color: isMark ? null : color.withValues(alpha: .08),
     border: Border.all(
       color: color,
       width: style == WordHighlight.repeated ? 3 : 1.8,
     ),
-    borderRadius: BorderRadius.circular(5),
+    borderRadius: BorderRadius.circular(MadrasaRadius.small),
   );
 }
 
