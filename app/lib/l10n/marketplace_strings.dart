@@ -60,4 +60,35 @@ class MarketplaceStrings {
   String get accept => 'Accept';
   String get decline => 'Decline';
   String get cancel => 'Cancel';
+
+  // Directory filters, sorting and reviews.
+  String get all => 'All';
+  String get madrasas => 'Madrasas';
+  String get teachers => 'Teachers';
+  String get sortBy => 'Sort by';
+  String get topRated => 'Top rated';
+  String get mostReviewed => 'Most reviewed';
+  String get lowestPrice => 'Lowest price';
+  String get byName => 'Name';
+  String get checked => 'Qualifications checked';
+  String get noMatches => 'No profiles match these filters.';
+  String get live => 'Live';
+  String get fromParent => 'A parent';
+  String get newReview => 'New review';
+  String reviewCount(int n) => n == 1 ? '1 review' : '$n reviews';
+  String ratingSummary(String average, int n) =>
+      'Rated $average out of 5 from ${reviewCount(n)}';
+  String profileCount(int n) => n == 1 ? '1 profile' : '$n profiles';
+  String ago(DateTime then) {
+    final days = DateTime.now().difference(then).inDays;
+    if (days <= 0) return 'Today';
+    if (days == 1) return 'Yesterday';
+    if (days < 7) return '$days days ago';
+    if (days < 35) {
+      final weeks = days ~/ 7;
+      return weeks == 1 ? '1 week ago' : '$weeks weeks ago';
+    }
+    final months = days ~/ 30;
+    return months <= 1 ? '1 month ago' : '$months months ago';
+  }
 }

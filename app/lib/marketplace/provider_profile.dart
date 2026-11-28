@@ -51,6 +51,7 @@ class ProviderProfileBody extends StatelessWidget {
           avatar: ProviderAvatar(
             photo: profile['photo_url'] as String?,
             individual: individual,
+            name: name,
           ),
         ),
         if (languages.isNotEmpty || tracks.isNotEmpty)
@@ -121,9 +122,13 @@ class ProviderAvatar extends StatelessWidget {
     super.key,
     required this.photo,
     required this.individual,
+    this.name = '',
   });
   final String? photo;
   final bool individual;
+
+  /// Used for initials when an independent teacher has no photo.
+  final String name;
   @override
   Widget build(BuildContext context) {
     final url = Uri.tryParse(photo ?? '');
@@ -133,6 +138,9 @@ class ProviderAvatar extends StatelessWidget {
         url.scheme == 'https' &&
         url.host.isNotEmpty &&
         url.userInfo.isEmpty;
+    if (individual && !valid && name.trim().isNotEmpty) {
+      return ExcludeSemantics(child: ParentAvatar(name: name));
+    }
     if (individual) {
       return ExcludeSemantics(
         child: TeacherAvatar(name: '', photoUrl: valid ? photo : null),
