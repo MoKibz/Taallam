@@ -49,3 +49,17 @@ Package versions and transitive dependencies are recorded in the application loc
 | OVHcloud and Cloudflare DNS | Demo hosting and domain routing | Hosted services under their provider terms |
 
 Quran Foundation Content API supplies online English word meanings and the Saheeh International translation (resource 20) under the [Developer Terms](https://api-docs.quran.com/legal/developer-terms/). API responses remain transient and are excluded from source control.
+
+## Landing page (`landing/`)
+
+| Name | Purpose | Licence |
+|---|---|---|
+| React, React DOM | Landing page UI | MIT |
+| Vite, @vitejs/plugin-react | Landing page build and preview | MIT |
+| TypeScript | Type checking for the landing page | Apache-2.0 |
+| @types/react, @types/react-dom | Type definitions | MIT |
+| motion (with framer-motion, motion-dom, motion-utils) | Scroll-linked effects and the animated icons | MIT |
+| lucide-animated (pqoqubbw/icons) | Seven animated icon components, copied into `landing/src/icons/` with their licence | MIT |
+| lucide-react | Static icons | ISC |
+| Inter via @fontsource-variable/inter | Typeface | SIL Open Font Licence 1.1 |
+| Quran page 591 image and word boxes | The live demo: the image is copied unchanged from `app/assets/quran/pages/`; the word boxes are a copy of `591.json` with the text field removed. Credited in the page footer. | Artwork: King Fahd Complex usage permission. Word boxes: quran-ws/quran-svg-elements, CC BY 4.0 |
