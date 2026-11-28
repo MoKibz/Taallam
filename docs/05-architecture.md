@@ -179,3 +179,7 @@ The [marketplace backend contract](marketplace.md) defines the pupil-scoped list
 Lesson annotation broadcasts keep the existing per-word add/remove event names so older clients can follow a lesson. Current add payloads also include `annotation_id` and `annotation_word_index`. The database commits the full set before the teacher broadcasts. After reconnect the client reconstructs each annotation from the stored rows, including multiple annotations on one word.
 
 Updated wrap-up clients include `homework_instruction` (text or null) in the authenticated end-session request. The edge function calls `end_lesson_with_homework`, which locks the lesson, runs existing grading and closure, and stores the instruction and private teaching note in one transaction. Retrying a completed lesson leaves its original entries intact. Clients omitting the field retain the legacy RPC. Only the pupil can call `complete_lesson_homework(p_session)`.
+
+### Managing provider profiles
+
+`my_provider_profile()` returns one editable profile with publishing status, verification and unique view count, including defaults for a new profile. Madrasa admins and individual providers can use it. `save_provider_profile(p_description,p_rate_minor,p_currency,p_lesson_details,p_qualifications,p_video_url,p_published)` saves or publishes that profile using the caller's organisation. Only a service-role operator can call `set_individual_provider_approval(p_org,p_teacher,p_qualifications,p_approved)` after checking the named teacher's qualifications. Revocation unpublishes the profile.

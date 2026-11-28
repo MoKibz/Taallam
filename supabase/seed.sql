@@ -14,10 +14,6 @@ values
   (pg_temp.demo_id(2), 'Ustadh Bilal', 'individual', 'GB',
    array['en'], array['reading'], 'free', 180, 5);
 
--- Fictional tuition for trying the pupil-scoped marketplace locally.
-insert into public.marketplace_listings (org_id,description,rate_minor,currency,published)
-values (pg_temp.demo_id(1),'Quran reading and memorisation with individual lessons.',2500,'GBP',true);
-
 create temporary table demo_accounts (
   n integer primary key, login text, full_name text, role text, language text, org integer
 ) on commit drop;
@@ -177,5 +173,41 @@ values
    'Ahmed had a good lesson on At-Tariq and is reading more smoothly. Please keep up the daily reading.',
    'Ahmed read smoothly today. Please keep up the daily reading.', 'sent', pg_temp.demo_id(102),
    (current_date - 2 + time '18:10')::timestamptz);
+
+-- BEGIN MARKETPLACE DEMO FIXTURES
+-- This block also runs independently on a previously seeded local demo. Only
+-- fill a missing profile or upgrade the unchanged historical school fixture.
+do $$
+declare
+ school constant uuid:='00000000-0000-4000-8000-000000000001';
+ individual constant uuid:='00000000-0000-4000-8000-000000000002';
+ bilal constant uuid:='00000000-0000-4000-8000-000000000104';
+ qualification constant text:='Individual Quran reading instruction and supervised tajweed practice (fictional demo qualification).';
+begin
+ if not exists(select from public.organisations where id=school and name='Al-Noor Madrasa' and kind='madrasa')
+   or not exists(select from public.profiles p join auth.users u on p.id=u.id where p.id=bilal
+     and p.org_id=individual and p.role='teacher' and u.email='bilal@madrasa.test') then
+   raise exception 'Fictional demo accounts required';
+ end if;
+ insert into public.marketplace_listings(org_id,description,lesson_details,qualifications,video_url,rate_minor,currency,published)
+ values(school,'Learn to read and memorise with a small team of Quran teachers. Each pupil has a named teacher and a weekly practice plan.',
+   'Four 30-minute lessons each month. Reading and hifz places are available. The madrasa assigns a teacher.',
+   'Our madrasa reviews its teaching team’s qualifications.','demo:revision',2500,'GBP',true)
+ on conflict(org_id) do update set description=excluded.description,lesson_details=excluded.lesson_details,
+   qualifications=excluded.qualifications,video_url=excluded.video_url
+ where marketplace_listings.description='Quran reading and memorisation with individual lessons.'
+   and marketplace_listings.rate_minor=2500 and marketplace_listings.currency='GBP'
+   and marketplace_listings.published and marketplace_listings.lesson_details=''
+   and marketplace_listings.qualifications='' and marketplace_listings.video_url is null;
+ insert into public.marketplace_listings(org_id,description,lesson_details,qualifications,video_url,rate_minor,currency,published)
+ values(individual,'Study one-to-one with Ustadh Bilal, working through short passages at your own pace.',
+   'Four individual 25-minute reading lessons each month with Ustadh Bilal.',
+   qualification,'demo:reading',3200,'GBP',true)
+ on conflict do nothing;
+ if found then
+   perform public.set_individual_provider_approval(individual,bilal,qualification,true);
+ end if;
+end $$;
+-- END MARKETPLACE DEMO FIXTURES
 
 commit;
