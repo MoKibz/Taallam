@@ -45,4 +45,35 @@ class TeacherActionStrings {
       label('Draft saved', 'تم حفظ المسودة', 'مسودہ محفوظ ہو گیا');
   String get pupil =>
       label('Choose a pupil', 'اختر طالبًا', 'طالب علم منتخب کریں');
+  String audience(String pupil, List<String> guardians) => guardians.isEmpty
+      ? label(
+          'No linked parent or guardian can receive updates for $pupil.',
+          'لا يوجد ولي أمر مرتبط يمكنه استلام تحديثات $pupil.',
+          '$pupil کے لیے کوئی منسلک والد یا سرپرست اپ ڈیٹ نہیں لے سکتا۔',
+        )
+      : label(
+          'To $pupil’s linked parent/guardian${guardians.length == 1 ? '' : 's'}: ${guardians.join(', ')}',
+          'إلى ولي أمر $pupil المرتبط: ${guardians.join('، ')}',
+          '$pupil کے منسلک والد/سرپرست کو: ${guardians.join('، ')}',
+        );
+  String get blankFeedback => label(
+    'Write your own feedback below. Nothing is filled in for you.',
+    'اكتب ملاحظتك بنفسك أدناه. لن يُملأ النص تلقائيًا.',
+    'اپنی رائے نیچے خود لکھیں۔ کوئی متن خودکار طور پر شامل نہیں ہوگا۔',
+  );
+  String get noRecipient => label(
+    'No linked parent or guardian can receive this update yet.',
+    'لا يوجد ولي أمر مرتبط يمكنه استلام هذا التحديث الآن.',
+    'ابھی کوئی منسلک والد یا سرپرست یہ اپ ڈیٹ نہیں لے سکتا۔',
+  );
+  String get noTranslation => label(
+    'No text is translated for you. Write and check the message yourself.',
+    'لن تتم ترجمة النص لك. اكتب الرسالة بنفسك وراجعها.',
+    'متن کا ترجمہ نہیں کیا جائے گا۔ پیغام خود لکھیں اور جانچیں۔',
+  );
+  String get confirmLanguage => label(
+    'I wrote and checked this message in this language.',
+    'كتبت هذه الرسالة بهذه اللغة وراجعتها.',
+    'میں نے یہ پیغام اسی زبان میں لکھا اور جانچا ہے۔',
+  );
 }

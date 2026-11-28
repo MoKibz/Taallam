@@ -26,6 +26,9 @@ void main() {
                 MaterialPageRoute(
                   builder: (_) => ManualParentUpdate(
                     pupils: [pupil],
+                    guardianNamesByPupil: {
+                      pupil.id: ['Samira Noor'],
+                    },
                     save: (id, student, language, body) async => saved.add(id),
                     approve: (id, language, body) async => sent.add(id),
                   ),
@@ -39,6 +42,8 @@ void main() {
       Future<void> open() async {
         await t.tap(find.text('Open'));
         await t.pumpAndSettle();
+        expect(testerText(t), isEmpty);
+        expect(find.textContaining('Samira Noor'), findsOneWidget);
         await t.enterText(find.byType(TextField), 'Fictional lesson update.');
         await t.pumpAndSettle();
       }
@@ -55,7 +60,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(AlertDialog),
-          matching: find.text(pupil.fullName),
+          matching: find.textContaining('Samira Noor'),
         ),
         findsOneWidget,
       );
@@ -71,3 +76,6 @@ void main() {
     },
   );
 }
+
+String testerText(WidgetTester tester) =>
+    tester.widget<TextField>(find.byType(TextField)).controller!.text;

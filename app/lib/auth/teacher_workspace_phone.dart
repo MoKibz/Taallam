@@ -632,14 +632,14 @@ class _DraftPreview extends StatefulWidget {
 }
 
 class _DraftState extends State<_DraftPreview> {
-  late final facts = widget.item.message.sessionId == null
-      ? null
-      : FamilyUpdateStore(
-          Supabase.instance.client,
-        ).facts(widget.student, widget.item.message.sessionId!);
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final labels = TeacherActionStrings.of(context);
+    final message = widget.item.message;
+    final body = message.contentOrigin == 'legacy_generated'
+        ? ''
+        : message.body.trim();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -654,17 +654,7 @@ class _DraftState extends State<_DraftPreview> {
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 8),
-        if (facts == null)
-          Text(widget.item.message.body)
-        else
-          FutureBuilder<UpdateFacts>(
-            future: facts,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) return Text(l.unavailable);
-              if (!snapshot.hasData) return const LinearProgressIndicator();
-              return Text(snapshot.requireData.render('en').body);
-            },
-          ),
+        Text(body.isEmpty ? labels.blankFeedback : body),
         const SizedBox(height: 16),
         FilledButton(
           onPressed: widget.onReview,

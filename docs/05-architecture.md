@@ -110,16 +110,17 @@ Rules:
 1. Set `sessions.ended_at`; keep attendance `present` if the student joined.
 2. Update the graded task and insert the next task.
 3. Work out repeated words and repeated types (rules in `docs/03-features.md` §5).
-4. Create a `parent_messages` row with status `draft`, in the parent's language, from the templates.
+4. Create a blank `parent_messages` row with status `draft`. The teacher writes any family feedback; no template text is prefilled.
 
 Practice lists and "Needs help" are computed from the tables when read (a SQL view is fine); do not store them.
 
-## Parent message templates (B4)
+## Teacher-authored parent feedback
 
-- Templates live in the app's localisation files, one set per language, with placeholders: student name, surah name, ayah range, mistake count, most common mistake type, next task, next lesson day.
-- No machine translation and no AI at runtime. If a language has no checked template, fall back to English and show the teacher a clear notice.
+Lesson and manual feedback begin blank. The teacher chooses a language and writes the message. The optional simple-reading field is teacher-written too. Urdu or Arabic requires an explicit check that the teacher wrote and checked the message in that language; one authored version is enough. No template, generated prose, translation or AI text enters an outgoing draft. Recognised legacy generated drafts remain stored, but the composer displays them as blank until the teacher writes replacement wording.
 
-## Manual parent updates (future teacher flow)
+`save_parent_update_draft(p_message, p_language, p_body, p_simple)` saves lesson feedback as a draft for the original teacher while the assignment is active. `send_parent_update` only sends an authored draft after explicit teacher approval and requires at least one linked guardian with consent. The UI names the pupil and linked guardian(s); sent rows are readable only by currently linked guardians and authorised staff. Students have no read access to either parent-message table.
+
+## Manual parent updates
 
 Manual updates live in `manual_parent_messages`, separate from lesson-generated `parent_messages` so released clients retain the non-null lesson link they expect. The common reader shape includes `session_id = null` for manual rows. Every manual row records `author_id`; a save binds authorship to the authenticated teacher, and retries reuse the same message UUID. A transaction advisory lock serializes concurrent first saves for the same UUID before the row exists.
 
@@ -128,7 +129,7 @@ Manual updates live in `manual_parent_messages`, separate from lesson-generated 
 | `save_manual_parent_update(p_message uuid, p_student uuid, p_language text, p_body text, p_simple text)` | Teacher-only. Requires an active assignment to the pupil and a supported locale (`en`, `ur`, `ar`). Creates or updates that teacher's own unsent manual draft and returns the same `p_message` UUID. It cannot change the pupil, author, session linkage, or status. |
 | `discard_parent_update(p_message uuid)` | Teacher-only. Deletes only the caller's own manual draft while they remain assigned to the pupil. Lesson drafts and approved/sent rows cannot be discarded. |
 
-`send_parent_update` remains the explicit approve-and-send action. For lesson messages it retains the existing authorization and transition behavior. For manual rows it accepts only a draft authored by the calling teacher while that teacher has an active assignment; it rejects already-sent rows and drafts owned by a prior teacher. Teachers can read their own manual drafts; current providers can read sent history, and parents can read sent rows only. An organisation admin retains administrative visibility. Both message tables publish realtime changes.
+`send_parent_update` is the explicit approve-and-send action for both tables. It accepts only an unsent draft authored by the calling teacher while that teacher has an active assignment; it rejects already-sent rows and drafts owned by a prior teacher. Sending requires a currently linked guardian with consent. Teachers can read their own drafts; current providers can read sent history, and linked guardians can read sent rows only. Students cannot read either table. An organisation admin retains administrative visibility. Both message tables publish realtime changes.
 
 ## Environments and secrets
 
