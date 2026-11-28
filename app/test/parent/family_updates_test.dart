@@ -167,7 +167,7 @@ void main() {
     'Urdu and Arabic keep their fixed lines without IDs or ISO dates',
     () async {
       await QuranData.load();
-        for (final lang in ['ur', 'ar']) {
+      for (final lang in ['ur', 'ar']) {
         final l = lookupAppLocalizations(Locale(lang));
         final text = example().render(lang);
         expect(text.body, contains('At-Tariq'));

@@ -283,7 +283,7 @@ extension _TeacherPhone on _TeacherState {
         for (final e in appointmentsToday)
           if (pupil(e.key) case final s?)
             queueRow(s, localTime(context, e.value), taskFor(d, s), live: live),
-      ] else if (!wide && upcoming.isNotEmpty)
+      ] else if (upcoming.isNotEmpty || others.isNotEmpty)
         block([
           for (final e in upcoming)
             if (pupil(e.key) case final s?)
@@ -293,20 +293,19 @@ extension _TeacherPhone on _TeacherState {
                 [lessonTimeLabel(context, e.value), taskFor(d, s)].join(' · '),
                 live: live,
               ),
-        ])
-      else if (others.isNotEmpty)
-        block([
           for (final t in others.values)
-            if (pupil(t.studentId) case final s?)
-              queueRow(
-                s,
-                null,
-                [
-                  taskLabel(t),
-                  if (t.dueDate != null) l.dueBy(localDay(context, t.dueDate!)),
-                ].join(' · '),
-                live: live,
-              ),
+            if (!d.nextLessons.containsKey(t.studentId))
+              if (pupil(t.studentId) case final s?)
+                queueRow(
+                  s,
+                  null,
+                  [
+                    taskLabel(t),
+                    if (t.dueDate != null)
+                      l.dueBy(localDay(context, t.dueDate!)),
+                  ].join(' · '),
+                  live: live,
+                ),
         ])
       else
         block([muted(l.twUnscheduled)], inset: true),
