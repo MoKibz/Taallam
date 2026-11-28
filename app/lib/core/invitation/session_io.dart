@@ -41,6 +41,46 @@ Future<Duration> redeemInvitation(Uri origin, String code) async {
   }
 }
 
+Future<String> redeemDemoRole(Uri origin, String role) async {
+  if (!const {'teacher', 'student', 'parent'}.contains(role)) {
+    throw ArgumentError.value(role, 'role');
+  }
+  final gate = _transport;
+  if (gate == null ||
+      origin.userInfo.isNotEmpty ||
+      origin.origin != gate.origin.origin ||
+      !DateTime.now().isBefore(gate.expires)) {
+    throw StateError('Invitation required');
+  }
+
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 12);
+  try {
+    final request = await client.postUrl(origin.resolve('/invite'));
+    request.followRedirects = false;
+    request.cookies.add(Cookie('__Host-madrasa_demo', gate.value));
+    request.headers.set('Origin', origin.origin);
+    request.headers.contentType = ContentType(
+      'application',
+      'x-www-form-urlencoded',
+    );
+    request.add(utf8.encode(Uri(queryParameters: {'demo_role': role}).query));
+    final response = await request.close().timeout(const Duration(seconds: 15));
+    if (response.statusCode != HttpStatus.ok) {
+      throw StateError('Demo sign-in declined');
+    }
+    final body = await utf8.decoder
+        .bind(response)
+        .join()
+        .timeout(const Duration(seconds: 15));
+    final result = jsonDecode(body);
+    final token = result is Map ? result['refresh_token'] : null;
+    if (token is! String || token.isEmpty) throw StateError('Missing session');
+    return token;
+  } finally {
+    client.close(force: true);
+  }
+}
+
 class _InviteTransport extends HttpOverrides {
   late Uri origin;
   late String value;
