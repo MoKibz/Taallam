@@ -10,15 +10,15 @@ import 'package:madrasa_platform/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Opt-in native test. The operator creates a mode-0600 JSON file in the
-/// app sandbox's temporary directory as madrasa-hosted-qa.json with string
-/// fields invite, email and password. It is consumed once, never compiled.
-/// Run flutter test on macOS with DEMO_INVITATION=true and the public
+/// app sandbox's temporary directory as madrasa-hosted-qa.json with an
+/// invite field. It is consumed once, never compiled.
+/// Run flutter test on macOS or an iOS simulator with DEMO_INVITATION=true and the public
 /// SUPABASE_URL and SUPABASE_ANON_KEY supplied as build defines.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   const enabled = bool.fromEnvironment('DEMO_INVITATION');
   testWidgets(
-    'Hosted teacher redeems invitation, signs in and joins Realtime',
+    'Native demo opens all three dashboards and joins teacher Realtime',
     (tester) async {
       final uri = Uri.parse(const String.fromEnvironment('SUPABASE_URL'));
       expect(uri.scheme, 'https');
@@ -40,36 +40,33 @@ void main() {
         expect(target, findsAtLeast(1), reason: label);
       }
 
-      await waitFor(find.text(l.demoInvitation), 'Native invitation form');
-      await tester.enterText(
-        find.byType(TextField),
-        credentials['invite'] as String,
-      );
-      await tester.tap(find.widgetWithText(FilledButton, l.continueAction));
-      await waitFor(find.byType(MaterialApp), 'App shell');
-      final limit = DateTime.now().add(const Duration(seconds: 25));
-      while (find.text(l.demoInvitation).evaluate().isNotEmpty &&
-          DateTime.now().isBefore(limit)) {
+      final entryDeadline = DateTime.now().add(const Duration(seconds: 20));
+      while (find.text(l.teacher).evaluate().isEmpty &&
+          find.text(l.demoInvitation).evaluate().isEmpty &&
+          DateTime.now().isBefore(entryDeadline)) {
         await tester.pump(const Duration(milliseconds: 150));
-        expect(
-          find.text(l.demoInviteError),
-          findsNothing,
-          reason: 'Origin refused the native invitation exchange',
+      }
+      if (find.text(l.demoInvitation).evaluate().isNotEmpty) {
+        await tester.enterText(
+          find.byType(TextField),
+          credentials['invite'] as String,
         );
+        await tester.tap(find.widgetWithText(FilledButton, l.continueAction));
       }
-      expect(find.text(l.demoInvitation), findsNothing);
+      Future<void> choose(String name, String dashboard) async {
+        await waitFor(find.text(name), 'Demo account chooser');
+        await tester.tap(find.text(name));
+        await waitFor(find.text(dashboard), 'Dashboard for $name');
+      }
+
+      await choose(l.student, l.homeGoOver);
       final db = Supabase.instance.client;
-      if (db.auth.currentSession != null) {
-        await db.auth.signOut(scope: SignOutScope.local);
-      }
-      await waitFor(
-        find.widgetWithText(FilledButton, l.signIn),
-        'Hosted sign-in form',
-      );
-      final inputs = find.byType(TextField);
-      await tester.enterText(inputs.at(0), credentials['email'] as String);
-      await tester.enterText(inputs.at(1), credentials['password'] as String);
-      await tester.tap(find.widgetWithText(FilledButton, l.signIn));
+      final studentId = db.auth.currentUser!.id;
+      await db.auth.signOut(scope: SignOutScope.local);
+      await choose(l.parent, l.homeLastSix);
+      expect(db.auth.currentUser!.id, isNot(studentId));
+      await db.auth.signOut(scope: SignOutScope.local);
+      await choose(l.teacher, l.twStudents);
       await waitFor(find.text(l.twStudents), 'Authenticated teacher workspace');
       await tester.tap(find.text(l.twStudents).first);
       await tester.pumpAndSettle();
@@ -139,12 +136,9 @@ void main() {
         await db.removeChannel(channel);
         await db.auth.signOut(scope: SignOutScope.local);
       }
-      await waitFor(
-        find.widgetWithText(FilledButton, l.signIn),
-        'Test session signed out',
-      );
+      await waitFor(find.text(l.student), 'Test session signed out');
     },
-    skip: !enabled || !Platform.isMacOS,
+    skip: !enabled || !(Platform.isMacOS || Platform.isIOS),
     timeout: const Timeout(Duration(minutes: 3)),
   );
 }
