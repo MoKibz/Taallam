@@ -14,6 +14,10 @@ values
   (pg_temp.demo_id(2), 'Ustadh Bilal', 'individual', 'GB',
    array['en'], array['reading'], 'free', 180, 5);
 
+-- Fictional tuition for trying the pupil-scoped marketplace locally.
+insert into public.marketplace_listings (org_id,description,rate_minor,currency,published)
+values (pg_temp.demo_id(1),'Quran reading and memorisation with individual lessons.',2500,'GBP',true);
+
 create temporary table demo_accounts (
   n integer primary key, login text, full_name text, role text, language text, org integer
 ) on commit drop;
