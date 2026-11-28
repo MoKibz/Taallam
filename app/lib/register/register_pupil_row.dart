@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/avatars.dart';
-import '../l10n/app_localizations.dart';
+import 'attendance_selector.dart';
 import '../models/models.dart';
-import '../profile/profile_labels.dart';
 
 class RegisterPupilRow extends StatelessWidget {
   const RegisterPupilRow({
@@ -21,7 +20,6 @@ class RegisterPupilRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
     final identity = ListTile(
       contentPadding: EdgeInsets.zero,
       leading: PupilAvatar(student: pupil),
@@ -29,21 +27,11 @@ class RegisterPupilRow extends StatelessWidget {
       subtitle: Text(detail),
       onTap: onProfile,
     );
-    final selector = onAttendance == null
-        ? Text(attendanceLabel(l, attendance))
-        : DropdownButton<Attendance>(
-            key: ValueKey('attendance-${pupil.id}'),
-            value: attendance,
-            isExpanded: true,
-            hint: Text(l.unknownAttendance, overflow: TextOverflow.ellipsis),
-            items: [
-              for (final v in Attendance.values)
-                DropdownMenuItem(value: v, child: Text(attendanceLabel(l, v))),
-            ],
-            onChanged: (v) {
-              if (v != null && v != attendance) onAttendance!(v);
-            },
-          );
+    final selector = AttendanceSelector(
+      key: ValueKey('attendance-${pupil.id}'),
+      value: attendance,
+      onChanged: onAttendance,
+    );
     return LayoutBuilder(
       builder: (context, box) {
         if (box.maxWidth >= 460 &&

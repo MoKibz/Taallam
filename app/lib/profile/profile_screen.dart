@@ -14,6 +14,7 @@ import '../quran/reader_screen.dart';
 import '../quran/reading_preference.dart';
 import '../quran/references.dart';
 import 'profile_labels.dart';
+import '../register/attendance_selector.dart';
 import 'record_word.dart';
 import 'student_progress.dart';
 
@@ -414,6 +415,7 @@ class _ProfileState extends State<ProfileScreen> {
               .toList();
           final from = lesson.fromWord;
           return ExpansionTile(
+            key: PageStorageKey('profile-history-${lesson.id}'),
             tilePadding: EdgeInsets.zero,
             title: Text(localDay(context, lesson.startedAt)),
             subtitle: Text(
@@ -428,6 +430,20 @@ class _ProfileState extends State<ProfileScreen> {
               ].join(' · '),
             ),
             children: [
+              if (widget.role == UserRole.teacher)
+                AttendanceSelector(
+                  key: ValueKey('history-attendance-${lesson.id}'),
+                  value: lesson.attendance,
+                  onChanged: saving
+                      ? null
+                      : (replacement) => change(
+                          () => correctLessonAttendance(
+                            client,
+                            lesson,
+                            replacement,
+                          ),
+                        ),
+                ),
               if (from != null)
                 ListTile(
                   title: Text(l.range),
