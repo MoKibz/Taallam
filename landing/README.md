@@ -14,7 +14,7 @@ npm run preview    # serve the built site
 
 The build uses a relative base, so `dist/` can be served from any folder.
 
-Add `?theme=dark` or `?theme=light` to the URL to override the system colour setting. While the look is being chosen, `?bg=stars|mountains|mosque` and `?accent=red|blue` pick the ASCII background and the hero colour; the small switcher in the bottom corner does the same and is removed once one is chosen.
+Add `?theme=dark` or `?theme=light` to the URL to override the system colour setting.
 
 ## How the page is built
 

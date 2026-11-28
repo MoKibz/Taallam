@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { LazyMotion, domAnimation } from 'motion/react';
 import { DEMO_URL, pilotHref } from './config';
 import { usePrefersReducedMotion } from './bits';
-import { Ascii, SCENES } from './Ascii';
-import type { Scene } from './Ascii';
+import { Ascii } from './Ascii';
 import { Story } from './story/Story';
 import { IPhone } from './story/shots';
 import { Week } from './Week';
@@ -11,8 +10,17 @@ import { ArrowRightIcon } from './icons/arrow-right';
 
 type IconHandle = { startAnimation: () => void; stopAnimation: () => void };
 
-const ACCENTS = ['red', 'blue'] as const;
-type Accent = (typeof ACCENTS)[number];
+const NAME = 'Ta\u2019allam';
+
+/** The logo: the word \u201clearn\u201d in Arabic, drawn as a mosque. Supplied by the team. */
+function Brand() {
+  return (
+    <>
+      <img src="/logo.png" alt="" width={44} height={44} />
+      {NAME}
+    </>
+  );
+}
 
 function useMediaQuery(q: string) {
   const [on, setOn] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
@@ -48,7 +56,7 @@ function Nav() {
   return (
     <header className="top">
       <div className="top-bar">
-        <a className="wordmark" href="#content" aria-label="Madrasa, back to top">Madrasa</a>
+        <a className="wordmark" href="#content" aria-label={`${NAME}, back to top`}><Brand /></a>
         <nav className="top-links" aria-label="Sections">
           <a href="#demo">How it works</a>
           <a href="#safety">Safety</a>
@@ -63,10 +71,10 @@ function Nav() {
   );
 }
 
-function Hero({ scene }: { scene: Scene }) {
+function Hero() {
   return (
     <section className="hero band" aria-labelledby="hero-title">
-      <Ascii scene={scene} />
+      <Ascii />
       <div className="hero-copy">
         <p className="pill">Built at the Mosque &amp; Madrassah Hackathon 2026</p>
         <h1 id="hero-title">A child’s Quran teacher shouldn’t stop at the mosque door.</h1>
@@ -110,10 +118,10 @@ function Safety() {
   );
 }
 
-function Pilot({ scene }: { scene: Scene }) {
+function Pilot() {
   return (
     <section className="pilot band" id="pilot" aria-labelledby="pilot-title">
-      <Ascii scene={scene} />
+      <Ascii />
       <div className="pilot-copy">
         <h2 id="pilot-title">Try it with ten pupils for four weeks.</h2>
         <p className="lede">One madrasa, two teachers, ten pupils. We would count the lessons held on days without mosque, the time teachers spend on admin, and the updates parents read.</p>
@@ -131,7 +139,7 @@ function Footer() {
     <footer className="footer">
       <div className="footer-inner">
         <div>
-          <p className="wordmark">Madrasa</p>
+          <p className="wordmark"><Brand /></p>
           <p>Working name. Built at the Mosque &amp; Madrassah Hackathon 2026, London.</p>
           <p>Ahmed, his mum and Ustadha Amina are made up.</p>
         </div>
@@ -156,46 +164,9 @@ function Footer() {
   );
 }
 
-/** Review only: compare the background scenes and the accent colour. Remove once one is chosen. */
-function Switcher({ scene, accent, set }: { scene: Scene; accent: Accent; set: (s: Scene, a: Accent) => void }) {
-  return (
-    <aside className="switcher" aria-label="Prototype options">
-      <div role="group" aria-label="Background">
-        {SCENES.map((s) => (
-          <button key={s} type="button" aria-pressed={s === scene} onClick={() => set(s, accent)}>{s}</button>
-        ))}
-      </div>
-      <div role="group" aria-label="Accent colour">
-        {ACCENTS.map((a) => (
-          <button key={a} type="button" aria-pressed={a === accent} onClick={() => set(scene, a)}>{a}</button>
-        ))}
-      </div>
-    </aside>
-  );
-}
-
 export function App() {
   const reduced = usePrefersReducedMotion();
   const wide = useMediaQuery('(min-width: 1000px)');
-  const [{ scene, accent }, setLook] = useState(() => {
-    const q = new URLSearchParams(location.search);
-    const s = q.get('bg') as Scene, a = q.get('accent') as Accent;
-    const look = { scene: SCENES.includes(s) ? s : 'stars', accent: ACCENTS.includes(a) ? a : 'red' } as { scene: Scene; accent: Accent };
-    document.documentElement.dataset.accent = look.accent; // before first paint, so nothing fades from the old colour
-    return look;
-  });
-  const set = (s: Scene, a: Accent) => {
-    setLook({ scene: s, accent: a });
-    const q = new URLSearchParams(location.search);
-    q.delete('hero');
-    q.set('bg', s);
-    q.set('accent', a);
-    history.replaceState(null, '', `?${q}${location.hash}`);
-  };
-  useEffect(() => {
-    document.documentElement.dataset.accent = accent;
-  }, [accent]);
-
   // A link to a section (#safety) should land there even though the page renders after load.
   useEffect(() => {
     const id = location.hash.slice(1);
@@ -207,14 +178,13 @@ export function App() {
       <a className="skip" href="#content">Skip to content</a>
       <Nav />
       <main id="content" tabIndex={-1}>
-        <Hero scene={scene} />
+        <Hero />
         <Week />
         <Story pinned={wide && !reduced} />
         <Safety />
-        <Pilot scene={scene} />
+        <Pilot />
       </main>
       <Footer />
-      <Switcher scene={scene} accent={accent} set={set} />
     </LazyMotion>
   );
 }
