@@ -1025,4 +1025,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get twToday => 'اليوم';
+
+  @override
+  String get twTask => 'المهمة';
+
+  @override
+  String get twComingBack => 'كلمات تتكرّر';
+
+  @override
+  String get twToDo => 'مهامك';
+
+  @override
+  String get twUpNext => 'التالي';
 }

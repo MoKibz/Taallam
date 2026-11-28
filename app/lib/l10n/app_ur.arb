@@ -118,5 +118,9 @@
   "homeOptions": "اختیارات",
   "homeNextLesson": "اگلا سبق",
   "homeNoLessons": "ابھی کوئی سبق نہیں ہوا",
-  "twToday": "آج"
+  "twToday": "آج",
+  "twTask": "کام",
+  "twComingBack": "بار بار آنے والے الفاظ",
+  "twToDo": "کرنے کے کام",
+  "twUpNext": "اگلا طالب علم"
 }

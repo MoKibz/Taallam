@@ -5,8 +5,12 @@ import '../models/models.dart';
 import '../profile/profile_labels.dart';
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key, this.editable = true});
-  final bool editable;
+  const RegisterScreen({
+    super.key,
+    this.editable = true,
+    this.embedded = false,
+  });
+  final bool editable, embedded;
   @override
   State<RegisterScreen> createState() => _RegisterState();
 }
@@ -73,7 +77,7 @@ class _RegisterState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l.register)),
+      appBar: widget.embedded ? null : AppBar(title: Text(l.register)),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -109,7 +113,9 @@ class _RegisterState extends State<RegisterScreen> {
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 return TextButton(
-                  onPressed: () => setState(() => entries = load()),
+                  onPressed: () => setState(() {
+                    entries = load();
+                  }),
                   child: Text(l.retry),
                 );
               }
@@ -140,33 +146,65 @@ class _RegisterState extends State<RegisterScreen> {
             .map(AttendanceEdit.fromJson)
             .toList()
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return Card(
+    final pupil = row['students']['full_name'] as String;
+    final time = TimeOfDay.fromDateTime(
+      lesson.startedAt.toLocal(),
+    ).format(context);
+    final mode = lesson.mode == LessonMode.online ? l.onlineLesson : l.inPerson;
+    final choose = Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      children: [
+        for (final value in Attendance.values)
+          ChoiceChip(
+            label: Text(attendanceLabel(l, value)),
+            selected: lesson.attendance == value,
+            onSelected: saving || !widget.editable
+                ? null
+                : (_) => correct(lesson, value),
+          ),
+      ],
+    );
+    return Container(
       key: ValueKey(lesson.id),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Theme.of(context).dividerColor),
+        ),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              row['students']['full_name'] as String,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            Text(
-              '${TimeOfDay.fromDateTime(lesson.startedAt.toLocal()).format(context)} · ${lesson.mode == LessonMode.online ? l.onlineLesson : l.inPerson}',
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final value in Attendance.values)
-                  ChoiceChip(
-                    label: Text(attendanceLabel(l, value)),
-                    selected: lesson.attendance == value,
-                    onSelected: saving || !widget.editable
-                        ? null
-                        : (_) => correct(lesson, value),
-                  ),
-              ],
+            LayoutBuilder(
+              builder: (context, space) {
+                if (space.maxWidth >= 680) {
+                  return Row(
+                    children: [
+                      SizedBox(width: 80, child: Text(time)),
+                      Expanded(
+                        flex: 2,
+                        child: Text(
+                          pupil,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                      Expanded(child: Text(mode)),
+                      Expanded(flex: 3, child: choose),
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(pupil, style: Theme.of(context).textTheme.titleMedium),
+                    Text('$time · $mode'),
+                    const SizedBox(height: 8),
+                    choose,
+                  ],
+                );
+              },
             ),
             if (lesson.attendance == null) Text(l.unknownAttendance),
             if (changes.isNotEmpty)

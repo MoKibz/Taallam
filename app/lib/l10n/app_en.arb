@@ -578,5 +578,9 @@
       }
     }
   },
-  "twToday": "Today"
+  "twToday": "Today",
+  "twTask": "Task",
+  "twComingBack": "Coming back",
+  "twToDo": "To do",
+  "twUpNext": "Up next"
 }

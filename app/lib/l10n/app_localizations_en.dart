@@ -1025,4 +1025,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get twToday => 'Today';
+
+  @override
+  String get twTask => 'Task';
+
+  @override
+  String get twComingBack => 'Coming back';
+
+  @override
+  String get twToDo => 'To do';
+
+  @override
+  String get twUpNext => 'Up next';
 }

@@ -1,10 +1,14 @@
 import '../core/reading_timer.dart';
+import '../core/avatars.dart';
+import '../hifz/hifz_lesson_parts.dart';
+import '../lesson/lesson_launcher.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../quran/quran_page.dart';
 import 'profile_labels.dart';
+import 'record_word.dart';
 import 'student_progress.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -12,12 +16,16 @@ class ProfileScreen extends StatefulWidget {
     super.key,
     required this.student,
     required this.role,
+    this.teacherWorkspace = false,
+    this.embedded = false,
+    this.onAssignmentChanged,
     this.onCall,
     this.onStartInPerson,
   });
   final Student student;
   final UserRole role;
-  final VoidCallback? onCall, onStartInPerson;
+  final VoidCallback? onCall, onStartInPerson, onAssignmentChanged;
+  final bool teacherWorkspace, embedded;
   @override
   State<ProfileScreen> createState() => _ProfileState();
 }
@@ -28,7 +36,9 @@ class _ProfileState extends State<ProfileScreen> {
   bool saving = false;
   Future<StudentProgress> load() =>
       StudentProgress.load(client, widget.student.id);
-  void refresh() => setState(() => progress = load());
+  void refresh() => setState(() {
+    progress = load();
+  });
   AppLocalizations get l => AppLocalizations.of(context)!;
 
   Future<void> change(Future<void> Function() action) async {
@@ -54,6 +64,76 @@ class _ProfileState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.teacherWorkspace) {
+      final student = widget.student;
+      final body = FutureBuilder<StudentProgress>(
+        future: progress,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(
+              child: TextButton(onPressed: refresh, child: Text(l.retry)),
+            );
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final data = snapshot.requireData;
+          final previous = data.sessions
+              .where((s) => s.endedAt != null)
+              .firstOrNull;
+          return ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              Row(
+                children: [
+                  PupilAvatar(student: student, size: 48),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      student.fullName,
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              LessonLauncher(student: student),
+              if (student.track != StudentTrack.reading)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    icon: const Icon(Icons.menu_book_outlined),
+                    label: Text(l.hifz),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => HifzToday(student: student),
+                      ),
+                    ),
+                  ),
+                ),
+              if (previous != null) ...[
+                heading(l.twLast),
+                Text(
+                  '${localDay(context, previous.startedAt)} · ${attendanceLabel(l, previous.attendance)}',
+                ),
+              ],
+              ...practice(data),
+              const Divider(),
+              ...details(data),
+              const Divider(),
+              ...history(data),
+            ],
+          );
+        },
+      );
+      return widget.embedded
+          ? body
+          : Scaffold(
+              appBar: AppBar(title: Text(l.record)),
+              body: body,
+            );
+    }
     return DefaultTabController(
       length: 3,
       child: Scaffold(
@@ -162,7 +242,12 @@ class _ProfileState extends State<ProfileScreen> {
       for (final item in data.repeatedWords.entries)
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.replay),
+          leading: widget.teacherWorkspace
+              ? RecordWord(
+                  wordId: item.key,
+                  layout: widget.student.mushafLayout,
+                )
+              : const Icon(Icons.replay),
           title: Text(l.wordInLessons(item.key, item.value)),
           subtitle: Text(
             l.fromAyah(item.key.substring(0, item.key.lastIndexOf(':'))),
@@ -372,7 +457,9 @@ class _ProfileState extends State<ProfileScreen> {
               layout: widget.student.mushafLayout,
               marks: {
                 for (final mark in data.marks)
-                  mark.wordId: data.repeatedWords.containsKey(mark.wordId)
+                  mark.wordId:
+                      widget.role != UserRole.student &&
+                          data.repeatedWords.containsKey(mark.wordId)
                       ? WordHighlight.repeated
                       : WordHighlight.mistake,
               },
@@ -472,6 +559,7 @@ class _ProfileState extends State<ProfileScreen> {
             'change_teacher',
             params: {'p_assignment': assignment, 'p_teacher': selected},
           );
+          widget.onAssignmentChanged?.call();
         });
       }
     } catch (_) {

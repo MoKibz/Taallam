@@ -118,5 +118,9 @@
   "homeOptions": "خيارات",
   "homeNextLesson": "الدرس القادم",
   "homeNoLessons": "لا توجد دروس بعد",
-  "twToday": "اليوم"
+  "twToday": "اليوم",
+  "twTask": "المهمة",
+  "twComingBack": "كلمات تتكرّر",
+  "twToDo": "مهامك",
+  "twUpNext": "التالي"
 }

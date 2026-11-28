@@ -1025,4 +1025,16 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get twToday => 'آج';
+
+  @override
+  String get twTask => 'کام';
+
+  @override
+  String get twComingBack => 'بار بار آنے والے الفاظ';
+
+  @override
+  String get twToDo => 'کرنے کے کام';
+
+  @override
+  String get twUpNext => 'اگلا طالب علم';
 }

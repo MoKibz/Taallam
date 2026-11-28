@@ -1986,6 +1986,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today'**
   String get twToday;
+
+  /// No description provided for @twTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get twTask;
+
+  /// No description provided for @twComingBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming back'**
+  String get twComingBack;
+
+  /// No description provided for @twToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get twToDo;
+
+  /// No description provided for @twUpNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get twUpNext;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
