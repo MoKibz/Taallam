@@ -1,10 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { usePrefersReducedMotion } from './bits';
 
-// Single Arabic letters, lightest to heaviest, with the Arabic zero as a point and the Arabic star.
-// Each one is drawn alone in its own cell, so letters never join into words. No Quran text, no words,
-// and none of the marks used in a mushaf: the choice of letter comes only from how dark the cell is.
-const RAMP = [' ', '٠', 'ا', 'ر', 'د', 'و', 'ل', 'ء', '٭', 'ح', 'ع', 'س', 'ض'];
+// The sky is drawn with two marks only, lightest to heaviest: the Arabic zero as a point, then the Arabic star.
+const RAMP = [' ', '٠', '٠', '٠', '٠', '٠', '٠', '٭', '٭', '٭', '٭', '٭', '٭'];
+
+// The mountains are written in these words. Ordinary Arabic words about learning, chosen by hand:
+// learn, teacher, pupil, lesson, school, book, pen, letter, reading, memorising, mosque, home, family.
+// No Quran text and no mushaf marks: hard rule 8 keeps Quran text out of anything typed or generated.
+const WORDS = ['تعلم', 'معلم', 'طالب', 'درس', 'مدرسة', 'كتاب', 'قلم', 'حرف', 'قراءة', 'حفظ', 'مسجد', 'بيت', 'أسرة'];
+const ARABIC = `'Geeza Pro', 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif`;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const hash = (x: number, y: number) => {
@@ -36,7 +40,7 @@ function peaks(k: number, px: number): number {
   return 0.62 * tri(x) + 0.24 * tri(x * 2.3 + 0.4) + 0.1 * tri(x * 5.9 + 1.7) + 0.04 * tri(x * 13.1);
 }
 const skyline = (k: number, px: number) => RIDGES[k].base - RIDGES[k].amp * peaks(k, px);
-function mountains(px: number, py: number, c: number, r: number): number {
+function mountains(px: number, py: number): number {
   for (let k = RIDGES.length - 1; k >= 0; k--) {
     const top = skyline(k, px);
     if (py < top) continue;
@@ -45,8 +49,7 @@ function mountains(px: number, py: number, c: number, r: number): number {
     const height = peaks(k, px);
     if (k < 2 && height > 0.62 && d < (height - 0.62) * 0.16 * (0.7 + 0.6 * tri(px * 23))) return 0.04; // snow
     const away = skyline(k, px + 0.006) > top; // slopes facing away from the light
-    const hatch = away && (c + r) % 3 === 0 ? 0.2 : 0;
-    return clamp(ink * (0.12 + 0.88 * Math.exp(-d * 12)) + hatch);
+    return clamp(ink * (0.5 + 0.5 * Math.exp(-d * 8)) + (away ? 0.12 : 0));
   }
   return -1;
 }
@@ -54,14 +57,14 @@ function mountains(px: number, py: number, c: number, r: number): number {
 /** Where the mountains meet the sky at this point: the highest of the three skylines. */
 const horizon = (px: number) => Math.min(skyline(0, px), skyline(1, px), skyline(2, px));
 
-/** Everything that never moves: the mountains and the stars that do not twinkle. Drawn once. */
+/** The stars that do not twinkle (the mountains are written separately, in words). */
 function stillValue(px: number, py: number, c: number, r: number): number {
-  const m = mountains(px, py, c, r);
-  return m >= 0 ? m : twinkles(c, r) ? 0 : starAt(c, r);
+  const m = mountains(px, py);
+  return m >= 0 ? 0 : twinkles(c, r) ? 0 : starAt(c, r);
 }
 
 /**
- * A night sky over mountains, drawn in single Arabic letters, with stars falling onto the peaks. Decorative: hidden from assistive technology.
+ * A night sky over mountains, with the mountains written in Arabic words, with stars falling onto the peaks. Decorative: hidden from assistive technology.
  *
  * Kept cheap on purpose. The scene itself is drawn once. Only the few things that move (falling stars
  * and twinkles) are redrawn, and only in the handful of cells they touch.
@@ -99,7 +102,7 @@ export function Ascii() {
       sheet.height = sh;
       const g = sheet.getContext('2d')!;
       g.fillStyle = getComputedStyle(canvas).color;
-      g.font = `${12.5 * dpr}px 'Geeza Pro', 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif`;
+      g.font = `${12.5 * dpr}px ${ARABIC}`;
       g.textBaseline = 'middle';
       g.textAlign = 'center';
       for (let i = 1; i < N; i++) {
@@ -110,6 +113,46 @@ export function Ascii() {
       still.width = canvas.width;
       still.height = canvas.height;
       const s = still.getContext('2d')!;
+      // The mountains: rows of whole words, then faded by how dark each part of the picture is.
+      const colour = getComputedStyle(canvas).color;
+      const ROW = 17, BLOCK = 4;
+      s.clearRect(0, 0, still.width, still.height);
+      s.save();
+      s.scale(dpr, dpr);
+      s.fillStyle = colour;
+      s.font = `13px ${ARABIC}`;
+      s.textBaseline = 'middle';
+      s.textAlign = 'left';
+      const widths = WORDS.map((word) => s.measureText(word).width);
+      for (let row = Math.floor((h * 0.45) / ROW); row * ROW < h; row++) {
+        let x = -40 * hash(row, 7), n = 0;
+        while (x < w) {
+          const k = Math.floor(hash(row * 13 + n++, 3) * WORDS.length) % WORDS.length;
+          s.fillText(WORDS[k], x, row * ROW + ROW / 2);
+          x += widths[k] + 7;
+        }
+      }
+      s.restore();
+      // One small picture of how dark each part is, then used once to fade the words.
+      const top = Math.floor(h * 0.45);
+      const mw = Math.ceil(w / BLOCK), mh = Math.ceil(h / BLOCK);
+      const mask = document.createElement('canvas');
+      mask.width = mw;
+      mask.height = mh;
+      const m = mask.getContext('2d')!;
+      const shade = m.createImageData(mw, mh);
+      for (let y = Math.floor(top / BLOCK); y < mh; y++) {
+        const py = ((y + 0.5) * BLOCK) / h;
+        for (let x = 0; x < mw; x++) {
+          const v = mountains(((x + 0.5) * BLOCK - w / 2) / h, py);
+          if (v > 0) shade.data[(y * mw + x) * 4 + 3] = Math.min(255, Math.round(255 * (0.22 + 0.9 * v)));
+        }
+      }
+      m.putImageData(shade, 0, 0);
+      s.globalCompositeOperation = 'destination-in';
+      s.drawImage(mask, 0, 0, mw, mh, 0, 0, mw * BLOCK * dpr, mh * BLOCK * dpr);
+      s.globalCompositeOperation = 'source-over';
+
       twinklers = [];
       for (let r = 0; r < rows; r++) {
         const py = (r + 0.5) / rows;
@@ -117,7 +160,7 @@ export function Ascii() {
           const px = ((c + 0.5) * CW - w / 2) / h;
           const i = Math.round(stillValue(px, py, c, r) * (N - 1));
           if (i > 0) stamp(s, i, c, r);
-          if (twinkles(c, r) && starAt(c, r) && mountains(px, py, c, r) < 0) {
+          if (twinkles(c, r) && starAt(c, r) && mountains(px, py) < 0) {
             twinklers.push(r * cols + c, starAt(c, r));
           }
         }
