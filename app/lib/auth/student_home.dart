@@ -15,6 +15,7 @@ import '../models/models.dart';
 import '../quran/printed_art.dart';
 import '../quran/quran_page.dart';
 import '../quran/reader_screen.dart';
+import '../quran/reading_preference.dart';
 import '../quran/references.dart';
 
 (String, String) taskPassage(AppLocalizations l, StudentTask task) =>
@@ -24,17 +25,24 @@ Future<void> openReading(
   BuildContext context,
   MushafLayout layout, {
   String? wordId,
+  String? studentId,
 }) async {
   await QuranData.load();
+  final preferred = studentId == null
+      ? layout
+      : await preferredReadingEdition(studentId, layout);
   if (!context.mounted) return;
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => ReadingTimer(
         child: ReaderScreen(
           page: wordId == null
-              ? QuranData.availablePages.first
-              : QuranData.pageOf(wordId, layout),
-          layout: layout,
+              ? QuranData.availablePagesFor(preferred).firstOrNull ?? 1
+              : QuranData.pageOf(wordId, preferred),
+          layout: preferred,
+          onLayoutChanged: studentId == null
+              ? null
+              : (edition) => saveReadingEdition(studentId, edition),
           wordId: wordId,
         ),
       ),
@@ -111,9 +119,9 @@ class _StudentHomeState extends State<StudentHome> {
           for (final row in [...repeat, ...marks]) row['word_id'] as String,
         }
         .where(
-          (id) => QuranData.availablePages.contains(
-            QuranData.pageOf(id, widget.student.mushafLayout),
-          ),
+          (id) => QuranData.availablePagesFor(
+            widget.student.mushafLayout,
+          ).contains(QuranData.pageOf(id, widget.student.mushafLayout)),
         )
         .take(3)
         .toList();
@@ -158,8 +166,12 @@ class _StudentHomeState extends State<StudentHome> {
                 completed:
                     task != null &&
                     (task.selfReadAt != null || justRead == task.id),
-                onRead: () =>
-                    openReading(context, layout, wordId: task?.fromWord),
+                onRead: () => openReading(
+                  context,
+                  layout,
+                  wordId: task?.fromWord,
+                  studentId: widget.student.id,
+                ),
                 onDone: task == null || saving ? null : () => markRead(task),
               );
             },
@@ -170,7 +182,11 @@ class _StudentHomeState extends State<StudentHome> {
           builder: (context, snap) {
             if (snap.hasError) return Text(l.unavailable);
             if (!snap.hasData) return const SizedBox.shrink();
-            return PracticeWords(words: snap.requireData, layout: layout);
+            return PracticeWords(
+              words: snap.requireData,
+              layout: layout,
+              studentId: widget.student.id,
+            );
           },
         ),
         const SizedBox(height: MadrasaSpace.xl),
@@ -250,7 +266,13 @@ class StudentTaskCard extends StatelessWidget {
 }
 
 class PracticeWords extends StatelessWidget {
-  const PracticeWords({super.key, required this.words, required this.layout});
+  const PracticeWords({
+    super.key,
+    required this.words,
+    required this.layout,
+    this.studentId,
+  });
+  final String? studentId;
   final List<String> words;
   final MushafLayout layout;
   @override
@@ -292,7 +314,10 @@ class PracticeWords extends StatelessWidget {
                     SizedBox(
                       width: tile,
                       child: FutureBuilder<PrintedPage>(
-                        future: QuranData.page(QuranData.pageOf(id, layout)),
+                        future: QuranData.page(
+                          QuranData.pageOf(id, layout),
+                          layout,
+                        ),
                         builder: (context, snap) {
                           final page = snap.data;
                           final word = page?.words
@@ -317,8 +342,12 @@ class PracticeWords extends StatelessWidget {
                                       ),
                                 button: true,
                                 child: InkWell(
-                                  onTap: () =>
-                                      openReading(context, layout, wordId: id),
+                                  onTap: () => openReading(
+                                    context,
+                                    layout,
+                                    wordId: id,
+                                    studentId: studentId,
+                                  ),
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: MadrasaSpace.md,
