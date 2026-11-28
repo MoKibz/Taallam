@@ -85,6 +85,7 @@ Two students with different marks must get visibly different practice lists. Thi
 
 ## 7. Parent updates
 
+- A teacher can also write a manual update for an assigned pupil without a lesson. A saved draft is available for review or discard. Sending requires explicit teacher approval and names the intended pupil.
 - **[MUST]** After each lesson, create a draft message from the lesson data using fixed templates. Example: "Maryam read Surah Al-Balad, ayahs 1–10 today. 2 mistakes, both pronunciation. Next lesson: ayahs 11–20. Please listen to her read once before Tuesday."
 - **[MUST]** Templates exist in the parent's language. Ship **English, Urdu and Arabic** first; Bengali and Somali if a fluent speaker can check them. Do not ship a language nobody on the team can read.
 - **[MUST]** The teacher sees the draft, can edit it, and taps Approve. Status goes `draft` → `approved` → `sent`.

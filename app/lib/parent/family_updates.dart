@@ -7,6 +7,8 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../profile/profile_labels.dart';
 import 'review_update.dart';
+import 'manual_parent_update.dart';
+import '../l10n/teacher_action_strings.dart';
 import 'sent_update.dart';
 import 'update_store.dart';
 
@@ -49,7 +51,19 @@ class _UpdatesState extends State<_Updates> {
   Future<void> review(FamilyMessage item) async {
     setState(() => opening = true);
     try {
-      final facts = await store.facts(widget.student, item.message.sessionId);
+      final session = item.message.sessionId;
+      if (session == null) {
+        final outcome = await openManualUpdate(
+          context,
+          store,
+          [widget.student],
+          initialPupil: widget.student,
+          existing: item.message,
+        );
+        if (mounted && outcome != null) refresh();
+        return;
+      }
+      final facts = await store.facts(widget.student, session);
       if (!mounted) return;
       final approved = await Navigator.of(context).push<bool>(
         MaterialPageRoute(
@@ -110,11 +124,17 @@ class _UpdatesState extends State<_Updates> {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
-                IconButton(
-                  onPressed: refresh,
-                  tooltip: l.refresh,
-                  icon: const Icon(LucideIcons.refreshCw),
-                ),
+                if (!widget.parent)
+                  IconButton(
+                    tooltip: TeacherActionStrings.of(context).write,
+                    icon: const Icon(LucideIcons.penLine),
+                    onPressed: () async {
+                      final outcome = await openManualUpdate(context, store, [
+                        widget.student,
+                      ], initialPupil: widget.student);
+                      if (mounted && outcome != null) refresh();
+                    },
+                  ),
               ],
             ),
             if (snapshot.hasError)
@@ -134,7 +154,11 @@ class _UpdatesState extends State<_Updates> {
                   key: ValueKey(item.message.id),
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(LucideIcons.messageSquareText),
-                  title: Text(l.familyReviewTitle),
+                  title: Text(
+                    item.message.sessionId == null
+                        ? TeacherActionStrings.of(context).manual
+                        : TeacherActionStrings.of(context).summary,
+                  ),
                   subtitle: Text(localDayTime(context, item.message.createdAt)),
                   trailing: const Icon(LucideIcons.chevronRightDir),
                   enabled: !opening,

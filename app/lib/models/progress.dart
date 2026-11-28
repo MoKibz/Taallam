@@ -65,7 +65,7 @@ final class ParentMessage {
   ParentMessage.fromJson(Map<String, dynamic> row)
     : id = row['id'] as String,
       studentId = row['student_id'] as String,
-      sessionId = row['session_id'] as String,
+      sessionId = row['session_id'] as String?,
       language = row['language'] as String,
       body = row['body'] as String,
       bodySimple = row['body_simple'] as String?,
@@ -76,7 +76,7 @@ final class ParentMessage {
 
   final String id;
   final String studentId;
-  final String sessionId;
+  final String? sessionId;
   final String language;
   final String body;
   final String? bodySimple;

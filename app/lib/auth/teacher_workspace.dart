@@ -17,6 +17,8 @@ import '../lesson/lesson_launcher.dart';
 import '../lesson/teacher_lesson_host.dart';
 import '../models/models.dart';
 import '../parent/review_update.dart';
+import '../parent/manual_parent_update.dart';
+import '../l10n/teacher_action_strings.dart';
 import '../parent/leave_screen.dart';
 import '../parent/sent_update.dart';
 import '../parent/update_store.dart';
@@ -495,13 +497,55 @@ class _TeacherState extends State<TeacherWorkspace>
     }
   }
 
+  Future<void> compose({Student? student, ParentMessage? existing}) async {
+    final result = await openManualUpdate(
+      context,
+      FamilyUpdateStore(db),
+      widget.pupils,
+      initialPupil: student,
+      existing: existing,
+    );
+    if (!mounted || result == null) return;
+    showSideNotice(
+      context,
+      result == UpdateOutcome.sent
+          ? l.familySent
+          : TeacherActionStrings.of(context).saved,
+    );
+    setState(() {
+      sent = result == UpdateOutcome.sent;
+      chosenUpdate = student?.id;
+    });
+    reload();
+  }
+
+  Future<void> discard(FamilyMessage item) async {
+    try {
+      if (await discardUpdate(
+            context,
+            FamilyUpdateStore(db),
+            item.message.id,
+          ) &&
+          mounted) {
+        reload();
+      }
+    } catch (_) {
+      if (mounted) showSideNotice(context, l.failedAction);
+    }
+  }
+
   Future<void> review(FamilyMessage item) async {
     final s = pupil(item.message.studentId);
     if (s == null || openingReview) return;
+    final session = item.message.sessionId;
+    if (session == null) {
+      await compose(student: s, existing: item.message);
+      return;
+    }
     openingReview = true;
     final store = FamilyUpdateStore(db);
     try {
-      final facts = await store.facts(s, item.message.sessionId);
+      final facts = await store.facts(s, session);
       if (!mounted) return;
       final approved = await Navigator.of(context).push<bool>(
         MaterialPageRoute(

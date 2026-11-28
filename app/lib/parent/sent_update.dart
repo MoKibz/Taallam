@@ -87,7 +87,8 @@ class _SentUpdateState extends State<SentUpdate> {
             localDay(context, stamp),
             style: Theme.of(context).textTheme.bodySmall,
           ),
-        if (message.bodySimple?.trim().isNotEmpty == true)
+        if (message.bodySimple?.trim().isNotEmpty == true &&
+            message.bodySimple?.trim() != message.body.trim())
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: Padding(

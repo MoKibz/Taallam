@@ -487,6 +487,16 @@ extension _TeacherPhone on _TeacherState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (wide) const SizedBox(height: MadrasaSpace.sm),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: side, vertical: 6),
+          child: OutlinedButton.icon(
+            onPressed: widget.pupils.isEmpty
+                ? null
+                : () => compose(student: selected),
+            icon: const Icon(LucideIcons.penLine),
+            label: Text(TeacherActionStrings.of(context).write),
+          ),
+        ),
         updateChips(d, padding: EdgeInsets.symmetric(horizontal: side)),
         Expanded(
           child: ListView(
@@ -579,6 +589,7 @@ extension _TeacherPhone on _TeacherState {
                       student: selected,
                       item: item,
                       onReview: () => review(item),
+                      onDiscard: () => discard(item),
                     ),
                 ],
               );
@@ -611,36 +622,57 @@ class _DraftPreview extends StatefulWidget {
     required this.student,
     required this.item,
     required this.onReview,
+    required this.onDiscard,
   });
   final Student student;
   final FamilyMessage item;
-  final VoidCallback onReview;
+  final VoidCallback onReview, onDiscard;
   @override
   State<_DraftPreview> createState() => _DraftState();
 }
 
 class _DraftState extends State<_DraftPreview> {
-  late final facts = FamilyUpdateStore(
-    Supabase.instance.client,
-  ).facts(widget.student, widget.item.message.sessionId);
+  late final facts = widget.item.message.sessionId == null
+      ? null
+      : FamilyUpdateStore(
+          Supabase.instance.client,
+        ).facts(widget.student, widget.item.message.sessionId!);
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FutureBuilder<UpdateFacts>(
-          future: facts,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) return Text(l.unavailable);
-            if (!snapshot.hasData) return const LinearProgressIndicator();
-            return Text(snapshot.requireData.render('en').body);
-          },
+        Text(
+          widget.item.message.sessionId == null
+              ? TeacherActionStrings.of(context).manual
+              : TeacherActionStrings.of(context).summary,
+          style: Theme.of(context).textTheme.titleSmall,
         ),
+        Text(
+          TeacherActionStrings.of(context).privateDraft,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: 8),
+        if (facts == null)
+          Text(widget.item.message.body)
+        else
+          FutureBuilder<UpdateFacts>(
+            future: facts,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) return Text(l.unavailable);
+              if (!snapshot.hasData) return const LinearProgressIndicator();
+              return Text(snapshot.requireData.render('en').body);
+            },
+          ),
         const SizedBox(height: 16),
         FilledButton(
           onPressed: widget.onReview,
           child: Text(l.familyReviewTitle),
+        ),
+        TextButton(
+          onPressed: widget.onDiscard,
+          child: Text(TeacherActionStrings.of(context).discard),
         ),
       ],
     );
