@@ -308,6 +308,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get back;
+
+  /// No description provided for @quranReader.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran reader'**
+  String get quranReader;
+
+  /// No description provided for @quranEnglishTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'English verse translation'**
+  String get quranEnglishTranslation;
+
+  /// No description provided for @quranChooseSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a surah'**
+  String get quranChooseSurah;
+
+  /// No description provided for @quranPreviousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get quranPreviousPage;
+
+  /// No description provided for @quranNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get quranNextPage;
+
+  /// No description provided for @quranPageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String quranPageLabel(int page);
+
+  /// No description provided for @quranVerseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verse {reference}'**
+  String quranVerseLabel(String reference);
+
+  /// No description provided for @quranMeaningUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'An English meaning for this word is unavailable in this edition.'**
+  String get quranMeaningUnavailable;
+
+  /// No description provided for @quranPageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This page is outside the installed selection.'**
+  String get quranPageUnavailable;
+
+  /// No description provided for @quranLayoutUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This layout is unavailable in the installed edition.'**
+  String get quranLayoutUnavailable;
+
+  /// No description provided for @quranClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get quranClose;
+
+  /// No description provided for @quranTextHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Text hidden'**
+  String get quranTextHidden;
+
+  /// No description provided for @quranTranslationCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation by Talal Itani, ClearQuran.com'**
+  String get quranTranslationCredit;
+
+  /// No description provided for @quranZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Enlarge page'**
+  String get quranZoomIn;
+
+  /// No description provided for @quranZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit page'**
+  String get quranZoomOut;
+
+  /// No description provided for @quranWordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{word}, {reference}'**
+  String quranWordLabel(String word, String reference);
+
+  /// No description provided for @quranJump.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to surah'**
+  String get quranJump;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -115,4 +115,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get back => 'Back';
+
+  @override
+  String get quranReader => 'Quran reader';
+
+  @override
+  String get quranEnglishTranslation => 'English verse translation';
+
+  @override
+  String get quranChooseSurah => 'Choose a surah';
+
+  @override
+  String get quranPreviousPage => 'Previous page';
+
+  @override
+  String get quranNextPage => 'Next page';
+
+  @override
+  String quranPageLabel(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String quranVerseLabel(String reference) {
+    return 'Verse $reference';
+  }
+
+  @override
+  String get quranMeaningUnavailable => 'An English meaning for this word is unavailable in this edition.';
+
+  @override
+  String get quranPageUnavailable => 'This page is outside the installed selection.';
+
+  @override
+  String get quranLayoutUnavailable => 'This layout is unavailable in the installed edition.';
+
+  @override
+  String get quranClose => 'Close';
+
+  @override
+  String get quranTextHidden => 'Text hidden';
+
+  @override
+  String get quranTranslationCredit => 'Translation by Talal Itani, ClearQuran.com';
+
+  @override
+  String get quranZoomIn => 'Enlarge page';
+
+  @override
+  String get quranZoomOut => 'Fit page';
+
+  @override
+  String quranWordLabel(String word, String reference) {
+    return '$word, $reference';
+  }
+
+  @override
+  String get quranJump => 'Go to surah';
 }
