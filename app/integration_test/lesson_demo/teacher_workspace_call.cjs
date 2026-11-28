@@ -155,7 +155,10 @@ async function main() {
       p.getSenders().some((s) => s.track?.kind === "video")
     )
   );
-  const word = teacher.getByRole("button", { name: /1:4:2/ }).first();
+  // Word buttons are labelled "<word>, At-Tariq, ayah 4"; 86:4:6 is the last
+  // word of that ayah and Ahmed's repeated word in the seed.
+  const word = teacher.getByRole("button", { name: /, At-Tariq, ayah 4$/ })
+    .last();
   await word.evaluate((el) => el.click());
   await button(teacher, "Pronunciation 2").waitFor();
   await teacher.waitForTimeout(400);
@@ -171,7 +174,7 @@ async function main() {
   await ready(
     async () =>
       (await marks()).some((row) =>
-        row.word_id === "1:4:2" && row.type === "pronunciation"
+        row.word_id === "86:4:6" && row.type === "pronunciation"
       ),
     "Keyboard marking failed",
   );
@@ -179,7 +182,7 @@ async function main() {
   await teacher.waitForTimeout(400);
   await teacher.keyboard.press("ArrowLeft");
   await ready(
-    async () => (await current())[0].current_page !== 1,
+    async () => (await current())[0].current_page !== 591,
     "Page did not turn",
   );
   const before = (await current())[0];
@@ -234,7 +237,7 @@ async function main() {
   await button(teacher, "Workspace").waitFor();
   await teacher.keyboard.press("ArrowRight");
   await ready(
-    async () => (await current())[0].current_page === 1,
+    async () => (await current())[0].current_page === 591,
     "Restored page controls failed",
   );
   await teacher.keyboard.press("m");

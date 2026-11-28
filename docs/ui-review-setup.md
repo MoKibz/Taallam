@@ -69,7 +69,7 @@ The app routes are `/signin`, `/` (the signed-in home), and `/invite/:code` (fam
 
 ## Review limits
 
-- Ahmed's seeded appointment becomes linked to Amina's next eligible online call that day. Amina starts it from his record. The current teacher workspace has no scheduling controls and may display **No lesson times set** even with an appointment in the local database. The family home can also show **No lesson scheduled**.
+- Ahmed's seeded appointment shows as **Next lesson · Today** with its time on his home, Samira's home and Amina's **Today**. It is set 15 minutes before the seed reset, so it still counts as today's lesson until a call links to it. Amina's next eligible online call that day links to it, after which it no longer shows. The workspace has no scheduling controls, so other pupils show **No lesson times set** or **No lesson scheduled**.
 - Aaliyah’s parent invitation is pending in the seed. Her record stays hidden from the teacher until the family accepts.
 - The printed pages and English verse translation work from the bundled edition. The word-meaning popup needs the Quran Foundation service. Without its server credentials or a connection, it shows the unavailable state.
 - The local call server advertises Mac loopback. Use the Mac, its browser and its iOS simulator together. Physical phones need a reachable call service. Use the Mac or browser teacher client to check camera capture. Pupil and parent views require no camera permission.
