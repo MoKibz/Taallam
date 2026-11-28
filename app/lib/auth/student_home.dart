@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/avatars.dart';
 import '../core/reading_timer.dart';
@@ -254,7 +255,7 @@ class StudentTaskCard extends StatelessWidget {
                   foregroundColor: context.colors.ink,
                 ),
                 onPressed: completed ? null : onDone,
-                icon: const Icon(Icons.check),
+                icon: const Icon(LucideIcons.check),
                 label: Text(completed ? l.homeReadAlready : l.done),
               ),
             ],
@@ -350,7 +351,7 @@ class IdleLesson extends StatelessWidget {
         ),
         leading: teachers.length == 1
             ? TeacherAvatar(name: teachers.first, size: 48)
-            : const Icon(Icons.schedule_outlined),
+            : const Icon(LucideIcons.clock),
         title: Text(l.homeNextLesson),
         subtitle: Text([l.homeNoLessonTime, ...teachers].join(' · ')),
       ),

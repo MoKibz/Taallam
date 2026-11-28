@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import '../core/theme.dart';
 import '../l10n/app_localizations.dart';
@@ -118,9 +119,7 @@ class _SentUpdateState extends State<SentUpdate> {
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             onPressed: speak,
-            icon: Icon(
-              speaking ? Icons.stop_circle_outlined : Icons.volume_up_outlined,
-            ),
+            icon: Icon(speaking ? LucideIcons.circleStop : LucideIcons.volume2),
             label: Text(speaking ? l.familyStop : l.homeListen),
           ),
         ),
@@ -141,15 +140,15 @@ class _SimpleBody extends StatelessWidget {
     );
     IconData? icon(String line) {
       if ([l.familyPresent, l.familyAbsent, l.familyLate].contains(line)) {
-        return Icons.event_available_outlined;
+        return LucideIcons.calendarCheck;
       }
       if (line.startsWith(l.familySimpleMarks(0).split('0').first)) {
-        return Icons.edit_note;
+        return LucideIcons.notebookPen;
       }
       // Limit icons to recognised wording. A teacher can write any message.
       final prompt = l.familySimpleTask('◇').split('◇').first;
       if (prompt.isNotEmpty && line.startsWith(prompt)) {
-        return Icons.menu_book_outlined;
+        return LucideIcons.bookOpen;
       }
       return null;
     }

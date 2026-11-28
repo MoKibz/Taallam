@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../auth/student_home.dart' show IdleLesson;
@@ -158,8 +159,8 @@ class LessonDays extends StatelessWidget {
                               ),
                               child: Icon(
                                 inPerson
-                                    ? Icons.mosque_outlined
-                                    : Icons.phone_outlined,
+                                    ? LucideIcons.mosque
+                                    : LucideIcons.phone,
                                 color: tint,
                                 size: 21,
                               ),

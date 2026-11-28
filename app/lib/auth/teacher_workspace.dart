@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/avatars.dart';
@@ -25,12 +26,12 @@ part 'teacher_workspace_phone.dart';
 part 'teacher_workspace_wide.dart';
 
 enum _Section {
-  today(Icons.today_outlined),
-  students(Icons.people_outline),
-  classes(Icons.school_outlined),
-  calls(Icons.call_outlined),
-  register(Icons.event_available_outlined),
-  updates(Icons.mail_outline);
+  today(LucideIcons.calendarDays),
+  students(LucideIcons.users),
+  classes(LucideIcons.graduationCap),
+  calls(LucideIcons.phone),
+  register(LucideIcons.calendarCheck),
+  updates(LucideIcons.mail);
 
   const _Section(this.icon);
   final IconData icon;

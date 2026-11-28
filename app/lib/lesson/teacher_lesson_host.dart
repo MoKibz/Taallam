@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/avatars.dart';
@@ -254,15 +255,15 @@ class TeacherLessonHostState extends State<TeacherLessonHost>
                                     : null,
                                 icon: Icon(
                                   media.microphoneOn
-                                      ? Icons.mic_none
-                                      : Icons.mic_off_outlined,
+                                      ? LucideIcons.mic
+                                      : LucideIcons.micOff,
                                 ),
                               ),
                             ),
                           IconButton(
                             tooltip: AppLocalizations.of(context)!.lessonReturn,
                             onPressed: restore,
-                            icon: const Icon(Icons.open_in_full),
+                            icon: const Icon(LucideIcons.maximize2),
                           ),
                         ],
                       ],

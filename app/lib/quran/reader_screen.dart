@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../core/theme.dart';
 
 import '../l10n/app_localizations.dart';
@@ -194,14 +195,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         ),
                         IconButton(
                           tooltip: labels.quranJump,
-                          icon: const Icon(Icons.menu_book_outlined),
+                          icon: const Icon(LucideIcons.bookOpen),
                           onPressed: _chooseSurah,
                         ),
                         IconButton(
                           tooltip: _zoomed
                               ? labels.quranZoomOut
                               : labels.quranZoomIn,
-                          icon: Icon(_zoomed ? Icons.zoom_out : Icons.zoom_in),
+                          icon: Icon(
+                            _zoomed ? LucideIcons.zoomOut : LucideIcons.zoomIn,
+                          ),
                           onPressed: () => setState(() => _zoomed = !_zoomed),
                         ),
                       ],
@@ -277,7 +280,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                               ? () => _go(pages[index + 1])
                               : null,
                           icon: const Icon(
-                            Icons.chevron_left,
+                            LucideIcons.chevronLeftDir,
                             textDirection: TextDirection.ltr,
                           ),
                         ),
@@ -288,7 +291,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                               _english = !_english;
                               _verse = null;
                             }),
-                            icon: const Icon(Icons.translate),
+                            icon: const Icon(LucideIcons.languages),
                             label: Text(labels.familyEnglish),
                           ),
                         ),
@@ -298,7 +301,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                               ? () => _go(pages[index - 1])
                               : null,
                           icon: const Icon(
-                            Icons.chevron_right,
+                            LucideIcons.chevronRightDir,
                             textDirection: TextDirection.ltr,
                           ),
                         ),

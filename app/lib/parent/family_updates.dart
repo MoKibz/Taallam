@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../l10n/app_localizations.dart';
@@ -116,7 +117,7 @@ class _UpdatesState extends State<_Updates> {
                 IconButton(
                   onPressed: refresh,
                   tooltip: l.refresh,
-                  icon: const Icon(Icons.refresh),
+                  icon: const Icon(LucideIcons.refreshCw),
                 ),
               ],
             ),
@@ -136,13 +137,13 @@ class _UpdatesState extends State<_Updates> {
                 ListTile(
                   key: ValueKey(item.message.id),
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.rate_review_outlined),
+                  leading: const Icon(LucideIcons.messageSquareText),
                   title: Text(l.familyReviewTitle),
                   subtitle: Text(
                     '${material.formatMediumDate(item.message.createdAt.toLocal())} · '
                     '${material.formatTimeOfDay(TimeOfDay.fromDateTime(item.message.createdAt.toLocal()))}',
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(LucideIcons.chevronRightDir),
                   enabled: !opening,
                   onTap: () => review(item),
                 ),
@@ -188,7 +189,7 @@ class _SummaryState extends State<_Summary> {
           children: [
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event_available_outlined),
+              leading: const Icon(LucideIcons.calendarCheck),
               title: Text(l.familyAttendance),
               subtitle: Text(
                 lesson == null
@@ -198,7 +199,7 @@ class _SummaryState extends State<_Summary> {
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.timer_outlined),
+              leading: const Icon(LucideIcons.timer),
               title: Text(l.familyWeekly),
               subtitle: Text(duration),
             ),

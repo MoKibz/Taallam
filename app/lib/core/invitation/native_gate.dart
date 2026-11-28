@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../l10n/app_localizations.dart';
 import '../../quran/reader_screen.dart';
 import '../theme.dart';
@@ -153,13 +154,9 @@ class _NativeDemoGateState extends State<NativeDemoGate> {
                         const SizedBox(height: 16),
                         if (invited) ...[
                           for (final item in [
-                            ('teacher', l.teacher, Icons.school_outlined),
-                            ('student', l.student, Icons.menu_book_outlined),
-                            (
-                              'parent',
-                              l.parent,
-                              Icons.family_restroom_outlined,
-                            ),
+                            ('teacher', l.teacher, LucideIcons.graduationCap),
+                            ('student', l.student, LucideIcons.bookOpen),
+                            ('parent', l.parent, LucideIcons.usersRound),
                           ])
                             Padding(
                               padding: const EdgeInsets.only(bottom: 10),
@@ -184,7 +181,7 @@ class _NativeDemoGateState extends State<NativeDemoGate> {
                                         ),
                                       )
                                     else
-                                      const Icon(Icons.arrow_forward),
+                                      const Icon(LucideIcons.arrowRightDir),
                                   ],
                                 ),
                               ),
@@ -214,7 +211,7 @@ class _NativeDemoGateState extends State<NativeDemoGate> {
                               builder: (_) => const ReaderScreen(),
                             ),
                           ),
-                          icon: const Icon(Icons.menu_book_outlined),
+                          icon: const Icon(LucideIcons.bookOpen),
                           label: Text(l.readOnly),
                         ),
                       ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../quran/quran_data.dart';
@@ -122,7 +123,7 @@ class _WrapState extends State<WrapUpSheet> {
         ),
         trailing: IconButton(
           tooltip: l.lessonDate,
-          icon: const Icon(Icons.calendar_today),
+          icon: const Icon(LucideIcons.calendar),
           onPressed: () async {
             final today = DateUtils.dateOnly(DateTime.now());
             final chosen = await showDatePicker(
@@ -223,7 +224,7 @@ class _WrapState extends State<WrapUpSheet> {
             const SizedBox(height: 14),
             FilledButton.icon(
               onPressed: finish,
-              icon: const Icon(Icons.check),
+              icon: const Icon(LucideIcons.check),
               label: Text(l.lessonFinish),
             ),
           ],

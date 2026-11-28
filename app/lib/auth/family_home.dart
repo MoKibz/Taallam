@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/avatars.dart';
@@ -82,24 +83,24 @@ class _FamilyHomeState extends State<FamilyHome> {
                     ),
                     title: Text(widget.profile.fullName),
                   ),
-                item('reader', Icons.menu_book_outlined, l.reader),
+                item('reader', LucideIcons.bookOpen, l.reader),
                 if (s != null) ...[
-                  item('record', Icons.history, l.progressTab),
+                  item('record', LucideIcons.history, l.progressTab),
                   if (s.track != StudentTrack.reading)
-                    item('hifz', Icons.bookmark_outline, l.hifz),
+                    item('hifz', LucideIcons.bookmark, l.hifz),
                   if (!parent)
-                    item('picture', Icons.palette_outlined, l.choosePicture),
+                    item('picture', LucideIcons.palette, l.choosePicture),
                   if (parent) ...[
-                    item('activity', Icons.timer_outlined, l.familyWeekly),
-                    item('teacher', Icons.people_outline, l.manageTeachers),
-                    item('device', Icons.devices_outlined, l.deviceCode),
+                    item('activity', LucideIcons.timer, l.familyWeekly),
+                    item('teacher', LucideIcons.users, l.manageTeachers),
+                    item('device', LucideIcons.monitorSmartphone, l.deviceCode),
                   ],
                 ],
                 if (parent) ...[
-                  item('directory', Icons.search, l.findMadrasa),
-                  item('invite', Icons.mail_outline, l.acceptInvite),
+                  item('directory', LucideIcons.search, l.findMadrasa),
+                  item('invite', LucideIcons.mail, l.acceptInvite),
                 ],
-                item('signout', Icons.logout, l.signOut),
+                item('signout', LucideIcons.logOut, l.signOut),
               ],
             ),
           ),
@@ -146,7 +147,7 @@ class _FamilyHomeState extends State<FamilyHome> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.timer_outlined),
+                    leading: const Icon(LucideIcons.timer),
                     title: Text(l.familyWeekly),
                     subtitle: Text(
                       facts.seconds < 60
@@ -155,7 +156,7 @@ class _FamilyHomeState extends State<FamilyHome> {
                     ),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.event_available_outlined),
+                    leading: const Icon(LucideIcons.calendarCheck),
                     title: Text(l.familyAttendance),
                     subtitle: Text(
                       lesson == null
@@ -257,7 +258,7 @@ class _FamilyHomeState extends State<FamilyHome> {
                                           ).textTheme.headlineMedium,
                                         ),
                                       ),
-                                      const Icon(Icons.expand_more),
+                                      const Icon(LucideIcons.chevronDown),
                                     ],
                                   ),
                                 ),
@@ -276,7 +277,7 @@ class _FamilyHomeState extends State<FamilyHome> {
                         tooltip: l.homeOptions,
                         onPressed: () => options(s),
                         icon: s == null
-                            ? const Icon(Icons.more_horiz)
+                            ? const Icon(LucideIcons.ellipsis)
                             : PupilAvatar(student: s, size: 48),
                       ),
                     ],

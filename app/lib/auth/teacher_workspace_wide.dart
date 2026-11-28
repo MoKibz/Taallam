@@ -105,13 +105,13 @@ extension _TeacherWide on _TeacherState {
                         if (tab == _Section.students)
                           TextButton.icon(
                             onPressed: invite,
-                            icon: const Icon(Icons.person_add_alt),
+                            icon: const Icon(LucideIcons.userPlus),
                             label: Text(l.invitePupil),
                           ),
                         IconButton(
                           tooltip: l.refresh,
                           onPressed: reload,
-                          icon: const Icon(Icons.refresh),
+                          icon: const Icon(LucideIcons.refreshCw),
                         ),
                         more(),
                       ],
@@ -144,7 +144,7 @@ extension _TeacherWide on _TeacherState {
             initialValue: search,
             onChanged: filter,
             decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.search),
+              prefixIcon: const Icon(LucideIcons.search),
               labelText: l.twSearch,
             ),
           ),
@@ -196,7 +196,7 @@ extension _TeacherWide on _TeacherState {
         for (final t in tracks)
           ExpansionTile(
             key: PageStorageKey(t),
-            leading: const Icon(Icons.school_outlined),
+            leading: const Icon(LucideIcons.graduationCap),
             title: Text(trackName(t)),
             trailing: Text(
               '${widget.pupils.where((s) => s.track == t).length}',
@@ -226,7 +226,7 @@ extension _TeacherWide on _TeacherState {
                 '${localDay(context, r.startedAt)} · ${r.endedAt == null ? l.lessonActive : attendanceLabel(l, r.attendance)}',
               ),
               trailing: IconButton(
-                icon: const Icon(Icons.call_outlined),
+                icon: const Icon(LucideIcons.phone),
                 tooltip: l.lessonCall,
                 onPressed: () => startTeacherLesson(context, s, online: true),
               ),

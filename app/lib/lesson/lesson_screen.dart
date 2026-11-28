@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 import '../auth/student_finished.dart';
 import '../core/theme.dart';
@@ -344,12 +345,12 @@ class _LessonScreenState extends State<LessonScreen> {
                 : null;
             final next = IconButton(
               tooltip: l.lessonNextPage,
-              icon: const Icon(Icons.chevron_left),
+              icon: const Icon(LucideIcons.chevronLeftDir),
               onPressed: turn(1),
             );
             final previous = IconButton(
               tooltip: l.lessonPrevPage,
-              icon: const Icon(Icons.chevron_right),
+              icon: const Icon(LucideIcons.chevronRightDir),
               onPressed: turn(-1),
             );
             final finishButton = FilledButton(
@@ -364,11 +365,7 @@ class _LessonScreenState extends State<LessonScreen> {
                 ? l.lessonRangeTitle
                 : l.lessonRangeValue(page.from!, page.to!);
             final hide = OutlinedButton.icon(
-              icon: Icon(
-                page.hidden
-                    ? Icons.visibility_off_outlined
-                    : Icons.visibility_outlined,
-              ),
+              icon: Icon(page.hidden ? LucideIcons.eyeOff : LucideIcons.eye),
               onPressed: busy
                   ? null
                   : () => perform(() => channel.setHidden(!page.hidden)),
@@ -427,9 +424,7 @@ class _LessonScreenState extends State<LessonScreen> {
                     tooltip: media.microphoneOn ? l.lessonMute : l.lessonUnmute,
                     onPressed: media.canMute ? media.toggleMic : null,
                     icon: Icon(
-                      media.microphoneOn
-                          ? Icons.mic_none
-                          : Icons.mic_off_outlined,
+                      media.microphoneOn ? LucideIcons.mic : LucideIcons.micOff,
                     ),
                   ),
                 ),
@@ -442,9 +437,7 @@ class _LessonScreenState extends State<LessonScreen> {
                         : l.lessonCameraOff,
                     onPressed: media.canUseCamera ? media.toggleCamera : null,
                     icon: Icon(
-                      media.cameraOn
-                          ? Icons.videocam_outlined
-                          : Icons.videocam_off_outlined,
+                      media.cameraOn ? LucideIcons.video : LucideIcons.videoOff,
                     ),
                   ),
                 ),
@@ -480,7 +473,7 @@ class _LessonScreenState extends State<LessonScreen> {
                                 TextButton.icon(
                                   key: const ValueKey('lesson-leave'),
                                   onPressed: () => Navigator.maybePop(context),
-                                  icon: const Icon(Icons.call_end),
+                                  icon: const Icon(LucideIcons.phoneOff),
                                   label: Text(l.lessonLeave),
                                 ),
                               ],
@@ -502,7 +495,7 @@ class _LessonScreenState extends State<LessonScreen> {
                   subtitle: Text(rangeLabel),
                   trailing: IconButton(
                     tooltip: l.lessonRange,
-                    icon: const Icon(Icons.edit_outlined),
+                    icon: const Icon(LucideIcons.pencil),
                     onPressed: busy
                         ? null
                         : () {
@@ -539,7 +532,7 @@ class _LessonScreenState extends State<LessonScreen> {
                       onPressed: () => perform(
                         () => channel.removeMark(mark['id'] as String),
                       ),
-                      icon: const Icon(Icons.close),
+                      icon: const Icon(LucideIcons.x),
                     ),
                   ),
                 if (repeats.isNotEmpty) ...[
@@ -590,7 +583,7 @@ class _LessonScreenState extends State<LessonScreen> {
                     if (wide)
                       TextButton.icon(
                         onPressed: minimise,
-                        icon: const Icon(Icons.arrow_back),
+                        icon: const Icon(LucideIcons.arrowLeftDir),
                         label: Text(l.lessonWorkspace),
                       )
                     else
@@ -598,7 +591,7 @@ class _LessonScreenState extends State<LessonScreen> {
                         key: const ValueKey('lesson-minimise'),
                         tooltip: l.lessonWorkspace,
                         onPressed: minimise,
-                        icon: const Icon(Icons.keyboard_arrow_down),
+                        icon: const Icon(LucideIcons.chevronDown),
                       ),
                     if (wide) const Spacer(),
                     if (wide) next,
@@ -631,7 +624,7 @@ class _LessonScreenState extends State<LessonScreen> {
                       IconButton(
                         tooltip: l.lessonTools,
                         onPressed: tools,
-                        icon: const Icon(Icons.tune),
+                        icon: const Icon(LucideIcons.slidersHorizontal),
                       ),
                     if (wide) finishButton,
                   ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
@@ -166,7 +167,7 @@ class _DirectoryState extends State<DirectoryScreen> {
                             ...(row['languages'] as List),
                           ].join(' · '),
                         ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(LucideIcons.chevronRightDir),
                   onTap: () => choose(row),
                 ),
             ],

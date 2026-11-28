@@ -304,7 +304,7 @@ extension _TeacherPhone on _TeacherState {
         ListTile(
           contentPadding: EdgeInsets.zero,
           title: Text(l.register),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const Icon(LucideIcons.chevronRightDir),
           onTap: () => nav(_Section.register),
         ),
         const Divider(),
@@ -371,7 +371,7 @@ extension _TeacherPhone on _TeacherState {
   );
   Widget callButton(Student s) => FilledButton.icon(
     onPressed: () => startTeacherLesson(context, s, online: true),
-    icon: const Icon(Icons.call_outlined, size: 18),
+    icon: const Icon(LucideIcons.phone, size: 18),
     label: Text(l.lessonCall),
   );
   Widget personButton(Student s) => FilledButton.tonal(
@@ -413,7 +413,7 @@ extension _TeacherPhone on _TeacherState {
             backgroundColor: context.colors.surface2,
             foregroundColor: context.colors.ink,
           ),
-          icon: const Icon(Icons.call_outlined, size: 18),
+          icon: const Icon(LucideIcons.phone, size: 18),
           onPressed: () => startTeacherLesson(context, s, online: true),
         ),
         onTap: () => select(s),
@@ -429,7 +429,7 @@ extension _TeacherPhone on _TeacherState {
         subtitle: Text(subtitle),
         selected: selected,
         selectedTileColor: context.colors.accentSoft,
-        trailing: const Icon(Icons.chevron_right, size: 20),
+        trailing: const Icon(LucideIcons.chevronRightDir, size: 20),
         onTap: () => select(s),
       );
   Widget updates(_WorkspaceData d) {
@@ -465,7 +465,7 @@ extension _TeacherPhone on _TeacherState {
               leading: PupilAvatar(student: s, size: 36),
               title: Text(s.fullName),
               subtitle: Text(localDay(context, m.message.createdAt)),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(LucideIcons.chevronRightDir),
               selected: wide && selected?.message.id == m.message.id,
               onTap: () => wide
                   ? selectUpdate(m.message.id)

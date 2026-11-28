@@ -3,6 +3,7 @@ import '../core/avatars.dart';
 import '../hifz/hifz_lesson_parts.dart';
 import '../lesson/lesson_launcher.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
@@ -102,7 +103,7 @@ class _ProfileState extends State<ProfileScreen> {
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: TextButton.icon(
-                    icon: const Icon(Icons.menu_book_outlined),
+                    icon: const Icon(LucideIcons.bookOpen),
                     label: Text(l.hifz),
                     onPressed: () => Navigator.push(
                       context,
@@ -195,13 +196,13 @@ class _ProfileState extends State<ProfileScreen> {
             if (widget.onCall != null)
               FilledButton.icon(
                 onPressed: widget.onCall,
-                icon: const Icon(Icons.videocam_outlined),
+                icon: const Icon(LucideIcons.video),
                 label: Text(l.startCall),
               ),
             if (widget.onStartInPerson != null)
               OutlinedButton.icon(
                 onPressed: widget.onStartInPerson,
-                icon: const Icon(Icons.school_outlined),
+                icon: const Icon(LucideIcons.graduationCap),
                 label: Text(l.startInPerson),
               ),
           ],
@@ -234,7 +235,7 @@ class _ProfileState extends State<ProfileScreen> {
                           }),
                     child: Text(l.readThis),
                   )
-                : const Icon(Icons.chevron_right),
+                : const Icon(LucideIcons.chevronRightDir),
           ),
         ),
       heading(l.repeatedWords),
@@ -247,7 +248,7 @@ class _ProfileState extends State<ProfileScreen> {
                   wordId: item.key,
                   layout: widget.student.mushafLayout,
                 )
-              : const Icon(Icons.replay),
+              : const Icon(LucideIcons.rotateCcw),
           title: Text(l.wordInLessons(item.key, item.value)),
           subtitle: Text(
             l.fromAyah(item.key.substring(0, item.key.lastIndexOf(':'))),
@@ -289,7 +290,7 @@ class _ProfileState extends State<ProfileScreen> {
     heading(l.markHistory),
     OutlinedButton.icon(
       onPressed: () => openPage(data, data.marks.firstOrNull?.wordId),
-      icon: const Icon(Icons.menu_book_outlined),
+      icon: const Icon(LucideIcons.bookOpen),
       label: Text(l.markHistory),
     ),
     heading(l.history),
@@ -389,7 +390,7 @@ class _ProfileState extends State<ProfileScreen> {
           alignment: AlignmentDirectional.centerStart,
           child: OutlinedButton.icon(
             onPressed: saving ? null : () => addItem(true),
-            icon: const Icon(Icons.add),
+            icon: const Icon(LucideIcons.plus),
             label: Text(l.addNote),
           ),
         ),
@@ -408,7 +409,7 @@ class _ProfileState extends State<ProfileScreen> {
           alignment: AlignmentDirectional.centerStart,
           child: OutlinedButton.icon(
             onPressed: saving ? null : () => addItem(false),
-            icon: const Icon(Icons.add),
+            icon: const Icon(LucideIcons.plus),
             label: Text(l.addKnowItem),
           ),
         ),

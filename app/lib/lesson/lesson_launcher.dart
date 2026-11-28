@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -40,12 +41,12 @@ class _LessonLauncherState extends State<LessonLauncher> {
       children: [
         FilledButton.icon(
           onPressed: busy ? null : () => start(true),
-          icon: const Icon(Icons.call),
+          icon: const Icon(LucideIcons.phone),
           label: Text(l.lessonCall),
         ),
         OutlinedButton.icon(
           onPressed: busy ? null : () => start(false),
-          icon: const Icon(Icons.menu_book),
+          icon: const Icon(LucideIcons.bookOpen),
           label: Text(l.lessonInPerson),
         ),
       ],
@@ -355,7 +356,7 @@ class _IncomingState extends State<IncomingLessonBanner> {
       WidgetsBinding.instance.addPostFrameCallback((_) => ring(id));
     }
     return ListTile(
-      leading: const Icon(Icons.phone_in_talk),
+      leading: const Icon(LucideIcons.phoneCall),
       title: Text(
         widget.role == UserRole.parent
             ? l.lessonCallNow
@@ -444,7 +445,7 @@ class _IncomingCallState extends State<_IncomingCall> {
               const Spacer(),
               FilledButton.icon(
                 onPressed: () => Navigator.pop(context, true),
-                icon: const Icon(Icons.call),
+                icon: const Icon(LucideIcons.phone),
                 label: Text(l.lessonAnswer),
               ),
               TextButton(

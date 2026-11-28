@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
@@ -85,7 +86,7 @@ class _RegisterState extends State<RegisterScreen> {
             children: [
               IconButton(
                 tooltip: MaterialLocalizations.of(context).previousPageTooltip,
-                icon: const Icon(Icons.chevron_left),
+                icon: const Icon(LucideIcons.chevronLeftDir),
                 onPressed: () => setState(() {
                   date = DateTime(date.year, date.month, date.day - 1);
                   entries = load();
@@ -93,14 +94,14 @@ class _RegisterState extends State<RegisterScreen> {
               ),
               Expanded(
                 child: OutlinedButton.icon(
-                  icon: const Icon(Icons.calendar_today_outlined),
+                  icon: const Icon(LucideIcons.calendar),
                   onPressed: chooseDate,
                   label: Text(localDay(context, date)),
                 ),
               ),
               IconButton(
                 tooltip: MaterialLocalizations.of(context).nextPageTooltip,
-                icon: const Icon(Icons.chevron_right),
+                icon: const Icon(LucideIcons.chevronRightDir),
                 onPressed: () => setState(() {
                   date = DateTime(date.year, date.month, date.day + 1);
                   entries = load();

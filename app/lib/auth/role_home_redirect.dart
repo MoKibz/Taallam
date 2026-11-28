@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/models.dart';
@@ -122,7 +123,7 @@ class _HomeState extends ConsumerState<RoleHome> {
         actions: [
           IconButton(
             tooltip: l.signOut,
-            icon: const Icon(Icons.logout),
+            icon: const Icon(LucideIcons.logOut),
             onPressed: db.auth.signOut,
           ),
         ],
@@ -148,7 +149,7 @@ class _HomeState extends ConsumerState<RoleHome> {
                     FilledButton.icon(
                       onPressed: () =>
                           open(const OnboardingForm(mode: SetupMode.pupil)),
-                      icon: const Icon(Icons.person_add_alt),
+                      icon: const Icon(LucideIcons.userPlus),
                       label: Text(l.invitePupil),
                     ),
                     OutlinedButton(
@@ -182,7 +183,7 @@ class _HomeState extends ConsumerState<RoleHome> {
                     contentPadding: EdgeInsets.zero,
                     leading: PupilAvatar(student: pupil),
                     title: Text(pupil.fullName),
-                    trailing: const Icon(Icons.chevron_right),
+                    trailing: const Icon(LucideIcons.chevronRightDir),
                     onTap: () => open(
                       ProfileScreen(student: pupil, role: UserRole.admin),
                     ),

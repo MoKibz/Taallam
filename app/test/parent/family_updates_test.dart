@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madrasa_platform/l10n/app_localizations.dart';
@@ -211,16 +212,16 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.mosque_outlined), findsNWidgets(3));
-      expect(find.byIcon(Icons.phone_outlined), findsNWidgets(3));
+      expect(find.byIcon(LucideIcons.mosque), findsNWidgets(3));
+      expect(find.byIcon(LucideIcons.phone), findsNWidgets(3));
       final days = tester
           .widgetList<Tooltip>(find.byType(Tooltip))
           .map((t) => t.message!)
           .toList();
       expect(days.first, contains('In person'));
       expect(days.last, contains('Late'));
-      final y = tester.getCenter(find.byIcon(Icons.mosque_outlined).first).dy;
-      expect(tester.getCenter(find.byIcon(Icons.phone_outlined).last).dy, y);
+      final y = tester.getCenter(find.byIcon(LucideIcons.mosque).first).dy;
+      expect(tester.getCenter(find.byIcon(LucideIcons.phone).last).dy, y);
     },
   );
   testWidgets('the parent widget never displays an unsent message', (
