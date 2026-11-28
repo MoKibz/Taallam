@@ -99,7 +99,7 @@ Live lesson state is sent over a **Supabase Realtime broadcast channel** named `
 | `session.end` | `{}` | Lesson is over; close the call screen |
 
 Rules:
-- Send the broadcast first, then write to the database, so the red box appears with no delay.
+- Commit word marks and other reader changes before broadcasting them. A selected phrase inserts all of its word marks together and then sends the existing per-word events. For session.end, broadcast before closing the private channel and verify the persisted end time on receipt.
 - When a student or parent joins late or reconnects, load the current state from the tables (`sessions.from_word`, `sessions.to_word`, `marks` for the session), then listen for events.
 - Events must be safe to receive twice (use the mark `id`).
 

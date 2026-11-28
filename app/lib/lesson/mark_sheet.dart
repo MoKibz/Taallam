@@ -4,10 +4,17 @@ import 'package:flutter/services.dart';
 import '../l10n/app_localizations.dart';
 import '../quran/printed_art.dart';
 import '../quran/quran_data.dart';
+import '../models/models.dart';
 
 class MarkSheet extends StatefulWidget {
-  const MarkSheet({super.key, required this.word, required this.page});
+  const MarkSheet({
+    super.key,
+    required this.word,
+    required this.page,
+    this.layout = MushafLayout.madani15,
+  });
   final String word;
+  final MushafLayout layout;
   final int page;
   @override
   State<MarkSheet> createState() => _MarkState();
@@ -69,7 +76,7 @@ class _MarkState extends State<MarkSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               FutureBuilder(
-                future: QuranData.page(widget.page),
+                future: QuranData.page(widget.page, widget.layout),
                 builder: (context, s) {
                   final page = s.data;
                   final word = page?.words

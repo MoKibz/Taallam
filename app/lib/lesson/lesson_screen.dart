@@ -195,8 +195,31 @@ class _LessonScreenState extends State<LessonScreen> {
     }
   }
 
+  Future<void> markSelection(List<String> words) async {
+    if (busy || words.isEmpty) return;
+    final mark = await pickMark(words.first);
+    if (mark == null || !mounted) return;
+    await perform(() async {
+      // Refresh first so a retry after a lost acknowledgement does not
+      // duplicate marks already saved for this lesson.
+      await channel.refresh();
+      final existing = channel.page.marks.values
+          .map((m) => m['word_id'])
+          .toSet();
+      await channel.addMarks([
+        for (final word in words)
+          if (!existing.contains(word))
+            {...mark, 'word_id': word, 'id': const Uuid().v4()},
+      ]);
+    });
+  }
+
   Future<Map<String, dynamic>?> pickMark(String word) {
-    final picker = MarkSheet(word: word, page: channel.page.page);
+    final picker = MarkSheet(
+      word: word,
+      page: channel.page.page,
+      layout: channel.session!.mushafLayout,
+    );
     final size = MediaQuery.sizeOf(context);
     final wide = size.width >= 840;
     return wide
@@ -287,11 +310,12 @@ class _LessonScreenState extends State<LessonScreen> {
     first = null;
   });
 
-  Future<void> selectPart(Student pupil, StudentTask task) => perform(() async {
-    final target = QuranData.pageOf(task.fromWord, pupil.mushafLayout);
-    if (target > 0) await channel.setPage(target);
-    await channel.setRange(task.fromWord, task.toWord);
-  });
+  Future<void> selectPart(MushafLayout layout, StudentTask task) =>
+      perform(() async {
+        final target = QuranData.pageOf(task.fromWord, layout);
+        if (target > 0) await channel.setPage(target);
+        await channel.setRange(task.fromWord, task.toWord);
+      });
 
   String mistakeLabel(String type, AppLocalizations l) => switch (type) {
     'tajweed' => l.lessonTajweed,
@@ -335,7 +359,7 @@ class _LessonScreenState extends State<LessonScreen> {
                 pupil.track != StudentTrack.reading &&
                 s.track == LessonTrack.hifz;
             final name = pupil.fullName.split(' ').first;
-            final pages = QuranData.availablePages;
+            final pages = QuranData.availablePagesFor(s.mushafLayout);
             final idx = pages.indexOf(page.page);
             VoidCallback? turn(int step) =>
                 !busy && idx + step >= 0 && idx + step < pages.length
@@ -382,7 +406,7 @@ class _LessonScreenState extends State<LessonScreen> {
                 color: context.colors.quranPage,
                 child: QuranPage(
                   page: page.page,
-                  layout: pupil.mushafLayout,
+                  layout: s.mushafLayout,
                   hidden: page.hidden && !isTeacher,
                   highlights: {
                     if (isTeacher)
@@ -397,6 +421,11 @@ class _LessonScreenState extends State<LessonScreen> {
                     if (selecting && first != null) first!: WordHighlight.start,
                   },
                   onWordTap: isTeacher ? wordTapped : null,
+                  onMarkSelection: isTeacher && !busy ? markSelection : null,
+                  onSetReadingRange: isTeacher && !busy
+                      ? (start, end) =>
+                            perform(() => channel.setRange(start, end))
+                      : null,
                 ),
               ),
             );
@@ -505,7 +534,7 @@ class _LessonScreenState extends State<LessonScreen> {
                 if (hifz)
                   HifzLessonParts(
                     studentId: pupil.id,
-                    onSelect: (t) => selectPart(pupil, t),
+                    onSelect: (t) => selectPart(s.mushafLayout, t),
                   ),
                 if (hifz && online) hide,
                 const Divider(),
@@ -523,7 +552,7 @@ class _LessonScreenState extends State<LessonScreen> {
                     contentPadding: EdgeInsets.zero,
                     leading: RecordWord(
                       wordId: mark['word_id'] as String,
-                      layout: pupil.mushafLayout,
+                      layout: s.mushafLayout,
                     ),
                     title: Text(verseReference(l, mark['word_id'] as String)),
                     subtitle: Text(mistakeLabel(mark['type'] as String, l)),
@@ -546,13 +575,10 @@ class _LessonScreenState extends State<LessonScreen> {
                   for (final word in repeats)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: RecordWord(
-                        wordId: word,
-                        layout: pupil.mushafLayout,
-                      ),
+                      leading: RecordWord(wordId: word, layout: s.mushafLayout),
                       title: Text(verseReference(l, word)),
                       onTap: () => perform(() async {
-                        final p = QuranData.pageOf(word, pupil.mushafLayout);
+                        final p = QuranData.pageOf(word, s.mushafLayout);
                         if (p > 0) await channel.setPage(p);
                       }),
                     ),
