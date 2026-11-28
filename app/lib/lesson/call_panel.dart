@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -20,7 +21,7 @@ class LessonMediaControls extends ChangeNotifier {
           ?.audioLevel ??
       0;
   bool get canMute => _panel?.mayPublish == true;
-  bool get canUseCamera => canMute && _panel?.widget.role == UserRole.teacher;
+  bool get canUseCamera => canMute && _panel?.supportsTeacherCamera == true;
   bool get microphoneOn =>
       _panel?.room?.localParticipant?.isMicrophoneEnabled() == true;
   bool get cameraOn =>
@@ -133,7 +134,9 @@ class _CallPanelState extends State<CallPanel> {
       } else if (widget.role == UserRole.teacher) {
         await next.localParticipant!.setMicrophoneEnabled(true);
         if (!mounted || generation != attempt) return;
-        await next.localParticipant!.setCameraEnabled(true);
+        if (supportsTeacherCamera) {
+          await next.localParticipant!.setCameraEnabled(true);
+        }
       }
     } catch (error) {
       if (!mounted || generation != attempt) return;
@@ -149,6 +152,13 @@ class _CallPanelState extends State<CallPanel> {
     }
   }
 
+  // The native family bundles deliberately omit camera permissions.
+  bool get supportsTeacherCamera =>
+      widget.role == UserRole.teacher &&
+      (kIsWeb ||
+          (defaultTargetPlatform != TargetPlatform.iOS &&
+              defaultTargetPlatform != TargetPlatform.android));
+
   bool operating = false;
   bool get mayPublish =>
       !operating &&
@@ -159,9 +169,7 @@ class _CallPanelState extends State<CallPanel> {
       room?.connectionState == lk.ConnectionState.connected;
   Future<void> toggle({required bool camera}) async {
     final local = room?.localParticipant;
-    if (!mayPublish ||
-        local == null ||
-        (camera && widget.role != UserRole.teacher)) {
+    if (!mayPublish || local == null || (camera && !supportsTeacherCamera)) {
       return;
     }
     operating = true;
