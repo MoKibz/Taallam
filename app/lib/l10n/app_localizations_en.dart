@@ -9,6 +9,27 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get callLeaveQuestion => 'Leave this lesson?';
+
+  @override
+  String get callLeaveNow => 'Leave the call now?';
+
+  @override
+  String get callLeaveDetail => 'The lesson stays open. You can rejoin while it is running.';
+
+  @override
+  String get callStay => 'Stay in lesson';
+
+  @override
+  String get callContinue => 'Continue';
+
+  @override
+  String get callEndEveryone => 'End the lesson for everyone?';
+
+  @override
+  String get callEndDetail => 'This closes the call and saves your wrap-up.';
+
+  @override
   String get leaveTitle => 'Enrolment';
 
   @override

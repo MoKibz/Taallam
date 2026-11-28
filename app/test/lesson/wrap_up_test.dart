@@ -74,6 +74,13 @@ void main() {
       await tester.ensureVisible(finish);
       await tester.tap(finish);
       await tester.pumpAndSettle();
+      expect(result.value, isNull);
+      await tester.tap(find.text('Stay in lesson'));
+      await tester.pumpAndSettle();
+      await tester.tap(finish);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('call-confirm-exit')));
+      await tester.pumpAndSettle();
       final wrap = result.value!;
       expect(wrap['grades'], [
         {'task_id': 'sabak', 'status': 'done'},

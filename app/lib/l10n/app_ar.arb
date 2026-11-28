@@ -1,4 +1,11 @@
 {
+  "callLeaveQuestion": "هل تريد مغادرة الدرس؟",
+  "callLeaveNow": "هل تريد مغادرة المكالمة الآن؟",
+  "callLeaveDetail": "يبقى الدرس مفتوحًا. يمكنك العودة إليه ما دام جاريًا.",
+  "callStay": "البقاء في الدرس",
+  "callContinue": "متابعة",
+  "callEndEveryone": "هل تريد إنهاء الدرس للجميع؟",
+  "callEndDetail": "سيتم إنهاء المكالمة وحفظ ملخصك.",
   "@@locale": "ar",
   "leaveTitle": "الالتحاق",
   "leaveQueue": "طلبات المغادرة",

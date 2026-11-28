@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'confirm_exit.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
@@ -62,7 +63,10 @@ class _WrapState extends State<WrapUpSheet> {
     }
   });
 
-  void finish() {
+  bool confirming = false;
+
+  Future<void> finish() async {
+    if (confirming) return;
     final l = AppLocalizations.of(context)!;
     if (!widget.hifz && grades.length != widget.tasks.length) {
       setState(() => error = l.lessonGradeRequired);
@@ -78,6 +82,13 @@ class _WrapState extends State<WrapUpSheet> {
     )) {
       setState(() => error = l.lessonInvalidWords);
       return;
+    }
+    confirming = true;
+    try {
+      if (!await confirmLessonExit(context, endForAll: true) || !mounted)
+        return;
+    } finally {
+      confirming = false;
     }
     Navigator.pop(context, <String, dynamic>{
       'grades': [

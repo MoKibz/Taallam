@@ -1,4 +1,11 @@
 {
+  "callLeaveQuestion": "Leave this lesson?",
+  "callLeaveNow": "Leave the call now?",
+  "callLeaveDetail": "The lesson stays open. You can rejoin while it is running.",
+  "callStay": "Stay in lesson",
+  "callContinue": "Continue",
+  "callEndEveryone": "End the lesson for everyone?",
+  "callEndDetail": "This closes the call and saves your wrap-up.",
   "@@locale": "en",
   "leaveTitle": "Enrolment",
   "leaveQueue": "Departure requests",
