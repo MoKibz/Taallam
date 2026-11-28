@@ -205,6 +205,9 @@ void main() {
       expect(calls, contains('/rest/v1/rpc/publish_madrasa_listing'));
       await tester.pageBack();
       await tester.pumpAndSettle();
+      // Let the listing editor's earlier success notice leave the queue.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Accept'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Fictional teacher'));
