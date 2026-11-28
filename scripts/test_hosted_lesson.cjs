@@ -80,6 +80,11 @@ delete from public.notes where student_id='${ids.pupil}';
 delete from public.marks where student_id='${ids.pupil}';
 delete from public.sessions where student_id='${ids.pupil}';
 delete from public.assignments where id='${ids.assignment}' and student_id='${ids.pupil}';
+do $$ begin
+  if to_regclass('public.enrolments') is not null then
+    execute 'delete from public.enrolments where student_id=$1' using '${ids.pupil}'::uuid;
+  end if;
+end $$;
 delete from public.guardians where student_id='${ids.pupil}' and parent_id='${ids.parent}';
 delete from private.invites where student_id='${ids.pupil}';
 delete from public.students where id='${ids.pupil}';
