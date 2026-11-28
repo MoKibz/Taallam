@@ -109,9 +109,16 @@ void main() {
       await waitFor(() => listening.subscribed);
       await teaching.removeMark(mark['id']!);
       await waitFor(() => listening.page.marks.isEmpty);
+      final group = const Uuid().v4();
       final phrase = [
-        for (final word in ['1:4:1', '1:4:2'])
-          {...mark, 'id': const Uuid().v4(), 'word_id': word},
+        for (var i = 0; i < 2; i++)
+          {
+            ...mark,
+            'id': const Uuid().v4(),
+            'word_id': '1:4:${i + 1}',
+            'annotation_id': group,
+            'annotation_word_index': i,
+          },
       ];
       await expectLater(
         teaching.addMarks([
@@ -129,6 +136,19 @@ void main() {
         listening.page.marks.keys,
         containsAll(phrase.map((mark) => mark['id'])),
       );
+      final extra = {...mark, 'id': const Uuid().v4(), 'word_id': '1:4:1'};
+      await teaching.addMark(extra);
+      await waitFor(() => listening.page.marks.length == 3);
+      await listening.refresh();
+      expect(listening.page.annotations.length, 2);
+      final savedPhrase = listening.page.annotations.singleWhere(
+        (a) => a.length == 2,
+      );
+      expect(savedPhrase.map((m) => m['word_id']), ['1:4:1', '1:4:2']);
+      await teaching.removeAnnotation(savedPhrase);
+      await waitFor(() => listening.page.marks.length == 1);
+      await listening.refresh();
+      expect(listening.page.marks.keys.single, extra['id']);
       // A failed wrap-up may already have broadcast session.end. Both screens
       // must retain their call until the persisted lesson has ended.
       await expectLater(
