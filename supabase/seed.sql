@@ -208,6 +208,15 @@ begin
    perform public.set_individual_provider_approval(individual,bilal,qualification,true);
  end if;
 end $$;
+-- A second child lets the demo family request tuition while keeping Ahmed's class.
+insert into public.students(id,full_name,track,picture)
+values('00000000-0000-4000-8000-000000000205','Safa','reading','kite') on conflict(id) do nothing;
+insert into public.guardians(student_id,parent_id,consent_at)
+select s.id,p.id,now()
+from public.students s join public.profiles p on p.id='00000000-0000-4000-8000-000000000108'
+join auth.users u on u.id=p.id and u.email='ahmed.parent@madrasa.test'
+where s.id='00000000-0000-4000-8000-000000000205' and s.full_name='Safa' and p.role='parent'
+on conflict do nothing;
 -- END MARKETPLACE DEMO FIXTURES
 
 commit;

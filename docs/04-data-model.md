@@ -266,3 +266,5 @@ A finished lesson can store a pupil-facing `sessions.homework_instruction` of up
 Each marketplace provider uses its existing organisation ID, for both madrasas and individual teachers. The monthly price remains an integer in the currency's minor units. A listing also holds lesson details, qualifications and an optional teaching video. Video sources support a direct HTTPS file or the bundled fictional examples `demo:reading` and `demo:revision`.
 
 `private.provider_approvals` binds an individual teacher and their exact approved qualification wording to their organisation. Editing that wording requires a new check before publication. `private.provider_profile_views` records one entry per viewer and organisation. The editor receives only an aggregate count.
+
+Browsing is independent of enrolment. A signed-in parent or pupil can see published profiles and anonymised parent reviews. A pupil cannot request a place. A parent must have consent for the selected pupil, and that pupil must have no open enrolment or active assignment. Repeating the same pending request returns its existing ID. The same identity and history continue through acceptance and departure.
