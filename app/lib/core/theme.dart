@@ -99,9 +99,38 @@ const MadrasaColors night = (
   callForeground: Color(0xffede6d6),
 );
 
+const MadrasaColors taallamBeige = (
+  paper: Color(0xfff5e6c8),
+  surface: Color(0xfffff7e8),
+  surface2: Color(0xffeedcbb),
+  line: Color(0xffcdba96),
+  ink: Color(0xff35271c),
+  ink2: Color(0xff59442d),
+  ink3: Color(0xff705b42),
+  accent: Color(0xff973f01),
+  accentSoft: Color(0xfff2d9b6),
+  onAccent: Color(0xfffff8eb),
+  second: Color(0xff765b24),
+  secondSoft: Color(0xffede1b8),
+  mark: Color(0xff983c36),
+  quranPage: Color(0xfffff9ed),
+  callBackground: Color(0xff38271b),
+  callForeground: Color(0xfffff7e8),
+);
+
+class _Palette extends ThemeExtension<_Palette> {
+  const _Palette(this.colors);
+  final MadrasaColors colors;
+  @override
+  _Palette copyWith({MadrasaColors? colors}) => _Palette(colors ?? this.colors);
+  @override
+  _Palette lerp(_Palette? other, double t) => t < .5 ? this : other ?? this;
+}
+
 extension ManuscriptAppearance on BuildContext {
   MadrasaColors get colors =>
-      Theme.of(this).brightness == Brightness.dark ? night : manuscript;
+      Theme.of(this).extension<_Palette>()?.colors ??
+      (Theme.of(this).brightness == Brightness.dark ? night : manuscript);
 }
 
 class _ScreenTransition extends PageTransitionsBuilder {
@@ -134,8 +163,15 @@ class _ScreenTransition extends PageTransitionsBuilder {
   }
 }
 
-ThemeData madrasaTheme([Brightness brightness = Brightness.light]) {
-  final c = brightness == Brightness.dark ? night : manuscript;
+ThemeData madrasaTheme([
+  Brightness brightness = Brightness.light,
+  bool beige = false,
+]) {
+  final c = brightness == Brightness.dark
+      ? night
+      : beige
+      ? taallamBeige
+      : manuscript;
   final scheme =
       ColorScheme.fromSeed(
         seedColor: c.accent,
@@ -161,6 +197,7 @@ ThemeData madrasaTheme([Brightness brightness = Brightness.light]) {
         surfaceTint: Colors.transparent,
       );
   final base = ThemeData(
+    extensions: [_Palette(c)],
     colorScheme: scheme,
     useMaterial3: true,
     fontFamily: MadrasaType.family,

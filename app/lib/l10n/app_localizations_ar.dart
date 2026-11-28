@@ -9,6 +9,15 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get appearanceTitle => 'المظهر';
+
+  @override
+  String get appearanceOriginal => 'الأصلي · ألوان النظام';
+
+  @override
+  String get appearanceBeige => 'بيج تعلّم';
+
+  @override
   String get callLeaveQuestion => 'هل تريد مغادرة الدرس؟';
 
   @override

@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../l10n/app_localizations.dart';
 import '../../quran/reader_screen.dart';
 import '../theme.dart';
+import '../appearance.dart';
 import 'session_stub.dart' if (dart.library.io) 'session_io.dart';
 export 'session_stub.dart'
     if (dart.library.io) 'session_io.dart'
@@ -128,99 +129,103 @@ class _NativeDemoGateState extends State<NativeDemoGate> {
   @override
   Widget build(BuildContext context) =>
       application ??
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: madrasaTheme(),
-        darkTheme: madrasaTheme(Brightness.dark),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Builder(
-          builder: (c) {
-            final l = AppLocalizations.of(c)!;
-            return Scaffold(
-              body: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(24),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 360),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          invited ? l.demoChooseAccount : l.title,
-                          style: Theme.of(c).textTheme.displaySmall,
-                        ),
-                        const SizedBox(height: 16),
-                        if (invited) ...[
-                          for (final item in [
-                            ('teacher', l.teacher, LucideIcons.graduationCap),
-                            ('student', l.student, LucideIcons.bookOpen),
-                            ('parent', l.parent, LucideIcons.usersRound),
-                          ])
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: OutlinedButton(
-                                onPressed: busy
-                                    ? null
-                                    : () => openRole(item.$1),
-                                style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size.fromHeight(64),
-                                  backgroundColor: c.colors.surface,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(item.$3),
-                                    const SizedBox(width: 16),
-                                    Expanded(child: Text(item.$2)),
-                                    if (openingRole == item.$1)
-                                      const SizedBox.square(
-                                        dimension: 20,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    else
-                                      const Icon(LucideIcons.arrowRightDir),
-                                  ],
+      ValueListenableBuilder<bool>(
+        valueListenable: beigeAppearance,
+        builder: (_, beige, _) => MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: madrasaTheme(Brightness.light, beige),
+          themeMode: beige ? ThemeMode.light : ThemeMode.system,
+          darkTheme: madrasaTheme(Brightness.dark),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (c) {
+              final l = AppLocalizations.of(c)!;
+              return Scaffold(
+                body: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 360),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            invited ? l.demoChooseAccount : l.title,
+                            style: Theme.of(c).textTheme.displaySmall,
+                          ),
+                          const SizedBox(height: 16),
+                          if (invited) ...[
+                            for (final item in [
+                              ('teacher', l.teacher, LucideIcons.graduationCap),
+                              ('student', l.student, LucideIcons.bookOpen),
+                              ('parent', l.parent, LucideIcons.usersRound),
+                            ])
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: OutlinedButton(
+                                  onPressed: busy
+                                      ? null
+                                      : () => openRole(item.$1),
+                                  style: OutlinedButton.styleFrom(
+                                    minimumSize: const Size.fromHeight(64),
+                                    backgroundColor: c.colors.surface,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(item.$3),
+                                      const SizedBox(width: 16),
+                                      Expanded(child: Text(item.$2)),
+                                      if (openingRole == item.$1)
+                                        const SizedBox.square(
+                                          dimension: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      else
+                                        const Icon(LucideIcons.arrowRightDir),
+                                    ],
+                                  ),
                                 ),
                               ),
+                            if (error) Text(l.demoRoleError),
+                          ] else ...[
+                            Text(l.demoInvitation),
+                            const SizedBox(height: 16),
+                            TextField(
+                              controller: code,
+                              obscureText: true,
+                              decoration: InputDecoration(
+                                labelText: l.inviteCode,
+                              ),
+                              onSubmitted: (_) => enter(),
                             ),
-                          if (error) Text(l.demoRoleError),
-                        ] else ...[
-                          Text(l.demoInvitation),
-                          const SizedBox(height: 16),
-                          TextField(
-                            controller: code,
-                            obscureText: true,
-                            decoration: InputDecoration(
-                              labelText: l.inviteCode,
+                            if (error) Text(l.demoInviteError),
+                            const SizedBox(height: 16),
+                            FilledButton(
+                              onPressed: busy ? null : enter,
+                              child: Text(l.continueAction),
                             ),
-                            onSubmitted: (_) => enter(),
-                          ),
-                          if (error) Text(l.demoInviteError),
-                          const SizedBox(height: 16),
-                          FilledButton(
-                            onPressed: busy ? null : enter,
-                            child: Text(l.continueAction),
+                          ],
+                          TextButton.icon(
+                            onPressed: () => Navigator.of(c).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const ReaderScreen(),
+                              ),
+                            ),
+                            icon: const Icon(LucideIcons.bookOpen),
+                            label: Text(l.readOnly),
                           ),
                         ],
-                        TextButton.icon(
-                          onPressed: () => Navigator.of(c).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const ReaderScreen(),
-                            ),
-                          ),
-                          icon: const Icon(LucideIcons.bookOpen),
-                          label: Text(l.readOnly),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       );
 }

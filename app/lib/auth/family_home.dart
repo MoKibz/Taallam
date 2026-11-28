@@ -1,3 +1,4 @@
+import '../core/appearance.dart';
 import '../core/side_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -90,12 +91,15 @@ class _FamilyHomeState extends State<FamilyHome> {
           MoreItem('directory', LucideIcons.search, l.findMadrasa),
           MoreItem('invite', LucideIcons.mail, l.acceptInvite),
         ],
+        MoreItem('appearance', LucideIcons.swatchBook, l.appearanceTitle),
         MoreItem('signout', LucideIcons.logOut, l.signOut),
       ],
     );
     if (!mounted || selection == null) return;
     try {
       switch (selection) {
+        case 'appearance':
+          await chooseAppearance(context);
         case 'reader':
           await openReading(
             context,

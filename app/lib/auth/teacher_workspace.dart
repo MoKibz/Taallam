@@ -1,3 +1,4 @@
+import '../core/appearance.dart';
 import '../core/side_notice.dart';
 import 'dart:async';
 
@@ -435,11 +436,14 @@ class _TeacherState extends State<TeacherWorkspace>
         MoreItem('departures', LucideIcons.doorOpen, l.leaveQueue),
         MoreItem('reader', LucideIcons.bookOpen, l.reader),
         MoreItem('picture', LucideIcons.image, l.choosePicture),
+        MoreItem('appearance', LucideIcons.swatchBook, l.appearanceTitle),
         MoreItem('signout', LucideIcons.logOut, l.signOut),
       ],
     );
     if (!mounted || choice == null) return;
     switch (choice) {
+      case 'appearance':
+        await chooseAppearance(context);
       case 'joinRequests':
         await open(const DirectoryScreen(role: UserRole.teacher));
       case 'departures':

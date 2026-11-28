@@ -97,6 +97,24 @@ abstract class AppLocalizations {
     Locale('ur')
   ];
 
+  /// No description provided for @appearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearanceTitle;
+
+  /// No description provided for @appearanceOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original · system colours'**
+  String get appearanceOriginal;
+
+  /// No description provided for @appearanceBeige.
+  ///
+  /// In en, this message translates to:
+  /// **'Taallam beige'**
+  String get appearanceBeige;
+
   /// No description provided for @callLeaveQuestion.
   ///
   /// In en, this message translates to:

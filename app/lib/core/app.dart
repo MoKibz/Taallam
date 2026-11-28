@@ -1,5 +1,6 @@
 import 'invitation/native_gate.dart';
 import 'local_ui_review.dart';
+import 'appearance.dart';
 import 'review_broadcast_stub.dart'
     if (dart.library.js_interop) 'review_broadcast_web.dart';
 import 'package:flutter/foundation.dart';
@@ -16,6 +17,7 @@ import 'theme.dart';
 
 Future<void> launchMadrasa({required bool family, String? demoTicket}) async {
   final launchBinding = WidgetsFlutterBinding.ensureInitialized();
+  await loadAppearance();
   // The demo account chooser mounts its own Navigator before the real router.
   // Capture the inbound link before that temporary navigator resets the URL.
   var pendingInvite = initialInvitationRoute(
@@ -64,20 +66,24 @@ Future<void> launchMadrasa({required bool family, String? demoTicket}) async {
       router.go(initialRoute);
     }
     return ProviderScope(
-      child: MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        theme: madrasaTheme(),
-        darkTheme: madrasaTheme(Brightness.dark),
-        routerConfig: router,
-        builder: (context, child) => family
-            ? ParentLock(
-                freshlyAuthenticatedUser: freshlyAuthenticatedUser,
-                child: child!,
-              )
-            : TeacherLessonHost(child: child!),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        onGenerateTitle: (c) => AppLocalizations.of(c)!.title,
+      child: ValueListenableBuilder<bool>(
+        valueListenable: beigeAppearance,
+        builder: (_, beige, _) => MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          theme: madrasaTheme(Brightness.light, beige),
+          themeMode: beige ? ThemeMode.light : ThemeMode.system,
+          darkTheme: madrasaTheme(Brightness.dark),
+          routerConfig: router,
+          builder: (context, child) => family
+              ? ParentLock(
+                  freshlyAuthenticatedUser: freshlyAuthenticatedUser,
+                  child: child!,
+                )
+              : TeacherLessonHost(child: child!),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          onGenerateTitle: (c) => AppLocalizations.of(c)!.title,
+        ),
       ),
     );
   }
