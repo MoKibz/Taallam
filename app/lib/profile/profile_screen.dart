@@ -10,6 +10,8 @@ import '../core/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../quran/quran_page.dart';
+import '../quran/reader_screen.dart';
+import '../quran/reading_preference.dart';
 import '../quran/references.dart';
 import 'profile_labels.dart';
 import 'record_word.dart';
@@ -122,7 +124,8 @@ class _ProfileState extends State<ProfileScreen> {
                     onPressed: () => Navigator.push(
                       context,
                       MaterialPageRoute<void>(
-                        builder: (_) => HifzToday(student: student),
+                        builder: (_) =>
+                            HifzToday(student: student, family: false),
                       ),
                     ),
                   ),
@@ -567,17 +570,32 @@ class _ProfileState extends State<ProfileScreen> {
     try {
       await QuranData.load();
       if (!mounted) return;
-      final page = word == null
-          ? 1
-          : QuranData.pageOf(word, widget.student.mushafLayout);
+      final student = widget.student;
+      final layout = await preferredReadingEdition(
+        student.id,
+        student.mushafLayout,
+      );
+      if (!mounted) return;
+      final page = word == null ? 1 : QuranData.pageOf(word, layout);
       await Navigator.push(
         context,
         MaterialPageRoute<void>(
           builder: (_) => ReadingTimer(
-            child: _MarksPage(
-              initialPage: page > 0 ? page : 1,
-              layout: widget.student.mushafLayout,
-              marks: {
+            child: ReaderScreen(
+              title: l.markHistory,
+              showPagePicker: true,
+              page: page > 0 ? page : 1,
+              wordId: word,
+              initialVerse: word?.split(':').take(2).join(':'),
+              layout: layout,
+              onLayoutChanged:
+                  widget.role == UserRole.student ||
+                      widget.role == UserRole.parent
+                  ? (next) => saveReadingEdition(student.id, next)
+                  : null,
+              highlights: {
+                ?word: WordHighlight.start,
+                ?endWord: WordHighlight.end,
                 for (final mark in data.marks)
                   mark.wordId:
                       widget.role != UserRole.student &&
@@ -585,8 +603,6 @@ class _ProfileState extends State<ProfileScreen> {
                       ? WordHighlight.repeated
                       : WordHighlight.mistake,
               },
-              from: word,
-              to: endWord,
             ),
           ),
         ),
@@ -743,62 +759,6 @@ class _ItemDialogState extends State<_ItemDialog> {
           child: Text(l.saveItem),
         ),
       ],
-    );
-  }
-}
-
-class _MarksPage extends StatefulWidget {
-  const _MarksPage({
-    required this.initialPage,
-    required this.layout,
-    required this.marks,
-    this.from,
-    this.to,
-  });
-  final int initialPage;
-  final MushafLayout layout;
-  final Map<String, WordHighlight> marks;
-  final String? from, to;
-  @override
-  State<_MarksPage> createState() => _MarksPageState();
-}
-
-class _MarksPageState extends State<_MarksPage> {
-  late int page = widget.initialPage;
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final pages = {...QuranData.availablePages, page}.toList()..sort();
-    return Scaffold(
-      appBar: AppBar(title: Text(l.markHistory)),
-      body: SafeArea(
-        child: Column(
-          children: [
-            DropdownButton<int>(
-              value: page,
-              items: [
-                for (final p in pages)
-                  DropdownMenuItem(value: p, child: Text(l.pageNumber(p))),
-              ],
-              onChanged: (next) {
-                if (next != null) setState(() => page = next);
-              },
-            ),
-            Expanded(
-              child: QuranPage(
-                page: page,
-                layout: widget.layout,
-                highlights: {
-                  if (widget.from != null) widget.from!: WordHighlight.start,
-                  if (widget.to != null) widget.to!: WordHighlight.end,
-                  ...widget.marks,
-                },
-                highlightedVerse: widget.from?.split(':').take(2).join(':'),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

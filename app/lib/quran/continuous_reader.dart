@@ -20,12 +20,14 @@ class ContinuousQuranPages extends StatefulWidget {
     required this.onZoomChanged,
     this.wordId,
     this.highlightedVerse,
+    this.highlights = const {},
   });
   final List<int> pages;
   final int initialPage;
   final MushafLayout layout;
   final bool fitWidth;
   final String? wordId, highlightedVerse;
+  final Map<String, WordHighlight> highlights;
   final ValueChanged<int> onPageChanged;
   final ValueChanged<bool> onZoomChanged;
 
@@ -34,8 +36,7 @@ class ContinuousQuranPages extends StatefulWidget {
 }
 
 class ContinuousQuranPagesState extends State<ContinuousQuranPages> {
-  // All pages in the bundled Madani edition share this source viewBox.
-  static const _ratio = 345 / 550;
+  double get _ratio => QuranData.pageAspectRatio(_current, widget.layout);
   ScrollController? _scroll;
   late int _current = widget.initialPage;
   Size _viewport = Size.zero;
@@ -44,11 +45,10 @@ class ContinuousQuranPagesState extends State<ContinuousQuranPages> {
   bool _offsetScheduled = false;
   final _touches = <int, Offset>{};
   Offset? _swipeOrigin;
-  Duration _touchStart = Duration.zero;
   double _pinchDistance = 0, _startScale = 1, _startPixels = 0, _startPan = 0;
   Offset _focal = Offset.zero;
   Offset _padPan = Offset.zero;
-  bool _pinched = false;
+  bool _pinched = false, _selecting = false;
   double _wheelDelta = 0;
   Timer? _wheelReset;
   bool _turned = false;
@@ -158,8 +158,8 @@ class ContinuousQuranPagesState extends State<ContinuousQuranPages> {
     _touches[event.pointer] = event.localPosition;
     if (_touches.length == 1) {
       _swipeOrigin = event.localPosition;
-      _touchStart = event.timeStamp;
       _pinched = false;
+      _selecting = false;
     } else if (_touches.length == 2) {
       final a = _touches.values.first, b = _touches.values.last;
       _pinched = true;
@@ -176,7 +176,7 @@ class ContinuousQuranPagesState extends State<ContinuousQuranPages> {
     if (_touches.length == 2 && _pinchDistance > 0) {
       final a = _touches.values.first, b = _touches.values.last;
       _zoom(_startScale * (a - b).distance / _pinchDistance, (a + b) / 2);
-    } else if (!_pinched && _scale > 1.01) {
+    } else if (!_pinched && !_selecting && _scale > 1.01) {
       _horizontalPan(event.localDelta.dx);
     }
   }
@@ -185,7 +185,11 @@ class ContinuousQuranPagesState extends State<ContinuousQuranPages> {
     if (_touches.remove(id) == null) return;
     if (_touches.isNotEmpty) return;
     final origin = _swipeOrigin;
-    if (!_pinched && origin != null && end != null && _scale <= 1.01) {
+    if (!_pinched &&
+        !_selecting &&
+        origin != null &&
+        end != null &&
+        _scale <= 1.01) {
       final delta = end - origin;
       if (delta.dx.abs() > 60 && delta.dx.abs() > delta.dy.abs() * 1.5) {
         _turn(delta.dx);
@@ -237,12 +241,7 @@ class ContinuousQuranPagesState extends State<ContinuousQuranPages> {
         key: const ValueKey('continuous-quran-scroll'),
         onPointerDown: _down,
         onPointerMove: _move,
-        onPointerUp: (e) => _release(
-          e.pointer,
-          e.timeStamp - _touchStart < kLongPressTimeout
-              ? e.localPosition
-              : null,
-        ),
+        onPointerUp: (e) => _release(e.pointer, e.localPosition),
         onPointerCancel: (e) => _release(e.pointer, null),
         onPointerSignal: _signal,
         onPointerPanZoomStart: (e) {
@@ -253,8 +252,9 @@ class ContinuousQuranPagesState extends State<ContinuousQuranPages> {
           _padPan = e.localPan;
           if (e.scale != 1) {
             _zoom(_startScale * e.scale, e.localPosition + e.localPan);
-          } else if (_scale > 1.01)
+          } else if (_scale > 1.01) {
             _horizontalPan(e.localPanDelta.dx);
+          }
         },
         onPointerPanZoomEnd: (e) {
           if (_scale <= 1.01 &&
@@ -279,10 +279,14 @@ class ContinuousQuranPagesState extends State<ContinuousQuranPages> {
               key: ValueKey(widget.pages[i]),
               page: widget.pages[i],
               layout: widget.layout,
+              onRangeGestureStarted: () => _selecting = true,
               readerArtWidth: _baseWidth * _scale,
               readerPanX: _panX,
               highlightedVerse: widget.highlightedVerse,
-              highlights: {?widget.wordId: WordHighlight.start},
+              highlights: {
+                ?widget.wordId: WordHighlight.start,
+                ...widget.highlights,
+              },
             ),
           ),
         ),
