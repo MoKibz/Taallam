@@ -70,9 +70,12 @@ select pg_temp.check_access(pg_temp.write_denied($cmd$
   update public.marks set type = 'stop' where id = pg_temp.demo_id(501)
 $cmd$), 'guardian cannot change a mark');
 
--- Change the fixture as the migration owner, then test each real role's visibility.
+-- The guardian requests departure and the responsible teacher confirms it
+-- before this cross-organisation transfer.
+select public.request_enrolment_leave(pg_temp.demo_id(201));
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000102","role":"authenticated"}';
+select public.confirm_enrolment_leave((select id from public.enrolments where student_id=pg_temp.demo_id(201) and status='leave_requested'));
 reset role;
-update public.assignments set ended_at = now() where id = pg_temp.demo_id(301);
 insert into public.assignments (student_id, teacher_id, org_id, started_at)
 values (pg_temp.demo_id(201), pg_temp.demo_id(104), pg_temp.demo_id(2), now());
 
