@@ -1,3 +1,62 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Madrasa Platform</title>
-<style>html{color-scheme:light}body{background:#faf8f1;color:#182d25;max-width:38rem;margin:10vh auto;padding:0 1.5rem;font:1.1rem/1.5 system-ui,sans-serif}h1{font:3rem/1.1 Georgia,serif}a{display:block;background:#235940;color:white;border-radius:.5rem;padding:.9rem 1.2rem;text-decoration:none;min-height:1.5rem;margin:1.6rem 0 .5rem;}p{margin:.4rem 0}</style>
-<main><h1>Madrasa Platform</h1><p>Choose an app and sign in with the fictional account supplied by your demo host.</p><a href="/app/?view=teacher">Teacher and madrasa app</a><p>Start a lesson, mark a word and review a parent update.</p><a href="/app/?view=family">Family app</a><p>Join a lesson as a pupil or see updates as a parent.</p></main></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Choose a demo account · Madrasa</title>
+  <style>
+    :root { color-scheme:light; background:#f5f2ec; color:#1c2233; font:1rem/1.55 system-ui,sans-serif }
+    main { max-width:31rem; margin:clamp(3rem,12vh,8rem) auto; padding:0 1.2rem }
+    h1 { font:normal clamp(2.3rem,8vw,3.3rem)/1.1 Georgia,serif; margin:0 }
+    p { margin:.8rem 0 1.5rem }
+    button { display:block; width:100%; text-align:left; font:600 1.2rem system-ui,sans-serif; padding:1rem 1.25rem; margin:.6rem 0; border:1px solid #bbb8ae; border-radius:.75rem; background:#fffdf8; color:inherit; cursor:pointer }
+    button:hover,button:focus-visible { background:#e3ebdf; border-color:#376444 }
+    button:disabled { cursor:wait }
+    button::after { content:"→"; float:right; color:#376444 }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Choose a demo account</h1>
+    <p>Open a fictional account to explore Madrasa.</p>
+    <div id="roles">
+      <button type="button" data-role="teacher">Teacher</button>
+      <button type="button" data-role="student">Student</button>
+      <button type="button" data-role="parent">Parent</button>
+    </div>
+    <p role="status" id="status"></p>
+  </main>
+  <script>
+    const buttons = document.querySelectorAll('[data-role]');
+    const status = document.getElementById('status');
+    async function openAccount(button) {
+      const role = button.dataset.role;
+      buttons.forEach(item => item.disabled = true);
+      status.textContent = 'Opening the ' + role + ' account…';
+      try {
+        const response = await fetch('/invite', {
+          method: 'POST',
+          body: new URLSearchParams({demo_role: role})
+        });
+        if (response.status === 401) {
+          location.assign('/invite');
+          return;
+        }
+        if (!response.ok) throw new Error();
+        const {refresh_token} = await response.json();
+        if (typeof refresh_token !== 'string' || !refresh_token) throw new Error();
+        sessionStorage.setItem('madrasa-demo-ticket', refresh_token);
+        location.assign('/app/?view=' + (role === 'teacher' ? 'teacher' : 'family'));
+      } catch {
+        status.textContent = 'Couldn’t open this account. Please try again.';
+        buttons.forEach(item => item.disabled = false);
+      }
+    }
+    buttons.forEach(button => button.addEventListener('click', () => openAccount(button)));
+    window.addEventListener('pageshow', () => {
+      buttons.forEach(button => button.disabled = false);
+      status.textContent = '';
+    });
+  </script>
+</body>
+</html>
