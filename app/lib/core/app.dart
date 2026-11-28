@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
 import '../auth/parent_lock.dart';
+import '../lesson/teacher_lesson_host.dart';
 import 'theme.dart';
 
 Future<void> launchMadrasa({required bool family}) async {
@@ -32,8 +33,9 @@ Future<void> launchMadrasa({required bool family}) async {
         theme: madrasaTheme(),
         darkTheme: madrasaTheme(Brightness.dark),
         routerConfig: router,
-        builder: (context, child) =>
-            family ? ParentLock(child: child!) : child!,
+        builder: (context, child) => family
+            ? ParentLock(child: child!)
+            : TeacherLessonHost(child: child!),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         onGenerateTitle: (c) => AppLocalizations.of(c)!.title,

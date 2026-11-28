@@ -8,6 +8,9 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../quran/quran_data.dart';
 import 'lesson_screen.dart';
+import 'teacher_lesson_host.dart';
+import '../core/avatars.dart';
+import '../core/theme.dart';
 
 class LessonLauncher extends StatefulWidget {
   const LessonLauncher({super.key, required this.student});
@@ -21,116 +24,8 @@ class _LessonLauncherState extends State<LessonLauncher> {
   Future<void> start(bool online) async {
     if (busy) return;
     setState(() => busy = true);
-    final l = AppLocalizations.of(context)!;
     try {
-      final client = Supabase.instance.client;
-      final teacher = client.auth.currentUser!.id;
-      final pupil = widget.student;
-      final mode = online ? 'online' : 'in_person';
-      Future<String?> activeLesson() async {
-        final rows = await client
-            .from('sessions')
-            .select('id')
-            .eq('student_id', pupil.id)
-            .eq('teacher_id', teacher)
-            .eq('mode', mode)
-            .isFilter('ended_at', null)
-            .order('started_at', ascending: false)
-            .limit(1);
-        return rows.firstOrNull?['id'] as String?;
-      }
-
-      final active = await activeLesson();
-      String id;
-      if (active != null) {
-        id = active;
-      } else {
-        var track = pupil.track == StudentTrack.hifz ? 'hifz' : 'reading';
-        if (pupil.track == StudentTrack.both) {
-          if (!mounted) return;
-          final selection = await showDialog<String>(
-            context: context,
-            builder: (c) => SimpleDialog(
-              title: Text(l.lessonPickTrack),
-              children: [
-                SimpleDialogOption(
-                  onPressed: () => Navigator.pop(c, 'reading'),
-                  child: Text(l.reading),
-                ),
-                SimpleDialogOption(
-                  onPressed: () => Navigator.pop(c, 'hifz'),
-                  child: Text(l.hifz),
-                ),
-              ],
-            ),
-          );
-          if (selection == null) return;
-          track = selection;
-        }
-        final assignment = await client
-            .from('assignments')
-            .select('org_id')
-            .eq('student_id', pupil.id)
-            .eq('teacher_id', teacher)
-            .isFilter('ended_at', null)
-            .single();
-        final tasks = await client
-            .from('tasks')
-            .select('kind,from_word,to_word')
-            .eq('student_id', pupil.id)
-            .eq('status', 'set')
-            .order('due_date')
-            .order('created_at');
-        final relevant = tasks.where(
-          (t) =>
-              track == 'hifz' ? t['kind'] != 'reading' : t['kind'] == 'reading',
-        );
-        final task =
-            relevant.where((t) => t['kind'] == 'sabak').firstOrNull ??
-            relevant.firstOrNull;
-        await QuranData.load();
-        final start = task?['from_word'] as String?;
-        final foundPage = start == null
-            ? 0
-            : QuranData.pageOf(start, pupil.mushafLayout);
-        try {
-          final row = await client
-              .from('sessions')
-              .insert({
-                'student_id': pupil.id,
-                'teacher_id': teacher,
-                'org_id': assignment['org_id'],
-                'mode': mode,
-                'track': track,
-                'attendance': online ? null : 'present',
-                'from_word': start,
-                'to_word': task?['to_word'],
-                'current_page': foundPage == 0 ? 1 : foundPage,
-              })
-              .select('id')
-              .single();
-          id = row['id'] as String;
-        } on PostgrestException catch (error) {
-          if (error.code != '23505') rethrow;
-          final winner = await activeLesson();
-          if (winner == null) rethrow;
-          id = winner;
-        }
-      }
-      if (mounted) {
-        await Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => LessonScreen(sessionId: id, role: UserRole.teacher),
-          ),
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.lessonJoinError)));
-      }
+      await startTeacherLesson(context, widget.student, online: online);
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -155,6 +50,141 @@ class _LessonLauncherState extends State<LessonLauncher> {
         ),
       ],
     );
+  }
+}
+
+Future<void> startTeacherLesson(
+  BuildContext context,
+  Student pupil, {
+  required bool online,
+}) async {
+  final host = TeacherLessonHost.of(context);
+  if (host?.restore() == true || host?.launching == true) return;
+  if (host != null) host.launching = true;
+  final l = AppLocalizations.of(context)!;
+  try {
+    final client = Supabase.instance.client;
+    final teacher = client.auth.currentUser!.id;
+    final mode = online ? 'online' : 'in_person';
+    Future<String?> activeLesson() async {
+      final rows = await client
+          .from('sessions')
+          .select('id')
+          .eq('teacher_id', teacher)
+          .isFilter('ended_at', null)
+          .order('started_at', ascending: false)
+          .limit(1);
+      return rows.firstOrNull?['id'] as String?;
+    }
+
+    final active = await activeLesson();
+    String id;
+    if (active != null) {
+      id = active;
+    } else {
+      var track = pupil.track == StudentTrack.hifz ? 'hifz' : 'reading';
+      if (pupil.track == StudentTrack.both) {
+        if (!context.mounted) return;
+        final selection = await showDialog<String>(
+          context: context,
+          builder: (c) => SimpleDialog(
+            title: Text(l.lessonPickTrack),
+            children: [
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(c, 'reading'),
+                child: Text(l.reading),
+              ),
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(c, 'hifz'),
+                child: Text(l.hifz),
+              ),
+            ],
+          ),
+        );
+        if (selection == null) return;
+        track = selection;
+      }
+      final assignment = await client
+          .from('assignments')
+          .select('org_id')
+          .eq('student_id', pupil.id)
+          .eq('teacher_id', teacher)
+          .isFilter('ended_at', null)
+          .single();
+      final tasks = await client
+          .from('tasks')
+          .select('kind,from_word,to_word')
+          .eq('student_id', pupil.id)
+          .eq('status', 'set')
+          .order('due_date')
+          .order('created_at');
+      final relevant = tasks.where(
+        (t) =>
+            track == 'hifz' ? t['kind'] != 'reading' : t['kind'] == 'reading',
+      );
+      final task =
+          relevant.where((t) => t['kind'] == 'sabak').firstOrNull ??
+          relevant.firstOrNull;
+      await QuranData.load();
+      final start = task?['from_word'] as String?;
+      final foundPage = start == null
+          ? 0
+          : QuranData.pageOf(start, pupil.mushafLayout);
+      try {
+        final row = await client
+            .from('sessions')
+            .insert({
+              'student_id': pupil.id,
+              'teacher_id': teacher,
+              'org_id': assignment['org_id'],
+              'mode': mode,
+              'track': track,
+              'attendance': online ? null : 'present',
+              'from_word': start,
+              'to_word': task?['to_word'],
+              'current_page': foundPage == 0 ? 1 : foundPage,
+            })
+            .select('id')
+            .single();
+        id = row['id'] as String;
+      } on PostgrestException catch (error) {
+        if (error.code != '23505') rethrow;
+        final winner = await activeLesson();
+        if (winner == null) rethrow;
+        id = winner;
+      }
+    }
+    if (host != null && host.mounted) {
+      final session = LessonSession.fromJson(
+        await client.from('sessions').select().eq('id', id).single(),
+      );
+      if (session.endedAt != null) return;
+      final activePupil = session.studentId == pupil.id
+          ? pupil
+          : Student.fromJson(
+              await client
+                  .from('students')
+                  .select()
+                  .eq('id', session.studentId)
+                  .single(),
+            );
+      if (host.mounted) host.show(session, activePupil);
+    } else if (context.mounted) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => LessonScreen(sessionId: id, role: UserRole.teacher),
+        ),
+      );
+    }
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l.lessonJoinError)));
+    }
+  } finally {
+    if (host != null) host.launching = false;
   }
 }
 
@@ -225,7 +255,7 @@ class _IncomingState extends State<IncomingLessonBanner> {
     try {
       final row = await client
           .from('sessions')
-          .select('id,joined_at')
+          .select('id,joined_at,teacher_id')
           .eq('student_id', widget.studentId)
           .eq('mode', 'online')
           .isFilter('ended_at', null)
@@ -279,6 +309,7 @@ class _IncomingState extends State<IncomingLessonBanner> {
       );
     } finally {
       openId = null;
+      if (mounted) unawaited(refresh());
     }
   }
 
@@ -295,25 +326,13 @@ class _IncomingState extends State<IncomingLessonBanner> {
     if (!mounted || openId != null) {
       return;
     }
-    final l = AppLocalizations.of(context)!;
     await SystemSound.play(SystemSoundType.alert);
     if (!mounted || active?['id'] != id || active?['joined_at'] != null) return;
+    final pupil = widget.studentId;
+    final teacher = active!['teacher_id'] as String;
     final dialog = DialogRoute<bool>(
       context: context,
-      builder: (c) => AlertDialog(
-        icon: const Icon(Icons.phone_in_talk),
-        title: Text(l.lessonIncoming),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: Text(l.lessonCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(l.lessonAnswer),
-          ),
-        ],
-      ),
+      builder: (c) => _IncomingCall(studentId: pupil, teacherId: teacher),
     );
     ringing = dialog;
     final answered = await Navigator.of(
@@ -337,7 +356,13 @@ class _IncomingState extends State<IncomingLessonBanner> {
     }
     return ListTile(
       leading: const Icon(Icons.phone_in_talk),
-      title: Text(incoming ? l.lessonIncoming : l.lessonActive),
+      title: Text(
+        widget.role == UserRole.parent
+            ? l.lessonCallNow
+            : incoming
+            ? l.lessonIncoming
+            : l.lessonActive,
+      ),
       trailing: TextButton(
         onPressed: () => enter(id),
         child: Text(
@@ -346,6 +371,92 @@ class _IncomingState extends State<IncomingLessonBanner> {
               : incoming
               ? l.lessonAnswer
               : l.lessonRejoin,
+        ),
+      ),
+    );
+  }
+}
+
+Future<String?> lessonTeacherName(String student, String teacher) async {
+  final db = Supabase.instance.client;
+  final (assignments, contacts) = await (
+    db
+        .from('assignments')
+        .select('id')
+        .eq('student_id', student)
+        .eq('teacher_id', teacher)
+        .isFilter('ended_at', null)
+        .limit(1),
+    db.rpc<List<Map<String, dynamic>>>(
+      'student_contacts',
+      params: {'p_student': student},
+    ),
+  ).wait;
+  final assignment = assignments.firstOrNull?['id'];
+  return contacts
+          .where(
+            (r) => r['role'] == 'teacher' && r['assignment_id'] == assignment,
+          )
+          .firstOrNull?['full_name']
+      as String?;
+}
+
+class _IncomingCall extends StatefulWidget {
+  const _IncomingCall({required this.studentId, required this.teacherId});
+  final String studentId, teacherId;
+  @override
+  State<_IncomingCall> createState() => _IncomingCallState();
+}
+
+class _IncomingCallState extends State<_IncomingCall> {
+  late final name = lessonTeacherName(widget.studentId, widget.teacherId);
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return Dialog.fullscreen(
+      backgroundColor: context.colors.callBackground,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            children: [
+              const Spacer(),
+              FutureBuilder(
+                future: name,
+                builder: (c, s) => Column(
+                  children: [
+                    TeacherAvatar(name: s.data ?? l.teacher, size: 96),
+                    const SizedBox(height: 24),
+                    Text(
+                      s.data ?? l.teacher,
+                      style: Theme.of(c).textTheme.headlineLarge?.copyWith(
+                        color: context.colors.callForeground,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l.lessonIncoming,
+                      style: TextStyle(color: context.colors.callForeground),
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              FilledButton.icon(
+                onPressed: () => Navigator.pop(context, true),
+                icon: const Icon(Icons.call),
+                label: Text(l.lessonAnswer),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                style: TextButton.styleFrom(
+                  foregroundColor: context.colors.callForeground,
+                ),
+                child: Text(l.lessonNotNow),
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
         ),
       ),
     );

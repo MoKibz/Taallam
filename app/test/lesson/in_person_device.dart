@@ -1,3 +1,4 @@
+import 'package:madrasa_platform/quran/quran_page.dart';
 // Native integration check for the local resettable stack.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,12 +57,11 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tap(find.text('Start in-person lesson'));
-    await waitFor(find.text('In-person lesson'));
+    await tap(find.text('In person'));
+    await waitFor(find.byType(QuranPage));
     expect(find.byType(CallPanel), findsNothing);
     await tap(find.byKey(ValueKey('quran-word-${open.first['from_word']}')));
     await tap(find.text('Tajweed'));
-    await tap(find.text('Save mark'));
     final session = await db
         .from('sessions')
         .select('id')
@@ -76,7 +76,7 @@ void main() {
         .eq('session_id', id)
         .single();
     expect(mark, {'word_id': open.first['from_word'], 'type': 'tajweed'});
-    await tap(find.text('Wrap up'));
+    await tap(find.text('Finish'));
     final ungraded = find.byWidgetPredicate(
       (widget) =>
           widget is ChoiceChip &&
@@ -87,8 +87,8 @@ void main() {
     for (var i = 0; i < open.length; i++) {
       await tap(ungraded.first);
     }
-    await tap(find.text('End lesson'));
-    await waitFor(find.text('Start in-person lesson'));
+    await tap(find.text('Finish').last);
+    await waitFor(find.text('In person'));
     final ended = await db
         .from('sessions')
         .select('ended_at,attendance,joined_at')

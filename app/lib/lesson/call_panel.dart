@@ -5,7 +5,36 @@ import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../l10n/app_localizations.dart';
+import '../core/theme.dart';
+import '../core/avatars.dart';
 import '../models/models.dart';
+
+/// Commands act on the currently connected local participant. A parent can
+/// subscribe to media but is never given a publishing command.
+class LessonMediaControls extends ChangeNotifier {
+  _CallPanelState? _panel;
+  double get pupilVolume =>
+      _panel?.room?.remoteParticipants.values
+          .where((p) => p.metadata == 'student')
+          .firstOrNull
+          ?.audioLevel ??
+      0;
+  bool get canMute => _panel?.mayPublish == true;
+  bool get canUseCamera => canMute && _panel?.widget.role == UserRole.teacher;
+  bool get microphoneOn =>
+      _panel?.room?.localParticipant?.isMicrophoneEnabled() == true;
+  bool get cameraOn =>
+      _panel?.room?.localParticipant?.isCameraEnabled() == true;
+  Future<void> toggleMic() async {
+    if (canMute) await _panel!.toggle(camera: false);
+  }
+
+  Future<void> toggleCamera() async {
+    if (canUseCamera) await _panel!.toggle(camera: true);
+  }
+
+  void update() => notifyListeners();
+}
 
 class CallPanel extends StatefulWidget {
   @visibleForTesting
@@ -15,7 +44,13 @@ class CallPanel extends StatefulWidget {
     required this.session,
     required this.role,
     required this.refreshLesson,
+    required this.controls,
+    required this.teacherName,
+    this.wide = false,
   });
+  final String teacherName;
+  final bool wide;
+  final LessonMediaControls controls;
   final Future<bool> Function() refreshLesson;
   final LessonSession session;
   final UserRole role;
@@ -32,6 +67,7 @@ class _CallPanelState extends State<CallPanel> {
   @override
   void initState() {
     super.initState();
+    widget.controls._panel = this;
     unawaited(connect());
   }
 
@@ -106,12 +142,55 @@ class _CallPanelState extends State<CallPanel> {
       await release(bad);
       if (mounted) setState(() => failed = true);
     } finally {
-      if (mounted && generation == attempt) setState(() => connecting = false);
+      if (mounted && generation == attempt) {
+        connecting = false;
+        changed();
+      }
+    }
+  }
+
+  bool operating = false;
+  bool get mayPublish =>
+      !operating &&
+      !connecting &&
+      !failed &&
+      !roomEnded &&
+      widget.role != UserRole.parent &&
+      room?.connectionState == lk.ConnectionState.connected;
+  Future<void> toggle({required bool camera}) async {
+    final local = room?.localParticipant;
+    if (!mayPublish ||
+        local == null ||
+        (camera && widget.role != UserRole.teacher)) {
+      return;
+    }
+    operating = true;
+    changed();
+    try {
+      if (camera) {
+        await local.setCameraEnabled(!local.isCameraEnabled());
+      } else {
+        await local.setMicrophoneEnabled(!local.isMicrophoneEnabled());
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.lessonMediaError),
+          ),
+        );
+      }
+    } finally {
+      operating = false;
+      changed();
     }
   }
 
   void changed() {
-    if (mounted) setState(() {});
+    if (mounted) {
+      setState(() {});
+      widget.controls.update();
+    }
   }
 
   Future<void> release(lk.Room? value) async {
@@ -127,6 +206,7 @@ class _CallPanelState extends State<CallPanel> {
   @override
   void dispose() {
     generation++;
+    if (widget.controls._panel == this) widget.controls._panel = null;
     unawaited(release(room));
     super.dispose();
   }
@@ -154,28 +234,58 @@ class _CallPanelState extends State<CallPanel> {
         false;
     final waiting =
         widget.role == UserRole.teacher && widget.session.joinedAt == null;
-    return Row(
-      children: [
-        if (track is lk.VideoTrack)
-          SizedBox(width: 112, height: 84, child: lk.VideoTrackRenderer(track)),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                connecting
-                    ? l.lessonConnecting
-                    : waiting
-                    ? l.lessonWaiting
-                    : l.lessonConnected,
-              ),
-              if (parentHere && widget.role == UserRole.teacher)
-                Text(l.lessonParentHere),
-            ],
-          ),
+    final status = connecting
+        ? l.lessonConnecting
+        : room?.connectionState == lk.ConnectionState.reconnecting
+        ? l.lessonReconnecting
+        : waiting
+        ? l.lessonWaiting
+        : l.lessonConnected;
+    final tile = DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.colors.callBackground,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: SizedBox(
+          width: widget.wide ? double.infinity : 72,
+          height: widget.wide ? 150 : 48,
+          child: track is lk.VideoTrack
+              ? lk.VideoTrackRenderer(track)
+              : Center(
+                  child: TeacherAvatar(
+                    name: widget.teacherName,
+                    size: widget.wide ? 48 : 32,
+                  ),
+                ),
         ),
+      ),
+    );
+    final info = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(widget.teacherName, style: Theme.of(context).textTheme.titleSmall),
+        Text(status, style: Theme.of(context).textTheme.bodySmall),
+        if (parentHere)
+          Text(
+            l.lessonParentHere,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
       ],
     );
+    return widget.wide
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [tile, const SizedBox(height: 8), info],
+          )
+        : Row(
+            children: [
+              tile,
+              const SizedBox(width: 12),
+              Expanded(child: info),
+            ],
+          );
   }
 }
