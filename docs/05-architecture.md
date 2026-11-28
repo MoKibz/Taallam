@@ -149,3 +149,15 @@ LiveKit runs with automatic room creation disabled. After verifying the caller, 
 Child device-code redemption uses a service-only, 60-second reservation. The function creates or finds the pupil's Auth identity and prepares a sign-in link before atomically consuming the code. Failed attempts release the reservation; an abandoned reservation expires. A code remains one-use and its original ten-minute expiry still applies. A lost response after consumption may require the parent to issue a new code. Deploy the function and migration together; the old consume-first RPC is disabled by the migration. Public deployments also need a trusted-ingress request rate limit for the unauthenticated child-login endpoint.
 
 The reader requests online word meanings and English verse translations through the quran-page function. Only the printed page number is sent upstream. The locally licensed printed pages and word IDs remain the basis for marking. If an online page is incomplete or unavailable, its English verse panel uses the bundled translation. The hosted worker requires production QF_CLIENT_ID and QF_CLIENT_SECRET in its private environment. QF_SCOPE can override the granular content scopes for older clients. On an existing stack, add these variables to the functions service environment and recreate that service after installing the function. Never include them in Flutter build settings.
+
+### Family signup RPCs
+
+The family signup endpoints require an authenticated, confirmed email matching the invitation. A new adult account or an existing parent may use them. Teachers continue to create links through `invite_pupil`. No signup data is placed in the link.
+
+| RPC | Request and result |
+|---|---|
+| `family_signup_open(p_code text default null)` | A valid family code opens or resumes that account's draft. Omitting the code resumes the most recently edited unexpired draft, or returns `{"status":"none"}`. |
+| `family_signup_save(p_draft uuid, p_version integer, p_student_name text, p_guardian_name text, p_guardian_phone text, p_language text)` | Saves the full current form, including incomplete fields, and returns the new version. Blank fields clear the corresponding value. |
+| `family_signup_finish(p_draft uuid, p_version integer, p_consent boolean)` | Requires the latest version, both names, supported language and explicit consent. Atomically enrolls the family. Returns `{"status":"completed"}`. |
+
+A draft response contains `status: draft`, `draft_id`, `version`, `student_name`, the teacher's `track`, `guardian_name`, `guardian_phone` and `language`. The client saves final edits before finishing. A stale version raises `Draft changed; reopen it`. An unknown, expired, transferred or unauthorized invitation raises `Invitation unavailable`. The same verified account can reopen a successfully completed link or retry a completed draft and receives only the completion status. Legacy staff/family acceptance and transfer RPCs retain their existing signatures and single-use behavior.

@@ -215,3 +215,9 @@ An online session changing from an open lesson to an ended lesson inserts a dura
 ### scheduled_lessons
 
 A scheduled appointment is separate from a live session. It has `id`, `student_id`, `teacher_id`, `org_id`, `scheduled_at`, nullable `session_id` and `created_at`. Student access follows the same current assignment and family rules as other pupil records. When the assigned teacher starts an online lesson, the database links the earliest unlinked appointment for that teacher and pupil that is due today; otherwise the call proceeds normally. Creating an appointment does not start a call or ring the pupil. The current app does not yet offer appointment management or display.
+
+### Verified family signup drafts
+
+A teacher's existing family invitation identifies the proposed pupil and track. Opening it with the recipient's verified account creates a row in `private.family_signup_drafts`. The draft belongs to that account and invitation digest. It holds the editable pupil name, guardian name, optional phone, preferred language and edit version. Drafts create no guardian, consent or assignment. A guardian can resume their last unexpired draft without re-entering the link.
+
+Finishing updates the invited pupil in place and records the guardian profile, consent and assignment in one transaction. The optional phone is stored in `private.guardian_contacts`, keyed by the parent profile. Public profile and directory reads do not expose it. Consuming an invitation removes all its drafts. A completed family invitation keeps the verified account ID and opaque draft ID as a receipt; authorized replay returns only completion status. A transfer has no signup receipt. Invitations consumed before this migration still return the existing unavailable result.
