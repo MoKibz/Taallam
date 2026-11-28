@@ -63,20 +63,36 @@ class _UpdatesState extends State<_Updates> {
         if (mounted && outcome != null) refresh();
         return;
       }
-      final facts = await store.facts(widget.student, session);
+      final guardians = await store.guardianNames(widget.student.id);
       if (!mounted) return;
-      final approved = await Navigator.of(context).push<bool>(
+      final outcome = await Navigator.of(context).push<LessonUpdateOutcome>(
         MaterialPageRoute(
           builder: (context) => ReviewUpdate(
-            requestedLanguage: item.requestedLanguage,
-            facts: facts,
+            initialLanguage: item.message.contentOrigin == 'legacy_generated'
+                ? item.requestedLanguage
+                : item.message.language,
+            initialBody: item.message.contentOrigin == 'legacy_generated'
+                ? ''
+                : item.message.body,
+            initialSimple: item.message.contentOrigin == 'legacy_generated'
+                ? ''
+                : item.message.bodySimple ?? '',
+            pupilName: widget.student.fullName,
+            linkedGuardians: guardians,
+            onSaveDraft: (language, text) =>
+                store.saveLessonDraft(item.message.id, language, text),
             onApprove: (language, text) =>
                 store.send(item.message.id, language, text),
           ),
         ),
       );
-      if (mounted && approved == true) {
-        showSideNotice(context, AppLocalizations.of(context)!.familySent);
+      if (mounted && outcome != null) {
+        showSideNotice(
+          context,
+          outcome == LessonUpdateOutcome.sent
+              ? AppLocalizations.of(context)!.familySent
+              : TeacherActionStrings.of(context).saved,
+        );
         refresh();
       }
     } catch (_) {

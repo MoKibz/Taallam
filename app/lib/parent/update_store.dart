@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/models.dart';
-import '../quran/quran_data.dart';
 import 'update_templates.dart';
 
 class FamilyMessage {
@@ -63,35 +62,6 @@ class FamilyUpdateStore {
     );
   }
 
-  Future<UpdateFacts> facts(Student student, String sessionId) async {
-    final (row, marks, tasks, _) = await (
-      db
-          .from('sessions')
-          .select()
-          .eq('student_id', student.id)
-          .eq('id', sessionId)
-          .single(),
-      db
-          .from('marks')
-          .select()
-          .eq('student_id', student.id)
-          .eq('session_id', sessionId),
-      db
-          .from('tasks')
-          .select()
-          .eq('student_id', student.id)
-          .eq('set_in_session', sessionId)
-          .order('created_at'),
-      QuranData.load(),
-    ).wait;
-    return UpdateFacts(
-      student: student.fullName,
-      lesson: LessonSession.fromJson(row),
-      mistakes: marks.map((m) => MistakeMark.fromJson(m).type).toList(),
-      homework: tasks.map(StudentTask.fromJson).toList(),
-    );
-  }
-
   Future<void> saveManual(
     String id,
     String pupil,
@@ -117,6 +87,33 @@ class FamilyUpdateStore {
   Future<void> send(String messageId, String language, UpdateText text) async {
     await db.rpc(
       'send_parent_update',
+      params: {
+        'p_message': messageId,
+        'p_language': language,
+        'p_body': text.body,
+        'p_simple': text.simple,
+      },
+    );
+  }
+
+  Future<List<String>> guardianNames(String studentId) async {
+    final rows = await db.rpc<List<Map<String, dynamic>>>(
+      'student_contacts',
+      params: {'p_student': studentId},
+    );
+    return rows
+        .where((row) => row['role'] == 'parent')
+        .map((row) => row['full_name'] as String)
+        .toList(growable: false);
+  }
+
+  Future<void> saveLessonDraft(
+    String messageId,
+    String language,
+    UpdateText text,
+  ) async {
+    await db.rpc(
+      'save_parent_update_draft',
       params: {
         'p_message': messageId,
         'p_language': language,

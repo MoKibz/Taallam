@@ -12,12 +12,14 @@ class ManualParentUpdate extends StatefulWidget {
   const ManualParentUpdate({
     super.key,
     required this.pupils,
+    required this.guardianNamesByPupil,
     required this.save,
     required this.approve,
     this.existing,
     this.initialPupil,
   });
   final List<Student> pupils;
+  final Map<String, List<String>> guardianNamesByPupil;
   final Student? initialPupil;
   final ParentMessage? existing;
   final Future<void> Function(
@@ -41,11 +43,17 @@ class _ManualState extends State<ManualParentUpdate> {
       widget.initialPupil?.id ??
       (widget.pupils.length == 1 ? widget.pupils.first.id : null);
   bool busy = false, failed = false;
+  List<String> get guardians =>
+      widget.guardianNamesByPupil[student] ?? const [];
 
   Future<void> commit(bool send) async {
     final id = student, text = body.text.trim();
-    if (busy || id == null || text.isEmpty) return;
+    if (busy || id == null || (send && guardians.isEmpty) || text.isEmpty) {
+      return;
+    }
     final labels = TeacherActionStrings.of(context);
+    final pupil = widget.pupils.firstWhere((s) => s.id == id);
+    final audience = labels.audience(pupil.fullName, guardians);
     setState(() {
       busy = true;
       failed = false;
@@ -55,7 +63,7 @@ class _ManualState extends State<ManualParentUpdate> {
         final ok = await showDialog<bool>(
           context: context,
           builder: (d) => AlertDialog(
-            title: Text(widget.pupils.firstWhere((s) => s.id == id).fullName),
+            title: Text(audience),
             content: SingleChildScrollView(child: Text(text)),
             actions: [
               TextButton(
@@ -111,6 +119,21 @@ class _ManualState extends State<ManualParentUpdate> {
                   ? null
                   : (v) => setState(() => student = v),
             ),
+            if (student != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                labels.audience(
+                  widget.pupils.firstWhere((s) => s.id == student).fullName,
+                  guardians,
+                ),
+                style: Theme.of(c).textTheme.bodyMedium,
+              ),
+              if (guardians.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(labels.noRecipient),
+                ),
+            ],
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               initialValue: language,
@@ -138,6 +161,7 @@ class _ManualState extends State<ManualParentUpdate> {
               decoration: InputDecoration(labelText: labels.manual),
               onChanged: (_) => setState(() {}),
             ),
+            Text(labels.blankFeedback),
             Text(labels.privateDraft),
             if (failed) Text(l.failedAction),
             const SizedBox(height: 16),
@@ -146,7 +170,9 @@ class _ManualState extends State<ManualParentUpdate> {
               child: Text(labels.draft),
             ),
             OutlinedButton(
-              onPressed: enabled ? () => commit(true) : null,
+              onPressed: enabled && guardians.isNotEmpty
+                  ? () => commit(true)
+                  : null,
               child: Text(labels.preview),
             ),
           ],
@@ -162,19 +188,28 @@ Future<UpdateOutcome?> openManualUpdate(
   List<Student> pupils, {
   Student? initialPupil,
   ParentMessage? existing,
-}) => Navigator.push(
-  context,
-  MaterialPageRoute(
-    builder: (_) => ManualParentUpdate(
-      pupils: pupils,
-      initialPupil: initialPupil,
-      existing: existing,
-      save: store.saveManual,
-      approve: (id, lang, body) =>
-          store.send(id, lang, (body: body, simple: body)),
+}) async {
+  final targets = pupils.map((pupil) => pupil.id).toSet();
+  final navigator = Navigator.of(context);
+  if (existing != null) targets.add(existing.studentId);
+  final loaded = await Future.wait(
+    targets.map((id) async => MapEntry(id, await store.guardianNames(id))),
+  );
+  if (!context.mounted) return null;
+  return navigator.push(
+    MaterialPageRoute(
+      builder: (_) => ManualParentUpdate(
+        pupils: pupils,
+        guardianNamesByPupil: Map.fromEntries(loaded),
+        initialPupil: initialPupil,
+        existing: existing,
+        save: store.saveManual,
+        approve: (id, lang, body) =>
+            store.send(id, lang, (body: body, simple: body)),
+      ),
     ),
-  ),
-);
+  );
+}
 
 Future<bool> discardUpdate(
   BuildContext context,

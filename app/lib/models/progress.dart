@@ -70,6 +70,7 @@ final class ParentMessage {
       body = row['body'] as String,
       bodySimple = row['body_simple'] as String?,
       status = _enum(MessageStatus.values, row['status'] as String),
+      contentOrigin = row['content_origin'] as String? ?? 'teacher',
       approvedBy = row['approved_by'] as String?,
       sentAt = _optionalDate(row['sent_at'] as String?),
       createdAt = DateTime.parse(row['created_at'] as String);
@@ -81,6 +82,7 @@ final class ParentMessage {
   final String body;
   final String? bodySimple;
   final MessageStatus status;
+  final String contentOrigin;
   final String? approvedBy;
   final DateTime? sentAt;
   final DateTime createdAt;

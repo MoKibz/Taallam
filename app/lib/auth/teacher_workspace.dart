@@ -23,7 +23,6 @@ import '../l10n/teacher_action_strings.dart';
 import '../parent/leave_screen.dart';
 import '../parent/sent_update.dart';
 import '../parent/update_store.dart';
-import '../parent/update_templates.dart';
 import '../profile/profile_labels.dart';
 import '../profile/record_word.dart';
 import '../profile/profile_screen.dart';
@@ -535,20 +534,36 @@ class _TeacherState extends State<TeacherWorkspace>
     openingReview = true;
     final store = FamilyUpdateStore(db);
     try {
-      final facts = await store.facts(s, session);
+      final guardians = await store.guardianNames(s.id);
       if (!mounted) return;
-      final approved = await Navigator.of(context).push<bool>(
+      final outcome = await Navigator.of(context).push<LessonUpdateOutcome>(
         MaterialPageRoute(
           builder: (_) => ReviewUpdate(
-            requestedLanguage: item.requestedLanguage,
-            facts: facts,
+            initialLanguage: item.message.contentOrigin == 'legacy_generated'
+                ? item.requestedLanguage
+                : item.message.language,
+            initialBody: item.message.contentOrigin == 'legacy_generated'
+                ? ''
+                : item.message.body,
+            initialSimple: item.message.contentOrigin == 'legacy_generated'
+                ? ''
+                : item.message.bodySimple ?? '',
+            pupilName: s.fullName,
+            linkedGuardians: guardians,
+            onSaveDraft: (language, text) =>
+                store.saveLessonDraft(item.message.id, language, text),
             onApprove: (language, text) =>
                 store.send(item.message.id, language, text),
           ),
         ),
       );
-      if (approved == true && mounted) {
-        showSideNotice(context, l.familySent);
+      if (outcome != null && mounted) {
+        showSideNotice(
+          context,
+          outcome == LessonUpdateOutcome.sent
+              ? l.familySent
+              : TeacherActionStrings.of(context).saved,
+        );
         reload();
       }
     } catch (_) {

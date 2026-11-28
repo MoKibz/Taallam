@@ -154,6 +154,8 @@ Work set for a student: a reading range, or a hifz part.
 | language | text | |
 | body | text | The full version |
 | body_simple | text null | The simple-reading version |
+| author_id | uuid fk profiles | Teacher who owns this lesson draft and wrote its saved wording. |
+| content_origin | text | `teacher` or `legacy_generated`; recognised old templates stay stored but are hidden from the composer. |
 | status | text | `draft`, `approved`, `sent` |
 | approved_by | uuid null fk profiles | |
 | sent_at | timestamptz null | |
@@ -191,7 +193,7 @@ Write these as Postgres RLS policies. In plain words:
 
 - **Teacher:** can read and write a student's data only while they have an active assignment for that student.
 - **Admin:** can read everything for students with an active assignment in their organisation.
-- **Parent:** can read their own children's data (via `guardians`), and only `parent_messages` or `manual_parent_messages` with status `sent`. Cannot write marks, tasks or notes.
+- **Parent:** can read their own children's data (via `guardians`), and only `parent_messages` or `manual_parent_messages` with status `sent`. A newly linked consenting guardian can read sent history for that pupil. Cannot write marks, tasks or notes.
 - **Manual parent updates:** the authoring teacher can read their own drafts while assigned; an organisation admin can read records for assigned pupils; guardians can read sent rows only. Other teachers cannot read another teacher's manual drafts.
 - **Student:** can read their own profile, marks, tasks and sessions (needed for calls and practice). Can set `self_read_at` on their own tasks. Teacher notes, knowledge assessments and attendance edit logs are visible to authorised adults only.
 - Nobody outside these can read a student's data. Past teachers lose access when their assignment ends.
@@ -218,11 +220,13 @@ Sessions persist `current_page` (integer, initially 1), `text_hidden` (boolean, 
 
 Single-use invitations are held in private.invites. Store only token digests. A seven-day staff or family invite is bound to the recipient’s verified email. Accepting a family invite creates the guardian consent and teacher assignment together. A consenting parent can issue a ten-minute pupil device code. The child-login function redeems it once for the pupil’s own session.
 
-A teacher approves and sends a parent update through send_parent_update in one transaction. The family sees only sent rows. Private reading_clock and reading_days record a pupil’s foreground reader time, keyed by student_id. weekly_read_seconds returns the last seven calendar days to an authorised viewer. Opening a second reader replaces the active timer for that pupil.
+A teacher writes parent feedback in their own words. `end_lesson` creates a blank lesson-linked draft; it inserts no suggested prose. `save_parent_update_draft(p_message, p_language, p_body, p_simple)` saves teacher-authored wording without sending it. `send_parent_update` is the explicit approval and delivery action; it requires non-empty wording and at least one currently linked guardian with consent. The family sees only sent rows, and students cannot read either parent-message table. A simple-reading version is optional. Language confirmation applies when the teacher writes in Urdu or Arabic; no machine translation is generated.
+
+Private reading_clock and reading_days record a pupil’s foreground reader time, keyed by student_id. weekly_read_seconds returns the last seven calendar days to an authorised viewer. Opening a second reader replaces the active timer for that pupil.
 
 The security-invoker views repeated_words, repeated_types and needs_help derive practice and prioritisation. correct_attendance preserves each transition in attendance_edits. change_teacher closes the old assignment and opens the new one atomically. end_lesson locks the session, grades the tasks, writes the next work, saves the note and creates one message draft. A retry returns the completed session.
 
-parent_messages.requested_language records the first consenting guardian’s language for draft review. The language column identifies the actual saved wording. An English fallback is never labelled as an Urdu or Arabic translation.
+`parent_messages.requested_language` records the first consenting guardian’s language preference. The `language` column identifies the actual teacher-authored wording. Existing recognised generated drafts are retained for history but hidden until the teacher replaces them with their own text.
 
 Each teacher–student pair may have one open session per lesson mode. The client can resume that session after a retry. The Realtime publication includes `sessions`, `parent_messages` and `tasks`. An invalid, expired or already used staff/family invitation produces the same application error. The private invitation store is never returned to an app.
 
