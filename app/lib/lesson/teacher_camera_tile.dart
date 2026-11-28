@@ -58,8 +58,9 @@ class _TeacherCameraTileState extends State<TeacherCameraTile>
   Widget build(BuildContext context) {
     final colors = context.colors;
     final video = widget.video;
-    if (MediaQuery.disableAnimationsOf(context))
+    if (MediaQuery.disableAnimationsOf(context)) {
       return video ?? offIcon(context);
+    }
     return AnimatedBuilder(
       animation: motion,
       child: video,
