@@ -1,6 +1,6 @@
 # Madrasa Platform (working name)
 
-An app that connects madrasas and Quran teachers with students online, in the UK and abroad. The teacher calls the student, both see the same Quran, and the teacher marks mistakes live. Two things to learn: **reading the Quran** (Arabic with English translation and word meanings) and **hifz** (memorising).
+An app that connects madrasas and Quran teachers with students online, in the UK and abroad. The teacher calls the student, both see the same Quran, and the teacher marks mistakes live. Two things to learn: **reading the Quran** (printed Arabic with English verse translation) and **hifz** (memorising).
 
 ![Flow chart](madrasa-platform-flow.png)
 

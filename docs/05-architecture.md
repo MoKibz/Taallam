@@ -9,11 +9,11 @@
 | App | **Flutter** (stable channel) | One codebase for iOS, Android, macOS, Windows. Native quality, which the team wants over a web app. |
 | State | **Riverpod** | Simple, testable, no boilerplate generators needed |
 | Routing | **go_router** | Role-based redirects are easy |
-| Backend | **Supabase**: Postgres, Auth, Realtime, Edge Functions | Gives a database, logins, live sync and access rules without writing a server. Can be self-hosted on the VPS later. |
+| Backend | **Supabase**: Postgres, Auth, Realtime, Edge Functions | Gives a database, logins, live sync and access rules without writing a server. The invited demo runs on OVH. |
 | Calls | **LiveKit** (`livekit_client` for Flutter) | Reliable WebRTC, per-person publish permissions, can be self-hosted, supports recording later |
-| Quran data | Bundled assets from QUL: QCF page fonts, word layout, word meanings; one English translation | Works offline, loads fast |
+| Quran data | Bundled Madani printed page images, licensed word positions and unchanged ClearQuran English verse translations | Works offline, loads fast |
 
-For the hackathon use **Supabase Cloud** and **LiveKit Cloud** free tiers to save setup time. After the event, self-host both on the single VPS (about 16 GB RAM, 200–300 GB disk). Do not write anything that only works on the hosted versions.
+The invited hackathon demo runs Supabase and LiveKit in a dedicated project on OVH. Local development uses the Supabase CLI and a separate LiveKit server.
 
 ## Folder layout
 
@@ -67,7 +67,7 @@ QuranData.translationOf(int surah, int ayah) -> String
 QuranData.wordsInRange(String from, String to) -> List<String>
 ```
 
-- Each QCF page has its own font file. Load fonts on demand, not all at start.
+- Load each printed page and its word-position file on demand.
 - The renderer knows nothing about lessons, calls or the database.
 
 ## Calls (B2)
@@ -126,7 +126,7 @@ Practice lists and "Needs help" are computed from the tables when read (a SQL vi
 
 ## What is deliberately left out of the hackathon build
 
-Payments and plans enforcement, real push notifications, call recording, SMS/WhatsApp delivery, the public teacher directory beyond a simple list, self-hosting, AI features. Design nothing that blocks them, but do not build them.
+Payments and plans enforcement, real push notifications, call recording, SMS/WhatsApp delivery, the public teacher directory beyond a simple list, AI features. Design nothing that blocks them, but do not build them.
 
 The Mac and Family apps share a Flutter project. Use the Mac teacher entry point and the mobile family entry point. Both connect to the same Supabase project. The local demo uses an isolated Supabase stack. The app reads its public connection settings at build time using `--dart-define-from-file=.env`. Never include administrative keys in this file.
 

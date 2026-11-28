@@ -1,0 +1,26 @@
+# Demonstration verification
+**Madrasa Platform · 28 November 2026 · fictional accounts and records**
+
+| Acceptance check | Evidence |
+|---|---|
+| Clean checkout and demo data | Native iOS builds exercised the seeded family and staff sign-in journeys. The Mac teacher workspace and Android family workspace were also exercised. |
+| Each account reaches its own home | All ten seeded accounts authenticated. Role tests checked which pupils each account could see. The Android test opened six family accounts on a clean installation. |
+| Teacher calls a pupil | Three independent Chrome profiles entered the invited OVH website and used Call student, Answer and Listen in. RTP counters showed actual delivery of the teacher’s video and voice, the pupil’s voice, and both voices plus video to the silent parent. The test used synthetic camera and microphone devices. |
+| Live marking and recovery | A teacher marked word 1:1:2 in the hosted app. The pupil’s corresponding on-screen word gained a red outline and the saved record included its word ID and mistake type. A local native measurement captured a red-box frame in under one second. A separate reconnect test verified the stored mark. |
+| End the lesson | SQL tests exercised transactional finish, next tasks, attendance, marks, draft creation, concurrent-safe retry logic and rejection of unauthorised changes. The hosted test also verified the session ended. |
+| Register and parent update | A teacher can correct a register entry and retain the edit history. Parents can read a sent update and its simple version. Urdu and Arabic preferences are saved. Unreviewed template text has an English fallback and requires review before release. |
+| Different pupils receive different practice | Seeded Ahmed has repeated word-level mistakes. Maryam has a separate hifz history. The practice and needs-help views derive their results from the pupil’s own marks and assignments. |
+| Printed Quran and English | All 604 pages were compared with the source artwork. Target tests covered all 77,432 word centres, including Al-Fatiha and Juz 30. All 6,236 English verse translations are bundled. The reader explicitly shows when an English word gloss is unavailable. |
+| In-person lesson | The native in-person flow uses the same word marking, grading and attendance features, with no media connection. |
+| Hifz | A teacher can hide and reveal the printed text, grade the memorisation and revision parts heard, and set the next ranges. Simulator recordings verified Maryam’s hidden and revealed views. |
+| Brief and disclosures | The project includes its one-page brief, product requirements, source attribution and dependency disclosures. |
+
+The onboarding regression used new fictional users. It checked guardian consent, one-use invitation and device-code handling, a pupil’s first sign-in, transfer to an independent teacher, continued access to the same mark and lesson, and removal of the former teacher’s access.
+
+The hosted gate passed 25 checks at the origin and another 25 through Cloudflare. They exercised anonymous, invited, expired and tampered sessions, direct API and private file access, and WebSocket upgrades. The public demo uses separate credentials from the local resettable seed.
+
+## Before a pupil pilot
+
+Have a qualified Quran reader check the edition and printed-word alignment. Obtain permission from a word-gloss publisher before adding English word meanings. Ask fluent Urdu and Arabic readers to review the parent templates. Have the madrasa verify its teaching staff, and agree qualification and safeguarding criteria before admitting independent teachers outside the invited demo.
+
+Rehearse with an adult teacher and guardian on physical phones and a laptop, using actual microphones, camera, loudspeakers and the venue Wi-Fi. The browser and simulator checks used fictional accounts and synthetic media. Restricted-network connectivity, customer billing, store distribution and Windows operation have not been certified.
