@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'confirm_exit.dart';
+import '../l10n/teacher_action_strings.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
@@ -51,7 +52,9 @@ class _WrapState extends State<WrapUpSheet> {
       for (final k in [TaskKind.sabqi, TaskKind.manzil])
         k: _NextTask(k, '', ''),
   };
-  late final selected = {primary};
+  late final selected = <TaskKind>{
+    if (widget.first != null && widget.last != null) primary,
+  };
   String note = '';
   String? error;
 
@@ -167,7 +170,7 @@ class _WrapState extends State<WrapUpSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              l.lessonWrap,
+              TeacherActionStrings.of(context).summary,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             if (widget.tasks.isNotEmpty)
@@ -181,6 +184,7 @@ class _WrapState extends State<WrapUpSheet> {
               ),
               Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 children: [
                   ChoiceChip(
                     label: Text(l.done),
@@ -196,15 +200,24 @@ class _WrapState extends State<WrapUpSheet> {
               ),
             ],
             const Divider(),
-            Text(
-              widget.hifz ? l.lessonNextTasks : l.lessonNext,
-              style: Theme.of(context).textTheme.titleMedium,
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(widget.hifz ? l.lessonNextTasks : l.lessonNext),
+              value: selected.contains(primary),
+              onChanged: (enabled) => setState(() {
+                if (enabled) {
+                  selected.add(primary);
+                } else {
+                  selected.clear();
+                }
+              }),
             ),
-            taskFields(next[primary]!, l),
-            if (widget.hifz) ...[
+            if (selected.contains(primary)) taskFields(next[primary]!, l),
+            if (widget.hifz && selected.contains(primary)) ...[
               Text(l.lessonExtraRevision),
               Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 children: [
                   for (final k in [TaskKind.sabqi, TaskKind.manzil])
                     FilterChip(
@@ -234,10 +247,22 @@ class _WrapState extends State<WrapUpSheet> {
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             const SizedBox(height: 14),
-            FilledButton.icon(
-              onPressed: finish,
-              icon: const Icon(LucideIcons.check),
-              label: Text(l.lessonFinish),
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(
+                    MaterialLocalizations.of(context).cancelButtonLabel,
+                  ),
+                ),
+                FilledButton.icon(
+                  onPressed: finish,
+                  icon: const Icon(LucideIcons.check),
+                  label: Text(l.lessonFinish),
+                ),
+              ],
             ),
           ],
         ),
