@@ -1,21 +1,12 @@
 import { useEffect, useRef } from 'react';
 import type { ComponentType, ForwardRefExoticComponent, HTMLAttributes, RefAttributes } from 'react';
-import { LiveDemo } from '../LiveDemo';
 import { useInView, usePrefersReducedMotion } from '../bits';
 import { PhoneCallIcon } from '../icons/phone-call';
 import { ClipboardCheckIcon } from '../icons/clipboard-check';
-import { AfterScreen, MosqueScreen, PupilHomeScreen, RecordScreen } from './screens';
+import { CallShot, MosqueShot, PupilHomeShot, RecordShot, UpdateShot } from './shots';
 
 type IconHandle = { startAnimation: () => void; stopAnimation: () => void };
 type AnimatedIcon = ForwardRefExoticComponent<HTMLAttributes<HTMLDivElement> & { size?: number } & RefAttributes<IconHandle>>;
-
-function CallScreen({ active }: { active: boolean }) {
-  return (
-    <div className="stage-demo">
-      <LiveDemo active={active} />
-    </div>
-  );
-}
 
 export type Chapter = {
   id: string;
@@ -38,19 +29,19 @@ export const CHAPTERS: Chapter[] = [
     short: 'Sat',
     when: 'Saturday, at the mosque',
     headline: 'She taps the words he stumbles on.',
-    text: 'Ustadha Amina hears Ahmed read At-Tariq. On her tablet, each tap marks the exact word, and it goes into his record.',
+    text: 'Ustadha Amina hears Ahmed read At-Tariq. On her screen, each tap marks the exact word, and it goes into his record.',
     facts: ['Works in the classroom, no call needed', 'Each mark is kept by word, not by page', 'One more tap says what kind: tajweed, pronunciation, forgot'],
-    Screen: MosqueScreen,
+    Screen: MosqueShot,
   },
   {
     id: 'home',
     n: 2,
     short: 'Home',
     when: 'Sunday to Tuesday, at home',
-    headline: 'One page, one button, and the three words she marked.',
+    headline: 'One page, one button, and the words she marked.',
     text: 'On the days without mosque, Ahmed opens the app himself. He reads today’s task and goes over the words he found hard, and only those.',
     facts: ['Practice is made from his own marks', 'The task is set by his teacher', 'He signs in with a code from his parent’s phone'],
-    Screen: PupilHomeScreen,
+    Screen: PupilHomeShot,
   },
   {
     id: 'call',
@@ -60,7 +51,7 @@ export const CHAPTERS: Chapter[] = [
     headline: 'Same page on both screens.',
     text: 'Ustadha Amina calls. He sees her; she only hears him. When she taps a word, it shows on his page straight away.',
     facts: ['Only the teacher has a camera', 'No screen sharing and no chat', 'His mum can listen in, silently'],
-    Screen: CallScreen,
+    Screen: CallShot,
     Icon: PhoneCallIcon,
   },
   {
@@ -71,7 +62,7 @@ export const CHAPTERS: Chapter[] = [
     headline: 'The register filled itself. One tap sends the update.',
     text: 'His mum listened from her phone. When the call ends, Ahmed is already marked present and a short note for her is drafted. Ustadha Amina reads it and sends it.',
     facts: ['Nothing reaches a parent until the teacher approves it', 'Standard or simple wording, and read aloud', 'A wrong entry is one tap to fix'],
-    Screen: AfterScreen,
+    Screen: UpdateShot,
     Icon: ClipboardCheckIcon,
   },
   {
@@ -82,7 +73,7 @@ export const CHAPTERS: Chapter[] = [
     headline: 'New teacher, same record. Nothing starts again.',
     text: 'Ahmed moves up to Ustadh Yusuf’s class. Every mark, task and note from this year is there on the first day, because the record belongs to Ahmed, not to his teacher.',
     facts: ['Marks, tasks and notes are kept by pupil', 'Changing teacher hides nothing', 'His family can see it too'],
-    Screen: RecordScreen,
+    Screen: RecordShot,
     key: true,
   },
 ];
@@ -143,6 +134,7 @@ export function Story({ sticky, activeId }: { sticky: boolean; activeId: string 
         {CHAPTERS.map((c) => (
           <InlineChapter key={c.id} c={c} />
         ))}
+        <p className="stage-note">Screens captured from the working prototype. The pupils are made up.</p>
       </section>
     );
   }
@@ -183,6 +175,7 @@ export function Story({ sticky, activeId }: { sticky: boolean; activeId: string 
               );
             })}
           </div>
+          <p className="stage-note">Screens captured from the working prototype. The pupils are made up.</p>
         </div>
       </div>
     </section>
