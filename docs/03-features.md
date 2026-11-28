@@ -95,8 +95,9 @@ Two students with different marks must get visibly different practice lists. Thi
 
 ## 8. Finding a teacher
 
-- **[SHOULD]** A guardian can browse published madrasa listings, rates and parent reviews for an unenrolled pupil and request a place. The backend checks eligibility separately for each pupil. See the [marketplace contract](marketplace.md).
-- **[LATER]** Search, filters, reviews, payments, scheduling.
+- Parents and pupils can browse published teacher and madrasa profiles at any enrolment status. Each profile can include its teaching approach, lesson details, a teaching video and a monthly tuition price.
+- A consenting guardian can request a place for an eligible pupil. Reviews require a verified guardian and a recorded attended lesson. Providers privately see the number of distinct signed-in viewers. See the [marketplace contract](marketplace.md).
+- Payments and booking time slots are outside this demo.
 
 ## 9. Languages and accessibility
 

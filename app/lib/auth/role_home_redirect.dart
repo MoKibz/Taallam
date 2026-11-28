@@ -1,3 +1,4 @@
+import '../marketplace/provider_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -151,6 +152,7 @@ class _HomeState extends ConsumerState<RoleHome> {
                   spacing: MadrasaSpace.sm,
                   runSpacing: MadrasaSpace.sm,
                   children: [
+                    ProviderEditorLink(client: db),
                     FilledButton.icon(
                       onPressed: () =>
                           open(const OnboardingForm(mode: SetupMode.pupil)),

@@ -13,6 +13,8 @@ import '../core/theme.dart';
 import '../data/repositories.dart';
 import '../data/schedule.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n/provider_profile_strings.dart';
+import '../marketplace/provider_editor.dart';
 import '../l10n/teacher_tools_strings.dart';
 import '../lesson/lesson_launcher.dart';
 import '../lesson/teacher_lesson_host.dart';
@@ -134,6 +136,7 @@ class TeacherWorkspace extends StatefulWidget {
 class _WorkspaceData {
   const _WorkspaceData(
     this.org,
+    this.individual,
     this.tasks,
     this.sessions,
     this.flags,
@@ -141,6 +144,7 @@ class _WorkspaceData {
     this.nextLessons,
   );
   final String? org;
+  final bool individual;
   final List<StudentTask> tasks;
   final List<LessonSession> sessions;
   final List<Map<String, dynamic>> flags;
@@ -247,15 +251,18 @@ class _TeacherState extends State<TeacherWorkspace>
     final profile = widget.profile;
     final org = profile.orgId;
     await QuranData.load();
-    final orgName = org == null
+    final organisation = org == null
         ? null
-        : (await db
-                  .from('organisations')
-                  .select('name')
-                  .eq('id', org)
-                  .maybeSingle())?['name']
-              as String?;
-    if (ids.isEmpty) return _WorkspaceData(orgName, [], [], [], [], {});
+        : await db
+              .from('organisations')
+              .select('name,kind')
+              .eq('id', org)
+              .maybeSingle();
+    final orgName = organisation?['name'] as String?;
+    final individual = organisation?['kind'] == 'individual';
+    if (ids.isEmpty) {
+      return _WorkspaceData(orgName, individual, [], [], [], [], {});
+    }
     final (tasks, sessions, flags, updates, next) = await (
       db
           .from('tasks')
@@ -281,6 +288,7 @@ class _TeacherState extends State<TeacherWorkspace>
     ).wait;
     return _WorkspaceData(
       orgName,
+      individual,
       tasks.map(StudentTask.fromJson).toList(),
       sessions.map(LessonSession.fromJson).toList(),
       flags,
@@ -396,7 +404,13 @@ class _TeacherState extends State<TeacherWorkspace>
 
   /// Everything outside the main tabs, in one grid. Wide screens already show
   /// the sections in the sidebar, so only the other actions are listed there.
-  List<MoreItem<String>> get classroomTools => [
+  List<MoreItem<String>> classroomTools(_WorkspaceData d) => [
+    if (d.individual)
+      MoreItem(
+        'provider',
+        LucideIcons.store,
+        ProviderProfileStrings.of(context).edit,
+      ),
     MoreItem('joinRequests', LucideIcons.userPlus, l.joinRequests),
     MoreItem('departures', LucideIcons.doorOpen, l.leaveQueue),
     MoreItem('reader', LucideIcons.bookOpen, l.reader),
@@ -421,7 +435,7 @@ class _TeacherState extends State<TeacherWorkspace>
         if (!wide)
           for (final t in [_Section.classes, _Section.calls])
             MoreItem(t.name, t.icon, t.nameFor(l)),
-        if (!wide) ...classroomTools,
+        if (!wide) ...classroomTools(d),
         MoreItem('picture', LucideIcons.image, l.choosePicture),
         MoreItem('appearance', LucideIcons.swatchBook, l.appearanceTitle),
         MoreItem('signout', LucideIcons.logOut, l.signOut),
@@ -435,6 +449,20 @@ class _TeacherState extends State<TeacherWorkspace>
     switch (choice) {
       case 'appearance':
         await chooseAppearance(context);
+      case 'provider':
+        try {
+          final rows = await db.rpc('my_provider_profile') as List;
+          if (!mounted) return;
+          if (rows.isEmpty) throw StateError('Missing provider profile');
+          await open(
+            ProviderEditorScreen(
+              client: db,
+              profile: Map<String, dynamic>.from(rows.single as Map),
+            ),
+          );
+        } catch (_) {
+          if (mounted) showSideNotice(context, l.failedAction);
+        }
       case 'joinRequests':
         await open(const DirectoryScreen(role: UserRole.teacher));
       case 'departures':
