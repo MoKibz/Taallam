@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ForwardRefExoticComponent, HTMLAttributes, RefAttributes } from 'react';
 import { LazyMotion, domAnimation } from 'motion/react';
-import { ArrowDown } from 'lucide-react';
+import { ArrowDown, GraduationCap, Mosque, UsersRound } from 'lucide-react';
 import { DEMO_URL, pilotHref } from './config';
 import { Avatar, useInView, usePrefersReducedMotion } from './bits';
 import { Story, CHAPTERS } from './story/Story';
@@ -85,18 +85,18 @@ function CtaLink({ href, children, kind }: { href: string; children: React.React
 
 /* ------------------------------------------------------------------ rail */
 
-function Rail({ active, mode }: { active: string | null; mode: 'side' | 'bar' }) {
+function Rail({ active }: { active: string | null }) {
   const listRef = useRef<HTMLOListElement>(null);
   useEffect(() => {
-    if (mode !== 'bar' || !active || !listRef.current) return;
+    if (!active || !listRef.current) return;
     const a = listRef.current.querySelector<HTMLElement>(`[data-id="${active}"]`);
     if (!a) return;
     const list = listRef.current;
     const left = a.offsetLeft - list.clientWidth / 2 + a.clientWidth / 2;
     list.scrollTo({ left, behavior: 'smooth' });
-  }, [active, mode]);
+  }, [active]);
   return (
-    <nav className={`rail rail-${mode}`} aria-label="Ahmed’s week, chapter by chapter">
+    <nav className="rail" aria-label="Ahmed’s week, chapter by chapter">
       <ol ref={listRef}>
         {RAIL.map((r) => (
           <li key={r.id}>
@@ -138,6 +138,32 @@ function Hero() {
           <ArrowDown size={18} aria-hidden="true" className="follow-arrow" />
         </a>
       </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ who it is for */
+
+const ROLES = [
+  { Icon: GraduationCap, who: 'For teachers', line: 'Teach at the mosque or on a call, mark the exact word, and let the register and the parent update write themselves.' },
+  { Icon: UsersRound, who: 'For parents', line: 'Listen to any lesson, see attendance, and read what the teacher approved, in full or in simple words.' },
+  { Icon: Mosque, who: 'For madrasas', line: 'Invite your own teachers and families. When a teacher changes, every pupil’s record stays with the pupil.' },
+];
+
+function Roles() {
+  return (
+    <section className="section roles" aria-labelledby="roles-title">
+      <p className="label">Who it is for</p>
+      <h2 id="roles-title">One app, three people around one child</h2>
+      <ul className="role-cards">
+        {ROLES.map((r) => (
+          <li key={r.who}>
+            <span className="role-icon"><r.Icon size={20} aria-hidden="true" /></span>
+            <h3>{r.who}</h3>
+            <p>{r.line}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -273,7 +299,6 @@ function Footer() {
 export function App() {
   const reduced = usePrefersReducedMotion();
   const wide = useMediaQuery('(min-width: 1000px)');
-  const sideRail = useMediaQuery('(min-width: 1180px)');
   const sticky = wide && !reduced;
   const active = useActiveSection(RAIL.map((r) => r.id), [sticky]);
 
@@ -289,18 +314,19 @@ export function App() {
   return (
     <LazyMotion features={domAnimation} strict>
       <a className="skip" href="#content">Skip to content</a>
-      <div className={`page${sideRail ? ' with-rail' : ''}`}>
+      <div className="page">
         <header className="top">
           <div className="top-capsule">
             <a className="wordmark" href="#content" aria-label="Madrasa, back to top">Madrasa</a>
+            <Rail active={active} />
             <a className="top-link" href={pilotHref}>Pilot with your madrasa</a>
           </div>
         </header>
-        <Rail active={active} mode={sideRail ? 'side' : 'bar'} />
         <main id="content" tabIndex={-1}>
           <Hero />
           <h2 className="sr-only">Ahmed’s week</h2>
           <Story sticky={sticky} activeId={active} />
+          <Roles />
           <Safety />
           <Pilot />
         </main>
