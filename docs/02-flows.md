@@ -44,7 +44,7 @@ The picture version is `madrasa-platform-flow.png`. This file is the detailed ve
 2. **Lesson log:** time, length, range and every mark are saved to the student's profile.
 3. **Pattern check:** any word or mistake type that keeps coming back is flagged (rules in `03-features.md`).
 4. **Practice:** the student's practice list is rebuilt from their own marks and their open task.
-5. **Parent update:** a short draft message is created in the parent's language. The teacher reads it, can edit it, and taps **Approve** to send it. Nothing is sent without approval.
+5. **Parent update:** an empty feedback draft is linked to the lesson. The teacher sees the linked guardians, writes the message, optionally saves and reopens it, and approves it for their inbox. Nothing is sent without approval.
 
 ## E. In-person lesson (the mosque days)
 
