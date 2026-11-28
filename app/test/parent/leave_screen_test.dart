@@ -103,7 +103,7 @@ void main() {
       expect(find.text(_Store.ref), findsOneWidget);
       expect(find.text('Confirm departure'), findsNothing);
       store.status = 'closed';
-      await t.tap(find.byTooltip('Refresh'));
+      await t.pump(const Duration(seconds: 10));
       await t.pumpAndSettle();
       expect(find.text('Departure confirmed'), findsOneWidget);
       expect(find.text('Stop lessons now'), findsNothing);

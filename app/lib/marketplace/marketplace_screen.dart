@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/request_list.dart';
+import '../auth/onboarding.dart';
 import '../core/shell/shell.dart';
 import '../core/theme.dart';
 import '../l10n/marketplace_strings.dart';
@@ -629,7 +631,7 @@ class _StaffMarketplace extends StatefulWidget {
 
 class _StaffMarketplaceState extends State<_StaffMarketplace> {
   SupabaseClient get db => widget.client;
-  late Future<List<RowData>> requests = _load();
+  final requests = GlobalKey<RequestListState<List<RowData>>>();
   bool busy = false;
   Future<List<RowData>> _load() async =>
       _rows(await db.rpc('marketplace_requests_for_org'));
@@ -673,9 +675,7 @@ class _StaffMarketplaceState extends State<_StaffMarketplace> {
         },
       );
       if (mounted) {
-        setState(() {
-          requests = _load();
-        });
+        requests.currentState?.refresh();
       }
     } catch (_) {
       if (mounted) {
@@ -701,6 +701,17 @@ class _StaffMarketplaceState extends State<_StaffMarketplace> {
               child: ListView(
                 padding: const EdgeInsets.all(MadrasaSpace.lg),
                 children: [
+                  FilledButton.tonalIcon(
+                    icon: const Icon(Icons.person_add_alt_1_outlined),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            OnboardingForm(mode: SetupMode.pupil, client: db),
+                      ),
+                    ),
+                    label: Text(AppLocalizations.of(context)!.invitePupil),
+                  ),
+                  const SizedBox(height: 12),
                   if (widget.admin) ...[
                     OutlinedButton(
                       onPressed: () => Navigator.of(context).push(
@@ -712,14 +723,13 @@ class _StaffMarketplaceState extends State<_StaffMarketplace> {
                     ),
                     const SizedBox(height: 20),
                   ],
-                  FutureBuilder<List<RowData>>(
-                    future: requests,
+                  RequestList<List<RowData>>(
+                    key: requests,
+                    load: _load,
                     builder: (context, snapshot) {
                       if (snapshot.hasError) {
                         return TextButton(
-                          onPressed: () => setState(() {
-                            requests = _load();
-                          }),
+                          onPressed: () => requests.currentState?.refresh(),
                           child: Text(l.retry),
                         );
                       }

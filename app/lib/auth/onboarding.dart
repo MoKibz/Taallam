@@ -16,9 +16,15 @@ Future<void> showShareCode(
   bool staff = false,
 }) async {
   final l = AppLocalizations.of(c)!;
+  const api = String.fromEnvironment('SUPABASE_URL');
+  final webPage = kIsWeb
+      ? Uri.base
+      : Uri.tryParse(api)?.host == 'madrasa.khubaib.me'
+      ? Uri.https('madrasa.khubaib.me', '/app/')
+      : null;
   final share = device
       ? code
-      : invitationLink(code, staff: staff, webPage: kIsWeb ? Uri.base : null);
+      : invitationLink(code, staff: staff, webPage: webPage);
   await showDialog<void>(
     context: c,
     builder: (ctx) => AlertDialog(
@@ -46,12 +52,14 @@ Future<void> showShareCode(
 
 class OnboardingForm extends StatefulWidget {
   final SetupMode mode;
+  final SupabaseClient? client;
   final bool family;
   final String initialCode;
   final VoidCallback? onComplete;
   const OnboardingForm({
     super.key,
     required this.mode,
+    this.client,
     this.family = false,
     this.initialCode = '',
     this.onComplete,
@@ -72,7 +80,7 @@ class _FormState extends State<OnboardingForm> {
     code.text = widget.initialCode;
   }
 
-  final db = Supabase.instance.client;
+  late final db = widget.client ?? Supabase.instance.client;
   bool createFamily = false,
       individual = false,
       invite = false,
@@ -81,7 +89,18 @@ class _FormState extends State<OnboardingForm> {
   String language = 'en', track = 'reading';
   String? teacher;
   late final staff = widget.mode == SetupMode.pupil
-      ? db.rpc('teaching_staff')
+      ? db.rpc('teaching_staff').then((value) {
+          final rows = value as List;
+          final self = db.auth.currentUser?.id;
+          if (!mounted) return rows;
+          setState(() {
+            teacher =
+                rows.where((r) => r['id'] == self).firstOrNull?['id']
+                    as String? ??
+                (rows.length == 1 ? rows.single['id'] as String : null);
+          });
+          return rows;
+        })
       : null;
   @override
   void dispose() {
@@ -198,6 +217,10 @@ class _FormState extends State<OnboardingForm> {
       padding: const EdgeInsets.only(bottom: 12),
       child: TextField(
         controller: ctl,
+        onChanged: mode == SetupMode.pupil ? (_) => setState(() {}) : null,
+        keyboardType: ctl == email
+            ? TextInputType.emailAddress
+            : TextInputType.text,
         decoration: InputDecoration(labelText: label),
       ),
     );
@@ -241,7 +264,7 @@ class _FormState extends State<OnboardingForm> {
                 SetupMode.invitation,
                 SetupMode.pupil,
               ].contains(mode))
-                field(name, l.fullName),
+                field(name, mode == SetupMode.pupil ? l.pupilName : l.fullName),
               if (mode == SetupMode.provider) ...[
                 SwitchListTile(
                   title: Text(l.individualTeacher),
@@ -309,7 +332,14 @@ class _FormState extends State<OnboardingForm> {
               if (failed) Text(l.failedAction),
               const SizedBox(height: 16),
               FilledButton(
-                onPressed: busy || (mode == SetupMode.pupil && teacher == null)
+                onPressed:
+                    busy ||
+                        (mode == SetupMode.pupil &&
+                            (teacher == null ||
+                                name.text.trim().isEmpty ||
+                                !RegExp(
+                                  r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+                                ).hasMatch(email.text.trim())))
                     ? null
                     : submit,
                 child: Text(l.continueAction),
