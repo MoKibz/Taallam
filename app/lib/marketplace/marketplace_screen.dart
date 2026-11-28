@@ -12,6 +12,7 @@ import '../core/theme.dart';
 import '../l10n/marketplace_strings.dart';
 import '../l10n/app_localizations.dart';
 import '../parent/leave_screen.dart';
+import 'provider_editor.dart';
 import '../models/models.dart';
 
 class MarketplaceScreen extends StatelessWidget {
@@ -709,17 +710,8 @@ class _StaffMarketplaceState extends State<_StaffMarketplace> {
                     label: Text(AppLocalizations.of(context)!.invitePupil),
                   ),
                   const SizedBox(height: 12),
-                  if (widget.admin) ...[
-                    OutlinedButton(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => _ListingEditor(client: db),
-                        ),
-                      ),
-                      child: Text(l.listing),
-                    ),
-                    const SizedBox(height: 20),
-                  ],
+                  ProviderEditorLink(client: db),
+                  const SizedBox(height: 16),
                   RequestList<List<RowData>>(
                     key: requests,
                     load: _load,
@@ -782,166 +774,6 @@ class _StaffMarketplaceState extends State<_StaffMarketplace> {
                   ),
                 ],
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ListingEditor extends StatefulWidget {
-  const _ListingEditor({required this.client});
-  final SupabaseClient client;
-  @override
-  State<_ListingEditor> createState() => _ListingEditorState();
-}
-
-class _ListingEditorState extends State<_ListingEditor> {
-  SupabaseClient get db => widget.client;
-  final description = TextEditingController(),
-      rate = TextEditingController(),
-      currency = TextEditingController(text: 'GBP');
-  bool published = false, loading = true, failed = false, busy = false;
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      loading = true;
-      failed = false;
-    });
-    try {
-      final entries = _rows(await db.rpc('my_madrasa_listing'));
-      if (!mounted) return;
-      if (entries.isNotEmpty) {
-        final row = entries.single;
-        description.text = row['description'] as String;
-        currency.text = row['currency'] as String;
-        final decimals =
-            NumberFormat.simpleCurrency(name: currency.text).decimalDigits ?? 2;
-        rate.text = ((row['rate_minor'] as int) / math.pow(10, decimals))
-            .toStringAsFixed(decimals);
-        published = row['published'] as bool;
-      }
-      setState(() => loading = false);
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          loading = false;
-          failed = true;
-        });
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    description.dispose();
-    rate.dispose();
-    currency.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    if (busy) return;
-    final l = MarketplaceStrings.of(context),
-        code = currency.text.trim().toUpperCase();
-    final amount = double.tryParse(rate.text.trim());
-    final decimals = NumberFormat.simpleCurrency(name: code).decimalDigits ?? 2;
-    final scaled = amount == null
-        ? double.nan
-        : amount * math.pow(10, decimals);
-    if (description.text.trim().isEmpty ||
-        !RegExp(r'^[A-Z]{3}$').hasMatch(code) ||
-        amount == null ||
-        !scaled.isFinite ||
-        scaled < 0 ||
-        scaled > 2147483647 ||
-        (scaled - scaled.round()).abs() > .000001) {
-      showSideNotice(context, l.invalidListing);
-      return;
-    }
-    setState(() => busy = true);
-    try {
-      await db.rpc(
-        'publish_madrasa_listing',
-        params: {
-          'p_description': description.text.trim(),
-          'p_rate_minor': scaled.round(),
-          'p_currency': code,
-          'p_published': published,
-        },
-      );
-      if (mounted) {
-        showSideNotice(context, l.saved);
-      }
-    } catch (_) {
-      if (mounted) {
-        showSideNotice(context, l.actionFailed);
-      }
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = MarketplaceStrings.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ScreenHeader(back: true, title: l.listing),
-            Expanded(
-              child: loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : failed
-                  ? Center(
-                      child: TextButton(onPressed: _load, child: Text(l.retry)),
-                    )
-                  : ListView(
-                      padding: const EdgeInsets.all(MadrasaSpace.lg),
-                      children: [
-                        TextField(
-                          controller: description,
-                          maxLength: 4000,
-                          maxLines: 4,
-                          decoration: InputDecoration(labelText: l.description),
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: rate,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          decoration: InputDecoration(labelText: l.rate),
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: currency,
-                          maxLength: 3,
-                          textCapitalization: TextCapitalization.characters,
-                          decoration: InputDecoration(labelText: l.currency),
-                        ),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(l.published),
-                          value: published,
-                          onChanged: busy
-                              ? null
-                              : (value) => setState(() => published = value),
-                        ),
-                        FilledButton(
-                          onPressed: busy ? null : _save,
-                          child: Text(l.save),
-                        ),
-                      ],
-                    ),
             ),
           ],
         ),
