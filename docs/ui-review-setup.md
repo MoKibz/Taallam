@@ -94,4 +94,4 @@ A pupil or consenting parent can save a reading edition for that pupil. Open the
 
 In the reader, open the edition button and choose **Flowing text** to wrap the original words to the available width. Use the size controls for intermediate zoom levels. The right page arrow advances and the left arrow returns. A passage selection offers **Full verses** and **Word by word**. Full verses show the published translations of the verses containing the selection. Word by word shows available glosses for the selected words. The letters action exposes individual source characters, including vowel marks.
 
-Choose **Appearance → Taallam beige** from the teacher settings or family profile options to use the logo palette. **Original · system colours** follows the device's existing light or dark appearance. The choice is saved on that device.
+**Taallam beige** is the default. You can change it under **Appearance** in teacher settings or family profile options. **Original · system colours** follows the device's existing light or dark appearance. The choice is saved on that device.

@@ -4,15 +4,15 @@ import '../l10n/app_localizations.dart';
 import 'theme.dart';
 import 'side_notice.dart';
 
-final beigeAppearance = ValueNotifier<bool>(false);
+final beigeAppearance = ValueNotifier<bool>(true);
 const _key = 'appearance.taallamBeige';
 
 Future<void> loadAppearance() async {
   try {
     final store = await SharedPreferences.getInstance();
-    beigeAppearance.value = store.getBool(_key) ?? false;
+    beigeAppearance.value = store.getBool(_key) ?? true;
   } on Exception {
-    // The system palette is available when the device store is unavailable.
+    // The default palette is available when the device store is unavailable.
   }
 }
 
@@ -24,7 +24,7 @@ Future<void> chooseAppearance(BuildContext context) async {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final beige in [false, true])
+          for (final beige in [true, false])
             ListTile(
               leading: CircleAvatar(
                 backgroundColor: beige ? taallamBeige.paper : manuscript.accent,
