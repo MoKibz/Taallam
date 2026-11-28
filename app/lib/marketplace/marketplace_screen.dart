@@ -498,7 +498,9 @@ class _SchoolDetailState extends State<_SchoolDetail> {
                     builder: (context, snapshot) {
                       if (snapshot.hasError) {
                         return TextButton(
-                          onPressed: () => setState(() => reviews = _load()),
+                          onPressed: () => setState(() {
+                            reviews = _load();
+                          }),
                           child: Text(l.retry),
                         );
                       }
@@ -670,7 +672,11 @@ class _StaffMarketplaceState extends State<_StaffMarketplace> {
           'p_accept': accept,
         },
       );
-      if (mounted) setState(() => requests = _load());
+      if (mounted) {
+        setState(() {
+          requests = _load();
+        });
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -711,7 +717,9 @@ class _StaffMarketplaceState extends State<_StaffMarketplace> {
                     builder: (context, snapshot) {
                       if (snapshot.hasError) {
                         return TextButton(
-                          onPressed: () => setState(() => requests = _load()),
+                          onPressed: () => setState(() {
+                            requests = _load();
+                          }),
                           child: Text(l.retry),
                         );
                       }

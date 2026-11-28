@@ -210,6 +210,16 @@ void main() {
       await tester.tap(find.text('Fictional teacher'));
       await tester.pumpAndSettle();
       expect(calls, contains('/rest/v1/rpc/review_marketplace_request'));
+      expect(
+        find.text('Could not complete that action. Please try again.'),
+        findsNothing,
+      );
+      expect(
+        calls
+            .where((path) => path.endsWith('/marketplace_requests_for_org'))
+            .length,
+        greaterThan(1),
+      );
     },
   );
   testWidgets(
