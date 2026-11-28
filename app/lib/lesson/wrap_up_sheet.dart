@@ -102,11 +102,12 @@ class _WrapState extends State<WrapUpSheet> {
         'note': note.trim().isEmpty ? null : note.trim(),
       });
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           submitting = false;
           error = TeacherActionStrings.of(context).endFailed;
         });
+      }
       return;
     }
     // A remote end may already have closed the sheet and its lesson.

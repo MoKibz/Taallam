@@ -114,8 +114,9 @@ void main() {
                       hifz: false,
                       onSubmit: (wrap) async {
                         attempts.add(wrap);
-                        if (attempts.length == 1)
+                        if (attempts.length == 1) {
                           throw StateError('Save rejected');
+                        }
                         await committed.future;
                       },
                     ),
