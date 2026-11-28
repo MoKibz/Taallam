@@ -171,14 +171,14 @@ class _HomeState extends ConsumerState<RoleHome> {
             for (final pupil in pupils)
               ListTile(
                 selected: pupil.id == current?.id,
-                selectedTileColor: const Color(0xffe0eadc),
+                selectedTileColor: context.colors.accentSoft,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 3,
                 ),
                 leading: CircleAvatar(
-                  backgroundColor: paper,
-                  foregroundColor: pine,
+                  backgroundColor: context.colors.surface,
+                  foregroundColor: context.colors.accent,
                   child: Text(pupil.fullName.characters.first),
                 ),
                 title: Text(pupil.fullName),
@@ -197,11 +197,7 @@ class _HomeState extends ConsumerState<RoleHome> {
           children: [
             Text(
               pupil.fullName,
-              style: const TextStyle(
-                fontFamily: 'Georgia',
-                fontSize: 44,
-                color: ink,
-              ),
+              style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 12),
             if (pupil.track != StudentTrack.reading)
@@ -334,7 +330,7 @@ class _HomeState extends ConsumerState<RoleHome> {
                             SizedBox(
                               width: 245,
                               child: ColoredBox(
-                                color: const Color(0xffedf0e6),
+                                color: context.colors.surface2,
                                 child: ListView(
                                   children: [
                                     identity,
@@ -406,7 +402,7 @@ class _TaskSummaryState extends State<_TaskSummary> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return Material(
-      color: pine,
+      color: context.colors.accent,
       borderRadius: BorderRadius.circular(12),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

@@ -57,6 +57,7 @@ class _NativeDemoGateState extends State<NativeDemoGate> {
       MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: madrasaTheme(),
+        darkTheme: madrasaTheme(Brightness.dark),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(

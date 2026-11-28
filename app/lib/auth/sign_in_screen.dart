@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'onboarding.dart';
+import '../core/theme.dart';
 import '../quran/reader_screen.dart';
 import '../l10n/app_localizations.dart';
 
@@ -64,15 +65,25 @@ class _SignInState extends State<SignInScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Align(
+                  Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: Icon(Icons.menu_book_outlined, size: 42),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: c.colors.accentSoft,
+                        borderRadius: BorderRadius.circular(MadrasaRadius.card),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(MadrasaSpace.md),
+                        child: Icon(
+                          Icons.menu_book_outlined,
+                          color: c.colors.accent,
+                          size: 32,
+                        ),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 22),
-                  Text(
-                    l.title,
-                    style: const TextStyle(fontFamily: 'Georgia', fontSize: 52),
-                  ),
+                  Text(l.title, style: Theme.of(c).textTheme.displaySmall),
                   Text(
                     widget.family ? l.family : l.workspace,
                     style: Theme.of(c).textTheme.titleMedium,

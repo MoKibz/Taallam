@@ -30,6 +30,7 @@ Future<void> launchMadrasa({required bool family}) async {
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,
         theme: madrasaTheme(),
+        darkTheme: madrasaTheme(Brightness.dark),
         routerConfig: router,
         builder: (context, child) =>
             family ? ParentLock(child: child!) : child!,

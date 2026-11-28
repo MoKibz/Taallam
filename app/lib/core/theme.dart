@@ -1,32 +1,305 @@
 import 'package:flutter/material.dart';
 
-const ink = Color(0xff182d25);
-const pine = Color(0xff235940);
-const paper = Color(0xfffaf8f1);
-ThemeData madrasaTheme() {
-  final colors = ColorScheme.fromSeed(
-    seedColor: pine,
-    surface: paper,
-  ).copyWith(primary: pine, onSurface: ink);
-  return ThemeData(
-    colorScheme: colors,
-    scaffoldBackgroundColor: paper,
-    dividerTheme: const DividerThemeData(color: Color(0xffd9ded3), space: 1),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: paper,
-      foregroundColor: ink,
-      centerTitle: false,
+abstract final class MadrasaSpace {
+  static const double xs = 4,
+      sm = 8,
+      md = 12,
+      lg = 16,
+      xl = 24,
+      xxl = 32,
+      tap = 48;
+}
+
+abstract final class MadrasaType {
+  static const double small = 13,
+      body = 16,
+      title = 20,
+      heading = 25,
+      display = 31;
+}
+
+abstract final class MadrasaRadius {
+  static const double small = 6, button = 8, card = 12, sheet = 18;
+}
+
+abstract final class MadrasaMotion {
+  static const press = Duration(milliseconds: 100);
+  static const standard = Duration(milliseconds: 250);
+  static const sheet = Duration(milliseconds: 300);
+  static const screen = Duration(milliseconds: 350);
+  static const pageTurn = Duration(milliseconds: 320);
+  static const mark = Duration(milliseconds: 280);
+  static const chromeTimeout = Duration(seconds: 3);
+  static const standardCurve = Cubic(.2, 0, 0, 1);
+  static const enterCurve = Cubic(.05, .7, .1, 1);
+  static const exitCurve = Cubic(.3, 0, .8, .15);
+}
+
+typedef MadrasaColors = ({
+  Color paper,
+  Color surface,
+  Color surface2,
+  Color line,
+  Color ink,
+  Color ink2,
+  Color ink3,
+  Color accent,
+  Color accentSoft,
+  Color onAccent,
+  Color second,
+  Color secondSoft,
+  Color mark,
+  Color quranPage,
+  Color callBackground,
+  Color callForeground,
+});
+
+const MadrasaColors manuscript = (
+  paper: Color(0xfff5f2ec),
+  surface: Color(0xfffcfaf6),
+  surface2: Color(0xffece7de),
+  line: Color(0xffd9d2c5),
+  ink: Color(0xff1c2233),
+  ink2: Color(0xff4a5062),
+  ink3: Color(0xff666b78),
+  accent: Color(0xff2b3a67),
+  accentSoft: Color(0xffe3e7f2),
+  onAccent: Color(0xfffcfaf6),
+  second: Color(0xff9a7b3c),
+  secondSoft: Color(0xfff1ebdb),
+  mark: Color(0xffa4493a),
+  quranPage: Color(0xfffbf8f0),
+  callBackground: Color(0xff1b2444),
+  callForeground: Color(0xfffcfaf6),
+);
+
+const MadrasaColors night = (
+  paper: Color(0xff1b1916),
+  surface: Color(0xff24211d),
+  surface2: Color(0xff2c2924),
+  line: Color(0xff3a362f),
+  ink: Color(0xffede6d6),
+  ink2: Color(0xffb9b1a0),
+  ink3: Color(0xff968e7e),
+  accent: Color(0xff8fc2a5),
+  accentSoft: Color(0xff22332a),
+  onAccent: Color(0xff12241b),
+  second: Color(0xffd1b170),
+  secondSoft: Color(0xff332b1a),
+  mark: Color(0xffe08b6e),
+  quranPage: Color(0xff1e1c19),
+  callBackground: Color(0xff192922),
+  callForeground: Color(0xffede6d6),
+);
+
+extension ManuscriptAppearance on BuildContext {
+  MadrasaColors get colors =>
+      Theme.of(this).brightness == Brightness.dark ? night : manuscript;
+}
+
+class _ScreenTransition extends PageTransitionsBuilder {
+  const _ScreenTransition();
+  @override
+  Duration get transitionDuration => MadrasaMotion.screen;
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final opacity = animation.drive(
+      CurveTween(curve: MadrasaMotion.standardCurve),
+    );
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    return FadeTransition(
+      opacity: opacity,
+      child: reduced
+          ? child
+          : SlideTransition(
+              position: animation
+                  .drive(CurveTween(curve: MadrasaMotion.enterCurve))
+                  .drive(Tween(begin: const Offset(0, .025), end: Offset.zero)),
+              child: child,
+            ),
+    );
+  }
+}
+
+ThemeData madrasaTheme([Brightness brightness = Brightness.light]) {
+  final c = brightness == Brightness.dark ? night : manuscript;
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: c.accent,
+        brightness: brightness,
+      ).copyWith(
+        primary: c.accent,
+        onPrimary: c.onAccent,
+        primaryContainer: c.accentSoft,
+        onPrimaryContainer: c.ink,
+        surface: c.surface,
+        onSurface: c.ink,
+        surfaceContainerLowest: c.paper,
+        surfaceContainerLow: c.paper,
+        surfaceContainer: c.surface2,
+        surfaceContainerHigh: c.surface2,
+        surfaceContainerHighest: c.surface2,
+        onSurfaceVariant: c.ink2,
+        secondary: c.second,
+        secondaryContainer: c.secondSoft,
+        outline: c.ink3,
+        outlineVariant: c.line,
+        error: c.mark,
+        surfaceTint: Colors.transparent,
+      );
+  final base = ThemeData(colorScheme: scheme, useMaterial3: true);
+  final heading = TextStyle(
+    fontWeight: FontWeight.w600,
+    color: c.ink,
+    height: 1.24,
+  );
+  final text = base.textTheme
+      .apply(bodyColor: c.ink, displayColor: c.ink)
+      .copyWith(
+        displaySmall: heading.copyWith(
+          fontSize: MadrasaType.display,
+          letterSpacing: -.5,
+        ),
+        headlineMedium: heading.copyWith(
+          fontSize: MadrasaType.display,
+          letterSpacing: -.5,
+        ),
+        headlineSmall: heading.copyWith(
+          fontSize: MadrasaType.heading,
+          letterSpacing: -.3,
+        ),
+        titleLarge: heading.copyWith(fontSize: MadrasaType.title),
+        titleMedium: heading.copyWith(fontSize: MadrasaType.body),
+        bodyLarge: TextStyle(
+          fontSize: MadrasaType.body,
+          color: c.ink,
+          height: 1.45,
+        ),
+        bodyMedium: TextStyle(
+          fontSize: MadrasaType.body,
+          color: c.ink,
+          height: 1.45,
+        ),
+        bodySmall: TextStyle(
+          fontSize: MadrasaType.small,
+          color: c.ink3,
+          height: 1.4,
+        ),
+        labelLarge: const TextStyle(
+          fontSize: MadrasaType.body,
+          fontWeight: FontWeight.w600,
+        ),
+      );
+  final shape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(MadrasaRadius.button),
+  );
+  const target = Size(MadrasaSpace.tap, MadrasaSpace.tap);
+  final border = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(MadrasaRadius.button),
+    borderSide: BorderSide(color: c.line),
+  );
+  return base.copyWith(
+    scaffoldBackgroundColor: c.paper,
+    canvasColor: c.paper,
+    dividerColor: c.line,
+    textTheme: text,
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        for (final platform in TargetPlatform.values)
+          platform: const _ScreenTransition(),
+      },
     ),
-    inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(),
+    dividerTheme: DividerThemeData(color: c.line, thickness: 1, space: 1),
+    appBarTheme: AppBarTheme(
+      backgroundColor: c.paper,
+      foregroundColor: c.ink,
+      centerTitle: false,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      toolbarHeight: 52,
+      titleTextStyle: text.titleLarge,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      border: border,
+      enabledBorder: border,
       filled: true,
-      fillColor: Colors.white,
+      focusedBorder: border.copyWith(
+        borderSide: BorderSide(color: c.accent, width: 2),
+      ),
+      fillColor: c.surface,
+      contentPadding: const EdgeInsets.all(MadrasaSpace.lg),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size(56, 48),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+        minimumSize: target,
+        shape: shape,
+        animationDuration: MadrasaMotion.press,
+        textStyle: text.labelLarge,
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: target,
+        shape: shape,
+        side: BorderSide(color: c.line),
+        animationDuration: MadrasaMotion.press,
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(minimumSize: target, shape: shape),
+    ),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(minimumSize: target),
+    ),
+    listTileTheme: ListTileThemeData(
+      iconColor: c.ink2,
+      selectedColor: c.accent,
+      selectedTileColor: c.accentSoft,
+    ),
+    cardTheme: CardThemeData(
+      color: c.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(MadrasaRadius.card),
+        side: BorderSide(color: c.line),
+      ),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: c.surface,
+      showDragHandle: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(MadrasaRadius.sheet),
+        ),
+      ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: c.surface,
+      indicatorColor: c.accentSoft,
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: c.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(MadrasaRadius.sheet),
       ),
     ),
   );
 }
+
+/// Stable identification colours for pupil-selected pictures in both themes.
+const pictureColors = {
+  'car': Color(0xff3d6fb6),
+  'rocket': Color(0xff7a5aa6),
+  'kite': Color(0xffb5546a),
+  'boat': Color(0xff2f8c94),
+  'ball': Color(0xffc4703c),
+  'plane': Color(0xff4e6e8e),
+  'bike': Color(0xff8a7a3a),
+};
+const pictureStroke = Colors.white;
