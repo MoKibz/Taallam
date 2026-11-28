@@ -210,7 +210,7 @@ export function Ascii() {
     };
 
     /** Stars that fall across the sky and burst where they meet the mountains. */
-    const SPLASH = 2.2; // seconds from a star landing until the words have closed over again
+    const SPLASH = 2.2; // seconds kept free after a star lands, before the next one starts
     /** Where falling star `k` is at time `t`: how long it has been going, how long its flight is, and where it lands. */
     const fall = (k: number, t: number) => {
       const halfW = w / 2 / h;
@@ -223,49 +223,6 @@ export function Ascii() {
       for (let pass = 0; pass < 3; pass++) end = horizon(x0 - (0.42 * (end + 0.05)) / 0.9); // where its path meets the peaks
       const flight = (end + 0.05) / (0.9 * speed);
       return { n, u, speed, x0, end, flight, life: Math.min(SPLASH, period - flight), ex: x0 - 0.42 * speed * flight };
-    };
-
-    /**
-     * Where a star lands it breaks the writing: a hole opens in the words, a ripple runs outwards knocking
-     * out the words it passes, and then the words close over again. Drawn by rubbing out part of the picture,
-     * so it has to run before the stars and sparks are drawn on top.
-     */
-    const breaks = (t: number, count: number) => {
-      for (let k = 0; k < count; k++) {
-        const f = fall(k, t);
-        const e = (f.u - f.flight) / f.life;
-        if (e < 0 || e >= 1) continue;
-        const big = (0.13 + 0.07 * hash(f.n, k + 21)) * h * dpr; // how far the ripple runs
-        const cx = (f.ex * h + w / 2) * dpr, cy = (f.end + 0.06) * h * dpr;
-        const out = 1 - Math.pow(1 - e, 3);
-        const hole = big * 0.42 * Math.min(1, e * 9) * (1 - Math.pow(e, 2.2)); // opens at once, heals slowly
-        const ring = big * (0.2 + 0.8 * out), band = Math.max(6 * dpr, big * 0.16);
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(1, 0.7); // wider than tall, like a ripple seen from the side
-        ctx.globalCompositeOperation = 'destination-out';
-        if (hole > 1) {
-          const g = ctx.createRadialGradient(0, 0, 0, 0, 0, hole);
-          g.addColorStop(0, 'rgba(0,0,0,1)');
-          g.addColorStop(0.7, 'rgba(0,0,0,1)');
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(0, 0, hole, 0, 6.2832);
-          ctx.fill();
-        }
-        const g = ctx.createRadialGradient(0, 0, Math.max(0, ring - band), 0, 0, ring + band);
-        g.addColorStop(0, 'rgba(0,0,0,0)');
-        g.addColorStop(0.5, `rgba(0,0,0,${0.95 * (1 - e) * (1 - e)})`);
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(0, 0, ring + band, 0, 6.2832);
-        ctx.fill();
-        ctx.restore();
-        const reach = big + band + 2;
-        dirty.push(Math.floor(cx - reach), Math.floor(cy - reach), Math.ceil(cx + reach), Math.ceil(cy + reach));
-      }
     };
 
     /** Stars that fall across the sky. Where one lands, bits are thrown up and fall back. */
@@ -377,7 +334,6 @@ export function Ascii() {
       }
       const falling = halfW < 0.5 ? 3 : 7;
       pointerLight();
-      breaks(t, falling);
       for (const [key, i] of next) stamp(ctx, i, key % cols, Math.floor(key / cols));
       drawn = next;
       pointerSparks(t);
