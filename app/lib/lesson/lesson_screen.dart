@@ -19,6 +19,7 @@ import '../profile/record_word.dart';
 import '../quran/quran_page.dart';
 import '../quran/references.dart';
 import 'call_panel.dart';
+import 'compact_call_header.dart';
 import 'teacher_page_swipe.dart';
 import 'lesson_channel.dart';
 import 'mark_sheet.dart';
@@ -488,14 +489,7 @@ class _LessonScreenState extends State<LessonScreen> {
                 onPointerDown: (_) => showChrome(),
                 child: Column(
                   children: [
-                    if (call != null)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        child: call,
-                      ),
+                    if (call != null) CompactCallHeader(panel: call),
                     Expanded(child: reader),
                     IgnorePointer(
                       ignoring: !chrome,
@@ -691,7 +685,8 @@ class _LessonScreenState extends State<LessonScreen> {
                             Expanded(child: reader),
                             const VerticalDivider(width: 1),
                             SizedBox(
-                              width: 320,
+                              width: (MediaQuery.sizeOf(context).width * .29)
+                                  .clamp(300.0, 390.0),
                               child: SingleChildScrollView(
                                 padding: const EdgeInsets.all(16),
                                 child: Column(
@@ -717,17 +712,9 @@ class _LessonScreenState extends State<LessonScreen> {
                       : Column(
                           children: [
                             if (call != null)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 4,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Expanded(child: call),
-                                    ...mediaButtons(),
-                                  ],
-                                ),
+                              CompactCallHeader(
+                                panel: call,
+                                controls: mediaButtons(),
                               ),
                             Expanded(child: reader),
                             const Divider(),
