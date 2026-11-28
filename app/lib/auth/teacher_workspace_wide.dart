@@ -262,13 +262,23 @@ extension _TeacherWide on _TeacherState {
   }
 
   Widget calls(_WorkspaceData d) {
-    final rows = d.sessions.where((s) => s.mode == LessonMode.online);
+    final byPupil = <String, List<LessonSession>>{};
+    for (final session in d.sessions.where(
+      (s) => s.mode == LessonMode.online,
+    )) {
+      (byPupil[session.studentId] ??= []).add(session);
+    }
     final live = d.sessions.where((s) => s.endedAt == null).firstOrNull;
+    String when(LessonSession session) =>
+        '${localDay(context, session.startedAt)} · ${localTime(context, session.startedAt)}';
+    String status(LessonSession session) => session.endedAt == null
+        ? l.lessonActive
+        : attendanceLabel(l, session.attendance);
     return ListView(
       padding: sectionPadding,
       children: [
         label(l.twPastCalls),
-        if (rows.isEmpty)
+        if (byPupil.isEmpty)
           EmptyState(
             icon: LucideIcons.phoneOff,
             title: l.shellNoCalls,
@@ -276,15 +286,36 @@ extension _TeacherWide on _TeacherState {
           )
         else
           block([
-            for (final r in rows)
-              if (pupil(r.studentId) case final s?)
-                ShellRow(
-                  leading: PupilAvatar(student: s, size: 40),
-                  title: s.fullName,
-                  subtitle:
-                      '${localDay(context, r.startedAt)} · ${r.endedAt == null ? l.lessonActive : attendanceLabel(l, r.attendance)}',
-                  trailing: rowCall(s, live),
-                  onTap: () => select(s),
+            for (final entry in byPupil.entries)
+              if (pupil(entry.key) case final student?)
+                Row(
+                  children: [
+                    Expanded(
+                      child: ExpansionTile(
+                        key: PageStorageKey('calls-${student.id}'),
+                        tilePadding: EdgeInsets.zero,
+                        leading: PupilAvatar(student: student, size: 40),
+                        title: Text(student.fullName),
+                        subtitle: Text(
+                          '${when(entry.value.first)} · ${status(entry.value.first)}',
+                        ),
+                        children: [
+                          for (final call in entry.value)
+                            ListTile(
+                              dense: true,
+                              title: Text(when(call)),
+                              subtitle: Text(status(call)),
+                            ),
+                          ListTile(
+                            leading: const Icon(LucideIcons.userRound),
+                            title: Text(l.profileDetails),
+                            onTap: () => select(student),
+                          ),
+                        ],
+                      ),
+                    ),
+                    rowCall(student, live),
+                  ],
                 ),
           ]),
       ],
