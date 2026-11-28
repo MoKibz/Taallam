@@ -223,3 +223,7 @@ A teacher's existing family invitation identifies the proposed pupil and track. 
 Finishing updates the invited pupil in place and records the guardian profile, consent and assignment in one transaction. The optional phone is stored in `private.guardian_contacts`, keyed by the parent profile. Public profile and directory reads do not expose it. Consuming an invitation removes all its drafts. A completed family invitation keeps the verified account ID and opaque draft ID as a receipt; authorized replay returns only completion status. A transfer has no signup receipt. Invitations consumed before this migration still return the existing unavailable result.
 
 Enrolments track the pupil's relationship with an organisation separately from permission to teach. See the [marketplace data and access contract](marketplace.md) for eligibility, reviews and departure records. Cross-organisation transfers require a confirmed departure.
+
+### iPhone pupil call alerts
+
+Migration 0021 binds an Apple notification address in `private.call_alert_devices` to one pupil, its authenticated login session and the APNs environment. Ending the login removes its registrations. `private.call_alert_deliveries` records leases and acknowledgements per online lesson and device. Addresses and delivery state are private. Only the sender can claim or finish deliveries.

@@ -1,0 +1,2 @@
+/* Mirrors lessonIncoming in app/lib/l10n/app_en.arb for system notifications. */
+"lessonIncoming" = "Your teacher is calling";

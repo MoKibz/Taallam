@@ -83,7 +83,7 @@ QuranData.wordsInRange(String from, String to) -> List<String>
 | Anyone else | token refused | | |
 
 - The student app does not request camera permission at all. Do not add a camera toggle for students.
-- Ringing: when a session row is created with `mode = online`, the student device shows the incoming call screen. For the demo, a realtime subscription on `sessions` while the app is open is enough. Real push notifications (FCM / APNs, CallKit) are after the hackathon.
+- Ringing: when a session row is created with `mode = online`, the student device shows the incoming call screen. A realtime subscription and foreground reconciliation ring in the app. A provisioned iPhone pupil build can additionally receive an audible system alert when backgrounded or locked. See [iPhone call alert setup](iphone-call-alerts.md).
 
 ## Realtime contract (B2)
 
@@ -126,7 +126,7 @@ Practice lists and "Needs help" are computed from the tables when read (a SQL vi
 
 ## What is deliberately left out of the hackathon build
 
-Payments and plans enforcement, real push notifications, call recording, SMS/WhatsApp delivery, the public teacher directory beyond a simple list, AI features. Design nothing that blocks them, but do not build them.
+Payments and plans enforcement, Android FCM and iOS CallKit, call recording, SMS/WhatsApp delivery, the public teacher directory beyond a simple list, AI features. Design nothing that blocks them, but do not build them.
 
 The Mac and Family apps share a Flutter project. Use the Mac teacher entry point and the mobile family entry point. Both connect to the same Supabase project. The local demo uses an isolated Supabase stack. The app reads its public connection settings at build time using `--dart-define-from-file=.env`. Never include administrative keys in this file.
 

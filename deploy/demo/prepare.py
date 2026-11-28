@@ -73,6 +73,10 @@ configure_room_lifecycle(services, livekit_config)
     'volumes':{'deno-cache':{},'db-config':{}}}, indent=2))
 (dest/'livekit.yml').write_text(yaml.safe_dump(livekit_config))
 shutil.copy(repo/'deploy/demo/gateway.conf', dest)
+(dest/'call-alerts').mkdir()
+for name in ('worker.mjs', 'compose.yaml'):
+    shutil.copy(repo/'deploy/demo/call-alerts'/name, dest/'call-alerts'/name)
+(dest/'call-alerts/worker.mjs').chmod(0o644)
 for folder in ['db','realtime','functions/main']:
     shutil.copytree(upstream/'volumes'/folder,dest/'volumes'/folder)
 for folder in (repo/'supabase/functions').iterdir():

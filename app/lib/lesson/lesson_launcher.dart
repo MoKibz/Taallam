@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../quran/quran_data.dart';
 import 'lesson_screen.dart';
+import 'pupil_call_alerts.dart';
 import 'teacher_lesson_host.dart';
 import '../core/avatars.dart';
 import '../core/theme.dart';
@@ -203,7 +204,9 @@ class IncomingLessonBanner extends StatefulWidget {
   State<IncomingLessonBanner> createState() => _IncomingState();
 }
 
-class _IncomingState extends State<IncomingLessonBanner> {
+class _IncomingState extends State<IncomingLessonBanner>
+    with WidgetsBindingObserver {
+  PupilCallAlerts? alerts;
   final client = Supabase.instance.client;
   final announced = <String>{};
   RealtimeChannel? channel;
@@ -216,6 +219,11 @@ class _IncomingState extends State<IncomingLessonBanner> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (widget.role == UserRole.student) {
+      alerts = PupilCallAlerts(client);
+      unawaited(alerts!.register());
+    }
     watch();
     timer = Timer.periodic(const Duration(seconds: 5), (_) {
       if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
@@ -223,6 +231,14 @@ class _IncomingState extends State<IncomingLessonBanner> {
         unawaited(refresh());
       }
     });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(refresh());
+      if (alerts != null) unawaited(alerts!.register());
+    }
   }
 
   void watch() {
@@ -292,6 +308,8 @@ class _IncomingState extends State<IncomingLessonBanner> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    alerts?.dispose();
     timer?.cancel();
     dismissRing();
     unawaited(client.removeChannel(channel!));
@@ -327,6 +345,7 @@ class _IncomingState extends State<IncomingLessonBanner> {
     if (!mounted || openId != null) {
       return;
     }
+    await HapticFeedback.heavyImpact();
     await SystemSound.play(SystemSoundType.alert);
     if (!mounted || active?['id'] != id || active?['joined_at'] != null) return;
     final pupil = widget.studentId;

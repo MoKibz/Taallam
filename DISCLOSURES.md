@@ -43,6 +43,7 @@ Package versions and transitive dependencies are recorded in the application loc
 
 | Name | Purpose | Licence |
 |---|---|---|
+| Node.js 22 | Optional Apple call alert sender. Uses the built-in HTTP/2, crypto and fetch APIs. | MIT, with [component licences](https://github.com/nodejs/node/blob/v22.x/LICENSE) |
 | Supabase self-host distribution and Edge Runtime | Backend deployment and functions | Apache-2.0 (distribution), MIT (Edge Runtime) |
 | Supabase Auth and Realtime | Authentication and shared lesson events | MIT (Auth), Apache-2.0 (Realtime) |
 | PostgREST | Database API | MIT |
