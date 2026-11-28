@@ -217,21 +217,18 @@ class _TeacherState extends State<TeacherWorkspace>
         .onPostgresChanges(
           event: PostgresChangeEvent.all,
           schema: 'public',
-          table: 'parent_messages',
-          callback: (event) {
-            if (mounted &&
-                pupil(event.newRecord['student_id'] as String?) != null) {
-              scheduleReload();
-            }
-          },
-        )
-        .onPostgresChanges(
-          event: PostgresChangeEvent.all,
-          schema: 'public',
           table: 'tasks',
           callback: (_) => scheduleReload(),
-        )
-        .subscribe();
+        );
+    for (final table in FamilyUpdateStore.tables) {
+      channel!.onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: table,
+        callback: (_) => scheduleReload(),
+      );
+    }
+    channel!.subscribe();
   }
 
   @override
@@ -279,11 +276,7 @@ class _TeacherState extends State<TeacherWorkspace>
           .inFilter('id', ids)
           .order('repeated_word_count', ascending: false)
           .order('full_name', ascending: true),
-      db
-          .from('parent_messages')
-          .select()
-          .inFilter('student_id', ids)
-          .order('created_at', ascending: false),
+      FamilyUpdateStore(db).allFor(ids),
       PlatformRepositories(db).nextLessons(ids),
     ).wait;
     return _WorkspaceData(
@@ -291,7 +284,7 @@ class _TeacherState extends State<TeacherWorkspace>
       tasks.map(StudentTask.fromJson).toList(),
       sessions.map(LessonSession.fromJson).toList(),
       flags,
-      updates.map(FamilyMessage.fromJson).toList(),
+      updates,
       next,
     );
   }
