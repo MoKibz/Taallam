@@ -5,6 +5,7 @@ Priority tags: **[MUST]** needed for the hackathon demo · **[SHOULD]** build if
 ## 1. Quran reader
 
 - **[MUST] Page view that looks like the printed mushaf.** Use the King Fahd Complex (QCF) page fonts with word-by-word layout data, so each page has the same lines as the printed Madani mushaf (604 pages, 15 lines) and each word is a separate tappable widget.
+- **Reading size.** Keep the original page available with centred button zoom and focal-point pinch zoom. In Flowing text, licensed Arabic words wrap right-to-left at a chosen size and retain their canonical marks, task endpoints and meanings. Each participant controls this presentation on their own device. The right page arrow advances and the left arrow goes back in every interface language.
 - **[MUST] Every word has a word ID**: `surah:ayah:word` (1-based), e.g. `1:4:2`. All marks, ranges and tasks use word IDs.
 - **[MUST] English translation.** A toggle shows the translation of the ayahs on the page below or beside the Arabic.
 - **[MUST] Word meaning on tap.** In reading mode, a student or parent tapping a word sees its English meaning. (For the teacher in a live lesson, a tap marks a mistake instead; the meaning is on long-press.)
