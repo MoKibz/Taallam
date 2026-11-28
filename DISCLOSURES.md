@@ -60,6 +60,7 @@ Quran Foundation Content API supplies online English word meanings and the Sahee
 | @types/react, @types/react-dom | Type definitions | MIT |
 | motion (with framer-motion, motion-dom, motion-utils) | Scroll-linked effects and the animated icons | MIT |
 | lucide-animated (pqoqubbw/icons) | Nine animated icon components, copied into `landing/src/icons/` with their licence | MIT |
+| Ta’allam logo (`landing/public/logo.png`, `favicon.png`) | Brand mark in the landing page header, footer and browser tab | Supplied by the team |
 | lucide-react | Static icons | ISC |
 | Inter via @fontsource-variable/inter | Typeface | SIL Open Font Licence 1.1 |
 | Quran page 591 image and word boxes | The live demo: the image is copied unchanged from `app/assets/quran/pages/`; the word boxes are a copy of `591.json` with the text field removed. Credited in the page footer. | Artwork: King Fahd Complex usage permission. Word boxes: quran-ws/quran-svg-elements, CC BY 4.0 |
