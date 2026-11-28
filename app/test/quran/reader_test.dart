@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madrasa_platform/l10n/app_localizations.dart';
 import 'package:madrasa_platform/quran/quran_page.dart';
@@ -203,11 +204,13 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(host(const ReaderScreen()));
       await tester.pumpAndSettle();
-      final reader = find.byType(InteractiveViewer).first;
+      final reader = find.byKey(const ValueKey('continuous-quran-scroll'));
       final center = tester.getCenter(reader);
-      final transform = tester
-          .widget<InteractiveViewer>(reader)
-          .transformationController!;
+      final ink = find.descendant(
+        of: find.byKey(const ValueKey(1)),
+        matching: find.byType(Image),
+      );
+      final beforeZoom = tester.getRect(ink);
       final left = await tester.startGesture(center - const Offset(35, 0));
       final right = await tester.startGesture(center + const Offset(35, 0));
       for (final dx in [55.0, 75.0, 105.0]) {
@@ -218,15 +221,19 @@ void main() {
       await left.up();
       await right.up();
       await tester.pumpAndSettle();
-      expect(transform.value.getMaxScaleOnAxis(), greaterThan(1.4));
-      final before = transform.value.getTranslation().x;
+      final zoomed = tester.getRect(ink);
+      expect(zoomed.width / beforeZoom.width, greaterThan(1.4));
+      expect(
+        zoomed.size.aspectRatio,
+        closeTo(beforeZoom.size.aspectRatio, .0001),
+      );
       await tester.drag(reader, const Offset(80, 0));
       await tester.pumpAndSettle();
-      expect(transform.value.getTranslation().x, isNot(before));
+      expect(tester.getRect(ink).left, greaterThan(zoomed.left));
       expect(find.text('Page 1'), findsOneWidget);
       await tester.tap(find.byTooltip('Fit page'));
       await tester.pumpAndSettle();
-      expect(transform.value.getMaxScaleOnAxis(), 1);
+      expect(tester.getSize(ink).width, closeTo(beforeZoom.width, .01));
 
       final originalWidth = tester.getSize(find.byType(Image).first).width;
       await tester.tap(find.byTooltip('English verse translation'));
@@ -242,13 +249,48 @@ void main() {
     },
   );
 
+  testWidgets(
+    'vertical wheel scrolls between printed pages; a horizontal trackpad swipe turns exactly once',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1140, 820);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(host(const ReaderScreen()));
+      await tester.pumpAndSettle();
+      final reader = find.byKey(const ValueKey('continuous-quran-scroll'));
+      final where = tester.getCenter(reader);
+      await tester.sendEventToBinding(
+        PointerScrollEvent(position: where, scrollDelta: const Offset(0, 390)),
+      );
+      await tester.pumpAndSettle();
+      final pages = tester.widgetList<QuranPage>(find.byType(QuranPage));
+      expect(pages.map((p) => p.page), containsAll([1, 2]));
+      expect(tester.getTopLeft(find.byKey(const ValueKey(1))).dy, lessThan(0));
+      await tester.sendEventToBinding(
+        PointerScrollEvent(position: where, scrollDelta: const Offset(0, 420)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Page 2'), findsOneWidget);
+      final pad = await tester.createGesture(kind: PointerDeviceKind.trackpad);
+      await pad.panZoomStart(where);
+      await pad.panZoomUpdate(where, pan: const Offset(90, 2));
+      await pad.panZoomEnd();
+      await tester.pumpAndSettle();
+      expect(find.text('Page 3'), findsOneWidget);
+    },
+  );
+
   testWidgets('swipe a printed page and jump to a selected surah', (
     tester,
   ) async {
     await tester.pumpWidget(host(const ReaderScreen(page: 604)));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('quran-word-114:6:3')), findsOneWidget);
-    await tester.fling(find.byType(PageView), const Offset(-500, 0), 1000);
+    await tester.fling(
+      find.byKey(const ValueKey('continuous-quran-scroll')),
+      const Offset(-500, 0),
+      1000,
+    );
     await tester.pumpAndSettle();
     expect(find.text('Page 603'), findsOneWidget);
     await tester.tap(find.byTooltip('Go to surah'));

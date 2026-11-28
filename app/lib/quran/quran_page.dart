@@ -30,6 +30,8 @@ class QuranPage extends StatefulWidget {
     this.fitWidth = false,
     this.enlarged = false,
     this.onZoomChanged,
+    this.readerArtWidth,
+    this.readerPanX = 0,
   });
   final int page;
   final MushafLayout layout;
@@ -39,6 +41,9 @@ class QuranPage extends StatefulWidget {
   final String? highlightedVerse;
   final bool fitWidth, enlarged;
   final ValueChanged<bool>? onZoomChanged;
+  /// A continuous reader owns the shared zoom scale and scroll position.
+  final double? readerArtWidth;
+  final double readerPanX;
 
   @override
   State<QuranPage> createState() => _QuranPageState();
@@ -148,9 +153,7 @@ class _QuranPageState extends State<QuranPage> {
             final height = constraints.hasBoundedHeight
                 ? constraints.maxHeight
                 : width / ratio;
-            final artWidth = widget.fitWidth
-                ? width
-                : math.min(width, height * ratio);
+            final artWidth = widget.readerArtWidth ?? (widget.fitWidth ? width : math.min(width, height * ratio));
             final artHeight = artWidth / ratio;
             final scale = artWidth / page.size.width;
             Rect scaled(Rect box) => Rect.fromLTRB(
@@ -212,6 +215,13 @@ class _QuranPageState extends State<QuranPage> {
               child: Stack(
                 key: _viewport,
                 children: [
+                  if (widget.readerArtWidth != null)
+                    Positioned(
+                      left: (width - artWidth) / 2 + widget.readerPanX,
+                      top: 0,
+                      width: artWidth, height: artHeight, child: art,
+                    )
+                  else
                   Positioned.fill(
                     child: InteractiveViewer(
                       transformationController: _transform,
