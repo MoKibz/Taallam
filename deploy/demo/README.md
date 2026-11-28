@@ -32,3 +32,20 @@ docker compose -f compose.json up -d --no-deps --force-recreate calls functions 
 Check that the worker is healthy, that a teacher can start a lesson, and that closing it disconnects participants. Preserve the database and dedicated volume state during rollback. The local Mac runner in `scripts/serve_calls_local.sh` starts its own cleanup loop and uses Docker's host gateway to reach the loopback call server.
 
 For the Apple Silicon demo built locally with Xcode 27, set `ARCHS = arm64` in a temporary Xcode build-settings file and pass its path through `XCODE_XCCONFIG_FILE` if Flutter cannot unpack both architectures. Copy the finished Mac bundle into a fresh output directory. For an ad-hoc local build, seal the outer bundle after packaging with `codesign --force --sign - --timestamp=none --entitlements app/macos/Runner/Release.entitlements "/path/to/Madrasa Teacher.app"`, then run `codesign --verify --deep --strict "/path/to/Madrasa Teacher.app"`. Store or Developer ID distribution requires its own signing configuration.
+
+## Scheduled database backups and recovery checks
+
+The OVH demo runs `madrasa-demo-backup.timer` daily at approximately 03:20 UTC. Its service writes an owner-only snapshot under `/var/backups/madrasa-demo/` and keeps completed snapshots for seven days. Each snapshot contains both PostgreSQL databases, global roles, database settings, the stack configuration and invitation service files. It contains credentials and belongs in private storage.
+
+To install the recovery scripts and timer on a replacement origin, copy the files from `deploy/demo/recovery/` to `/usr/local/lib/madrasa-demo-recovery/`, install the two systemd units in `/etc/systemd/system/`, and run the following as root.
+
+```sh
+systemctl daemon-reload
+systemctl start madrasa-demo-backup.service
+systemctl enable --now madrasa-demo-backup.timer
+systemctl list-timers madrasa-demo-backup.timer
+```
+
+Before an upgrade, start the backup service, then pass the resulting snapshot directory to `/usr/local/lib/madrasa-demo-recovery/verify-restore.sh`. The command checks the file hashes and restores roles and both databases using the recorded PostgreSQL image in an isolated container. It checks restored pupil relationships, marks and access rules. Keep that image available for recovery. Inspect the service result with `journalctl -u madrasa-demo-backup.service`.
+
+For loss of the host, copy a completed snapshot to private storage on a separate machine. The daily timer writes to the origin disk. Recover on a separate host first, using the archived stack configuration and database settings, the recorded PostgreSQL image and the role and database restore sequence in `verify-restore.sh`. Retain the original archive until sign-in, lesson marking, family access and call closure pass on the recovered deployment. Rebuild the web bundle from its source revision, reissue the hostname certificate and restore DNS routing at cutover.
