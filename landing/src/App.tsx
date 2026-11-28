@@ -109,7 +109,7 @@ const SAFETY = [
 ] as const;
 
 function Safety() {
-  const [ref, inView] = useInView<HTMLDListElement>({ threshold: 0.15 });
+  const [ref, inView] = useInView<HTMLDListElement>({ threshold: 0, margin: '0px 0px -10% 0px' });
   return (
     <section className="section" id="safety" aria-labelledby="safety-title">
       <Reveal as="h2"><span id="safety-title">What never happens</span></Reveal>

@@ -64,14 +64,31 @@ export function useInView<T extends Element>(opts: { once?: boolean; margin?: st
       { rootMargin: margin, threshold },
     );
     io.observe(el);
-    return () => io.disconnect();
+    // A second, plain check on scroll. The observer alone was seen to miss an element when the page
+    // jumped straight to it while loading, which left the content hidden for good.
+    const check = () => {
+      const r = el.getBoundingClientRect();
+      const seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+      if (r.height > 0 && seen >= Math.max(1, r.height * threshold)) {
+        setInView(true);
+        if (once) stop();
+      }
+    };
+    const stop = () => {
+      io.disconnect();
+      window.removeEventListener('scroll', check);
+      window.clearTimeout(soon);
+    };
+    window.addEventListener('scroll', check, { passive: true });
+    const soon = window.setTimeout(check, 400);
+    return stop;
   }, [once, margin, threshold]);
   return [ref, inView];
 }
 
 /** Fades its content up into place the first time it comes on screen. */
 export function Reveal({ children, className = '', delay = 0, as: Tag = 'div' }: { children: ReactNode; className?: string; delay?: number; as?: 'div' | 'p' | 'h2' }) {
-  const [ref, inView] = useInView<HTMLElement>({ threshold: 0.2, margin: '0px 0px -8% 0px' });
+  const [ref, inView] = useInView<HTMLElement>({ threshold: 0, margin: '0px 0px -10% 0px' });
   return (
     <Tag ref={ref as never} className={`rv${inView ? ' in' : ''} ${className}`.trim()} style={delay ? { ['--d' as string]: `${delay}ms` } : undefined}>
       {children}

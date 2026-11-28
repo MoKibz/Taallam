@@ -11,7 +11,7 @@ const STEPS = [
   'On Wednesday she calls, and hears him read.',
   'By next Saturday, she already knows how his week went.',
 ] as const;
-const STEP_MS = 2800;
+const STEP_MS = 1700;
 
 /** What a day shows once the story has reached `step`. */
 function dayAt(i: number, step: number): { kind: 'mosque' | 'home' | 'call' | 'empty'; word: string } {
@@ -23,22 +23,23 @@ function dayAt(i: number, step: number): { kind: 'mosque' | 'home' | 'call' | 'e
 /** The point of the product as a very short story: one week, first with only the mosque day, then filled in. */
 export function Week() {
   const reduced = usePrefersReducedMotion();
-  const [ref, inView] = useInView<HTMLElement>({ threshold: 0.4 });
+  const [ref, inView] = useInView<HTMLElement>({ threshold: 0, margin: '0px 0px -10% 0px' });
+  const [row, playing] = useInView<HTMLOListElement>({ threshold: 1 }); // the story starts once the whole row of days is on screen
   const [step, setStep] = useState(0);
   const last = STEPS.length - 1;
   const shown = reduced ? last : step;
 
   useEffect(() => {
-    if (!inView || reduced || step >= last) return;
-    const id = window.setTimeout(() => setStep((s) => s + 1), STEP_MS);
+    if (!playing || reduced || step >= last) return;
+    const id = window.setTimeout(() => setStep((s) => s + 1), step === 0 ? 1100 : STEP_MS);
     return () => window.clearTimeout(id);
-  }, [inView, reduced, step, last]);
+  }, [playing, reduced, step, last]);
 
   return (
     <section ref={ref} className={`week${inView ? ' in' : ''}`} aria-labelledby="week-title">
       <h2 id="week-title">One lesson a week is a long gap.</h2>
       <div className="wk-story">
-        <ol className={`wk-days wk-step-${shown}`} aria-hidden="true">
+        <ol ref={row} className={`wk-days wk-step-${shown}`} aria-hidden="true">
           {DAYS.map((day, i) => {
             const d = dayAt(i, shown);
             return (
