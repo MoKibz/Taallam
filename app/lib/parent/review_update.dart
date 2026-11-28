@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../l10n/app_localizations.dart';
 import 'update_templates.dart';
 
@@ -147,7 +148,7 @@ class _ReviewState extends State<ReviewUpdate> {
             if (failed) Text(l.failedAction),
             FilledButton.icon(
               onPressed: ready ? send : null,
-              icon: const Icon(Icons.check),
+              icon: const Icon(LucideIcons.check),
               label: Text(l.familyApprove),
             ),
           ],

@@ -6,7 +6,7 @@ $$;
 create function pg_temp.check_seed(ok boolean, label text) returns void language plpgsql as $$
 begin if ok is distinct from true then raise exception 'Seed check failed: %',label; end if; end $$;
 select pg_temp.check_seed(exists(select from public.tasks where student_id=pg_temp.id(201) and kind='reading' and due_date=current_date and status='set'), 'reading due today');
-select pg_temp.check_seed((select count(distinct session_id)>=3 from public.marks where student_id=pg_temp.id(201) and word_id='1:4:2'), 'repeated marks');
+select pg_temp.check_seed((select count(distinct session_id)>=3 from public.marks where student_id=pg_temp.id(201) and word_id='86:4:6'), 'repeated marks');
 select pg_temp.check_seed(exists(select from public.notes where student_id=pg_temp.id(201)), 'teacher note');
 select pg_temp.check_seed(exists(select from public.parent_messages where student_id=pg_temp.id(201) and status='sent' and approved_by is not null), 'approved and sent update');
 select pg_temp.check_seed((select count(distinct kind)=3 from public.tasks where student_id=pg_temp.id(202) and status='set' and kind in ('sabak','sabqi','manzil')), 'three hifz tasks');

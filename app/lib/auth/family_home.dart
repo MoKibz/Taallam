@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/avatars.dart';
+import '../core/shell/shell.dart';
 import '../core/theme.dart';
 import '../hifz/hifz_lesson_parts.dart';
 import '../l10n/app_localizations.dart';
@@ -52,59 +53,42 @@ class _FamilyHomeState extends State<FamilyHome> {
 
   Future<void> options(Student? s) async {
     final l = AppLocalizations.of(context)!;
-    final selection = await showMadrasaSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) {
-        Widget item(String key, IconData icon, String label) => ListTile(
-          leading: Icon(icon),
-          title: Text(label),
-          onTap: () => Navigator.pop(context, key),
-        );
-        return SafeArea(
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+    final selection = await showMoreSheet<String>(
+      context,
+      header: parent
+          ? Row(
               children: [
-                if (parent)
-                  ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: context.colors.accentSoft,
-                      child: Text(
-                        widget.profile.fullName
-                            .trim()
-                            .split(RegExp(r'\s+'))
-                            .where((part) => part.isNotEmpty)
-                            .take(2)
-                            .map((n) => n.characters.first)
-                            .join(),
-                      ),
-                    ),
-                    title: Text(widget.profile.fullName),
+                ParentAvatar(name: widget.profile.fullName),
+                const SizedBox(width: MadrasaSpace.md),
+                Expanded(
+                  child: Text(
+                    widget.profile.fullName,
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
-                item('reader', Icons.menu_book_outlined, l.reader),
-                if (s != null) ...[
-                  item('record', Icons.history, l.progressTab),
-                  if (s.track != StudentTrack.reading)
-                    item('hifz', Icons.bookmark_outline, l.hifz),
-                  if (!parent)
-                    item('picture', Icons.palette_outlined, l.choosePicture),
-                  if (parent) ...[
-                    item('activity', Icons.timer_outlined, l.familyWeekly),
-                    item('teacher', Icons.people_outline, l.manageTeachers),
-                    item('device', Icons.devices_outlined, l.deviceCode),
-                  ],
-                ],
-                if (parent) ...[
-                  item('directory', Icons.search, l.findMadrasa),
-                  item('invite', Icons.mail_outline, l.acceptInvite),
-                ],
-                item('signout', Icons.logout, l.signOut),
+                ),
               ],
-            ),
-          ),
-        );
-      },
+            )
+          : null,
+      items: [
+        MoreItem('reader', LucideIcons.bookOpen, l.reader),
+        if (s != null) ...[
+          MoreItem('record', LucideIcons.history, l.progressTab),
+          if (s.track != StudentTrack.reading)
+            MoreItem('hifz', LucideIcons.bookmark, l.hifz),
+          if (!parent)
+            MoreItem('picture', LucideIcons.palette, l.choosePicture),
+          if (parent) ...[
+            MoreItem('activity', LucideIcons.timer, l.familyWeekly),
+            MoreItem('teacher', LucideIcons.users, l.manageTeachers),
+            MoreItem('device', LucideIcons.monitorSmartphone, l.deviceCode),
+          ],
+        ],
+        if (parent) ...[
+          MoreItem('directory', LucideIcons.search, l.findMadrasa),
+          MoreItem('invite', LucideIcons.mail, l.acceptInvite),
+        ],
+        MoreItem('signout', LucideIcons.logOut, l.signOut),
+      ],
     );
     if (!mounted || selection == null) return;
     try {
@@ -146,7 +130,7 @@ class _FamilyHomeState extends State<FamilyHome> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.timer_outlined),
+                    leading: const Icon(LucideIcons.timer),
                     title: Text(l.familyWeekly),
                     subtitle: Text(
                       facts.seconds < 60
@@ -155,7 +139,7 @@ class _FamilyHomeState extends State<FamilyHome> {
                     ),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.event_available_outlined),
+                    leading: const Icon(LucideIcons.calendarCheck),
                     title: Text(l.familyAttendance),
                     subtitle: Text(
                       lesson == null
@@ -195,101 +179,71 @@ class _FamilyHomeState extends State<FamilyHome> {
       StudentTrack.both => l.both,
       null => l.children,
     };
+    Widget header(String? caption) => ScreenHeader(
+      title: title,
+      caption: caption,
+      avatar: s == null
+          ? ParentAvatar(name: widget.profile.fullName)
+          : PupilAvatar(student: s, size: 40),
+      avatarTooltip: l.homeOptions,
+      onAvatar: () => options(s),
+      titleChoices: parent && children.length > 1
+          ? [for (final child in children) (child.id, child.fullName)]
+          : const [],
+      titleChoicesTooltip: l.children,
+      onTitleChoice: (id) => setState(() => chosen = id),
+    );
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
-            child: RefreshIndicator(
-              onRefresh: () async {
-                setState(() => revision++);
-                widget.onRefresh();
-              },
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(MadrasaSpace.xl),
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (parent && s?.homeOrgId != null)
-                              FutureBuilder<String?>(
-                                future: school(s!.homeOrgId!),
-                                builder: (context, snap) => Text(
-                                  [track, ?snap.data].join(' · '),
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              )
-                            else
-                              Text(
-                                parent
-                                    ? track
-                                    : DateFormat.EEEE(
-                                        l.localeName,
-                                      ).format(DateTime.now()),
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            if (parent && children.length > 1)
-                              PopupMenuButton<String>(
-                                tooltip: l.children,
-                                onSelected: (id) => setState(() => chosen = id),
-                                itemBuilder: (_) => [
-                                  for (final child in children)
-                                    PopupMenuItem(
-                                      value: child.id,
-                                      child: Text(child.fullName),
-                                    ),
-                                ],
-                                child: ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    minHeight: 48,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          title,
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.headlineMedium,
-                                        ),
-                                      ),
-                                      const Icon(Icons.expand_more),
-                                    ],
-                                  ),
-                                ),
-                              )
-                            else
-                              Text(
-                                title,
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.headlineMedium,
-                              ),
-                          ],
-                        ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (parent && s?.homeOrgId != null)
+                  FutureBuilder<String?>(
+                    future: school(s!.homeOrgId!),
+                    builder: (context, snap) =>
+                        header([track, ?snap.data].join(' · ')),
+                  )
+                else
+                  header(parent ? track : null),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: () async {
+                      setState(() => revision++);
+                      widget.onRefresh();
+                    },
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(
+                        MadrasaSpace.lg,
+                        MadrasaSpace.sm,
+                        MadrasaSpace.lg,
+                        MadrasaSpace.xl,
                       ),
-                      IconButton(
-                        tooltip: l.homeOptions,
-                        onPressed: () => options(s),
-                        icon: s == null
-                            ? const Icon(Icons.more_horiz)
-                            : PupilAvatar(student: s, size: 48),
-                      ),
-                    ],
+                      children: [
+                        if (s == null)
+                          EmptyState(
+                            icon: LucideIcons.usersRound,
+                            title: l.empty,
+                          )
+                        else if (parent)
+                          ParentHome(
+                            key: ValueKey((s.id, revision)),
+                            student: s,
+                          )
+                        else
+                          StudentHome(
+                            key: ValueKey((s.id, revision)),
+                            student: s,
+                          ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: MadrasaSpace.xl),
-                  if (s == null)
-                    Text(l.empty)
-                  else if (parent)
-                    ParentHome(key: ValueKey((s.id, revision)), student: s)
-                  else
-                    StudentHome(key: ValueKey((s.id, revision)), student: s),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

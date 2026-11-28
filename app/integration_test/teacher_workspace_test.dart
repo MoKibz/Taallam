@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:madrasa_platform/core/app.dart';
+import 'package:madrasa_platform/core/shell/shell.dart';
 import 'package:madrasa_platform/register/register_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -71,7 +72,7 @@ void main() {
     await capture('teacher-workspace-wide');
     await tap(find.text('Students').first);
     await wait(find.text('Search students'));
-    await tap(find.widgetWithText(ListTile, 'Maryam').first);
+    await tap(find.widgetWithText(ShellRow, 'Maryam').first);
     await wait(find.text('Hifz'));
     await capture('teacher-students-wide');
     await tap(find.text('Classes').first);
@@ -84,7 +85,7 @@ void main() {
     await wait(find.text('Drafts'));
     await tap(find.text('Today').first);
     await view(const Size(390, 844));
-    await wait(find.byType(NavigationBar));
+    await wait(find.byType(FloatingNavBar));
     await wait(find.text('Maryam'));
     await capture('teacher-workspace-phone');
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
@@ -98,7 +99,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField), 'Mary');
     await wait(find.text('Maryam'));
     expect(find.text('Ahmed'), findsNothing);
-    await tap(find.widgetWithText(ListTile, 'Maryam'));
+    await tap(find.widgetWithText(ShellRow, 'Maryam'));
     await wait(find.text('Hifz'));
     await tester.pageBack();
     await tester.pump(const Duration(milliseconds: 350));

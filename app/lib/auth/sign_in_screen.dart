@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'onboarding.dart';
 import '../core/theme.dart';
@@ -75,7 +76,7 @@ class _SignInState extends State<SignInScreen> {
                       child: Padding(
                         padding: const EdgeInsets.all(MadrasaSpace.md),
                         child: Icon(
-                          Icons.menu_book_outlined,
+                          LucideIcons.bookOpen,
                           color: c.colors.accent,
                           size: 32,
                         ),

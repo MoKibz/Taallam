@@ -17,7 +17,10 @@ Hackathon rule: teams must disclose prior work and public libraries. Add a row w
 | intl | Localised formatting | BSD-3-Clause |
 | flutter_lints | Static checks | BSD-3-Clause |
 | shared_preferences | Keep the native demo invitation in app-private preferences until it expires | BSD-3-Clause |
-| Material Icons | Interface controls, teacher silhouette and six of the seven pupil pictures. The kite is drawn in Flutter for this app. | Apache-2.0 |
+| Material Icons | Built-in Flutter controls only (for example the date picker and back button) | Apache-2.0 |
+| lucide_icons_flutter | Flutter package that ships the Lucide icon font | MIT |
+| Lucide icons | Interface icons, teacher silhouette and six of the seven pupil pictures. The kite is drawn in Flutter for this app. | ISC |
+| Inter 4.1 (rsms/inter) | Interface typeface for Latin text, regular to bold. Licence text in `app/assets/fonts/Inter-OFL.txt`. | SIL OFL 1.1 |
 | Colima, Lima, Docker CLI | Isolated local backend environment | MIT (Colima), Apache-2.0 (Lima and Docker CLI) |
 
 Package versions and transitive dependencies are recorded in the application lockfile. The seed accounts and their records were created for this demo.

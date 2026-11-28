@@ -1,9 +1,11 @@
 import '../core/reading_timer.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../quran/quran_page.dart';
+import '../quran/references.dart';
 
 class HifzLessonParts extends StatefulWidget {
   final String studentId;
@@ -19,12 +21,14 @@ class HifzLessonParts extends StatefulWidget {
 
 class _PartsState extends State<HifzLessonParts> {
   TaskKind kind = TaskKind.sabak;
-  late final tasks = Supabase.instance.client
-      .from('tasks')
-      .select()
-      .eq('student_id', widget.studentId)
-      .neq('kind', 'reading')
-      .order('created_at', ascending: false);
+  late final tasks = QuranData.load().then(
+    (_) => Supabase.instance.client
+        .from('tasks')
+        .select()
+        .eq('student_id', widget.studentId)
+        .neq('kind', 'reading')
+        .order('created_at', ascending: false),
+  );
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -68,9 +72,9 @@ class _PartsState extends State<HifzLessonParts> {
               Padding(padding: const EdgeInsets.all(12), child: Text(l.noTask)),
             for (final task in open)
               ListTile(
-                title: Text('${task.fromWord} – ${task.toWord}'),
+                title: Text(rangeReference(l, task.fromWord, task.toWord)),
                 onTap: () => widget.onSelect(task),
-                trailing: const Icon(Icons.menu_book_outlined),
+                trailing: const Icon(LucideIcons.bookOpen),
               ),
           ],
         );
@@ -107,7 +111,9 @@ class HifzToday extends StatelessWidget {
                     builder: (ctx) => ReadingTimer(
                       child: Scaffold(
                         appBar: AppBar(
-                          title: Text('${task.fromWord} – ${task.toWord}'),
+                          title: Text(
+                            rangeReference(l, task.fromWord, task.toWord),
+                          ),
                         ),
                         body: ListView(
                           children: [
@@ -146,7 +152,7 @@ class HifzToday extends StatelessWidget {
                 children: [
                   for (final row in s.requireData)
                     ListTile(
-                      leading: const Icon(Icons.check),
+                      leading: const Icon(LucideIcons.check),
                       title: Text('${row["from_word"]} – ${row["to_word"]}'),
                     ),
                 ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../auth/student_home.dart' show IdleLesson;
@@ -56,7 +57,7 @@ class _ParentHomeState extends State<ParentHome> {
         IncomingLessonBanner(
           studentId: widget.student.id,
           role: UserRole.parent,
-          idle: const IdleLesson(),
+          idle: IdleLesson(studentId: widget.student.id),
         ),
         const SizedBox(height: MadrasaSpace.xl),
         Text(l.homeLastSix, style: label),
@@ -158,8 +159,8 @@ class LessonDays extends StatelessWidget {
                               ),
                               child: Icon(
                                 inPerson
-                                    ? Icons.mosque_outlined
-                                    : Icons.phone_outlined,
+                                    ? LucideIcons.mosque
+                                    : LucideIcons.phone,
                                 color: tint,
                                 size: 21,
                               ),

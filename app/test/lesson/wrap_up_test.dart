@@ -70,7 +70,7 @@ void main() {
         await tester.ensureVisible(fields.at(index));
         await tester.enterText(fields.at(index), value);
       }
-      final finish = find.widgetWithText(FilledButton,'Finish');
+      final finish = find.widgetWithText(FilledButton, 'Finish');
       await tester.ensureVisible(finish);
       await tester.tap(finish);
       await tester.pumpAndSettle();

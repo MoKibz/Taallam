@@ -1,10 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/avatars.dart';
+import '../core/shell/shell.dart';
 import '../core/theme.dart';
+import '../data/repositories.dart';
+import '../data/schedule.dart';
 import '../l10n/app_localizations.dart';
 import '../lesson/lesson_launcher.dart';
 import '../lesson/teacher_lesson_host.dart';
@@ -18,6 +22,7 @@ import '../profile/record_word.dart';
 import '../profile/profile_screen.dart';
 import '../quran/reader_screen.dart';
 import '../quran/quran_data.dart';
+import '../quran/references.dart';
 import '../register/register_screen.dart';
 import 'onboarding.dart';
 
@@ -25,12 +30,12 @@ part 'teacher_workspace_phone.dart';
 part 'teacher_workspace_wide.dart';
 
 enum _Section {
-  today(Icons.today_outlined),
-  students(Icons.people_outline),
-  classes(Icons.school_outlined),
-  calls(Icons.call_outlined),
-  register(Icons.event_available_outlined),
-  updates(Icons.mail_outline);
+  today(LucideIcons.calendarDays),
+  students(LucideIcons.users),
+  classes(LucideIcons.graduationCap),
+  calls(LucideIcons.phone),
+  register(LucideIcons.calendarCheck),
+  updates(LucideIcons.mail);
 
   const _Section(this.icon);
   final IconData icon;
@@ -42,6 +47,29 @@ enum _Section {
     _Section.register => l.register,
     _Section.updates => l.twUpdates,
   };
+}
+
+/// The Students chips: every pupil, a learning track, or the needs-help list.
+enum StudentFilter { all, reading, hifz, help }
+
+/// Pupils whose name contains [query] and who fit [filter]. A pupil on both
+/// tracks shows under Reading and Hifz; [flagged] holds the needs-help ids.
+List<Student> filterPupils(
+  List<Student> pupils, {
+  String query = '',
+  StudentFilter filter = StudentFilter.all,
+  Set<String> flagged = const {},
+}) {
+  final q = query.trim().toLowerCase();
+  return pupils.where((s) {
+    if (!s.fullName.toLowerCase().contains(q)) return false;
+    return switch (filter) {
+      StudentFilter.all => true,
+      StudentFilter.reading => s.track != StudentTrack.hifz,
+      StudentFilter.hifz => s.track != StudentTrack.reading,
+      StudentFilter.help => flagged.contains(s.id),
+    };
+  }).toList();
 }
 
 class TeacherWorkspace extends StatefulWidget {
@@ -65,12 +93,16 @@ class _WorkspaceData {
     this.sessions,
     this.flags,
     this.updates,
+    this.nextLessons,
   );
   final String? org;
   final List<StudentTask> tasks;
   final List<LessonSession> sessions;
   final List<Map<String, dynamic>> flags;
   final List<FamilyMessage> updates;
+
+  /// Each pupil's next appointment that has not become a call yet.
+  final Map<String, DateTime> nextLessons;
 }
 
 class _TeacherState extends State<TeacherWorkspace> {
@@ -80,6 +112,7 @@ class _TeacherState extends State<TeacherWorkspace> {
   RealtimeChannel? channel;
   String? chosen, chosenUpdate;
   String search = '';
+  StudentFilter studentFilter = StudentFilter.all;
   bool sent = false, openingReview = false;
   AppLocalizations get l => AppLocalizations.of(context)!;
   bool get wide => MediaQuery.sizeOf(context).width >= 840;
@@ -150,8 +183,8 @@ class _TeacherState extends State<TeacherWorkspace> {
                   .eq('id', org)
                   .maybeSingle())?['name']
               as String?;
-    if (ids.isEmpty) return _WorkspaceData(orgName, [], [], [], []);
-    final (tasks, sessions, flags, updates) = await (
+    if (ids.isEmpty) return _WorkspaceData(orgName, [], [], [], [], {});
+    final (tasks, sessions, flags, updates, next) = await (
       db
           .from('tasks')
           .select()
@@ -170,13 +203,13 @@ class _TeacherState extends State<TeacherWorkspace> {
           .select()
           .inFilter('id', ids)
           .order('repeated_word_count', ascending: false)
-          .order('full_name', ascending: true)
-          .limit(3),
+          .order('full_name', ascending: true),
       db
           .from('parent_messages')
           .select()
           .inFilter('student_id', ids)
           .order('created_at', ascending: false),
+      PlatformRepositories(db).nextLessons(ids),
     ).wait;
     return _WorkspaceData(
       orgName,
@@ -184,6 +217,7 @@ class _TeacherState extends State<TeacherWorkspace> {
       sessions.map(LessonSession.fromJson).toList(),
       flags,
       updates.map(FamilyMessage.fromJson).toList(),
+      next,
     );
   }
 
@@ -210,11 +244,103 @@ class _TeacherState extends State<TeacherWorkspace> {
     setState(() {
       tab = dest;
       search = '';
+      studentFilter = StudentFilter.all;
       future = load();
     });
   }
 
   void filter(String value) => setState(() => search = value);
+  void filterStudents(StudentFilter value) =>
+      setState(() => studentFilter = value);
+
+  /// Pupils matching the search box and the chosen chip.
+  List<Student> visiblePupils(_WorkspaceData d) => filterPupils(
+    widget.pupils,
+    query: search,
+    filter: studentFilter,
+    flagged: {for (final f in d.flags) f['id'] as String},
+  );
+
+  Widget studentChips({EdgeInsetsGeometry? padding}) => ChipRow<StudentFilter>(
+    padding: padding ?? const EdgeInsets.symmetric(horizontal: MadrasaSpace.lg),
+    selected: studentFilter,
+    onSelected: filterStudents,
+    items: [
+      ChipItem(StudentFilter.all, l.shellAll),
+      ChipItem(StudentFilter.reading, l.reading),
+      ChipItem(StudentFilter.hifz, l.hifz),
+      ChipItem(StudentFilter.help, l.needsHelp),
+    ],
+  );
+
+  Widget updateChips(_WorkspaceData d, {EdgeInsetsGeometry? padding}) =>
+      ChipRow<bool>(
+        padding:
+            padding ?? const EdgeInsets.symmetric(horizontal: MadrasaSpace.lg),
+        selected: sent,
+        onSelected: showSent,
+        items: [
+          ChipItem(false, l.twDrafts, count: count(_Section.updates, d)),
+          ChipItem(true, l.twSent),
+        ],
+      );
+
+  String? get photo =>
+      db.auth.currentUser?.userMetadata?['avatar_url'] as String?;
+
+  /// Everything outside the main tabs, in one grid. Wide screens already show
+  /// the sections in the sidebar, so only the other actions are listed there.
+  Future<void> showMore(_WorkspaceData d) async {
+    final choice = await showMoreSheet<String>(
+      context,
+      header: Row(
+        children: [
+          TeacherAvatar(
+            name: widget.profile.fullName,
+            photoUrl: photo,
+            size: 40,
+          ),
+          const SizedBox(width: MadrasaSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.profile.fullName,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                if (d.org != null)
+                  Text(d.org!, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
+          ),
+        ],
+      ),
+      items: [
+        if (!wide)
+          for (final t in [_Section.register, _Section.classes, _Section.calls])
+            MoreItem(t.name, t.icon, t.nameFor(l)),
+        MoreItem('reader', LucideIcons.bookOpen, l.reader),
+        MoreItem('invite', LucideIcons.userPlus, l.invitePupil),
+        if (!wide) MoreItem('refresh', LucideIcons.refreshCw, l.refresh),
+        MoreItem('signout', LucideIcons.logOut, l.signOut),
+      ],
+    );
+    if (!mounted || choice == null) return;
+    switch (choice) {
+      case 'reader':
+        await open(const ReaderScreen());
+      case 'invite':
+        await invite();
+      case 'refresh':
+        reload();
+      case 'signout':
+        await db.auth.signOut();
+      default:
+        nav(_Section.values.byName(choice));
+    }
+  }
+
   void showSent(bool value) => setState(() {
     sent = value;
     chosenUpdate = null;
@@ -292,19 +418,7 @@ class _TeacherState extends State<TeacherWorkspace> {
     StudentTrack.both => l.both,
   };
   String taskLabel(StudentTask task) => passage(task.fromWord, task.toWord);
-  String passage(String first, String last) {
-    final from = first.split(':').map(int.parse).toList();
-    final to = last.split(':').map(int.parse).toList();
-    final surah = QuranData.surahs
-        .where((s) => s.number == from.first)
-        .firstOrNull;
-    if (surah == null || from.first != to.first) {
-      return '$first – $last';
-    }
-    return from[1] == to[1]
-        ? l.familyVerse(surah.name, from[1].toString())
-        : l.familyVerses(surah.name, from[1].toString(), to[1].toString());
-  }
+  String passage(String first, String last) => rangeReference(l, first, last);
 
   String taskFor(_WorkspaceData d, Student s) {
     final t = d.tasks.where((t) => t.studentId == s.id).firstOrNull;

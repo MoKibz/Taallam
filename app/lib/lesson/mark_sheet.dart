@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 import '../l10n/app_localizations.dart';
 import '../quran/printed_art.dart';
@@ -27,15 +28,11 @@ class _MarkState extends State<MarkSheet> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final types = [
-      ('tajweed', l.lessonTajweed, Icons.graphic_eq),
-      (
-        'pronunciation',
-        l.lessonPronunciation,
-        Icons.record_voice_over_outlined,
-      ),
-      ('forgot', l.lessonForgot, Icons.more_horiz),
-      ('wrong_word', l.lessonWrongWord, Icons.swap_horiz),
-      ('stop', l.lessonStop, Icons.pause_circle_outline),
+      ('tajweed', l.lessonTajweed, LucideIcons.audioLines),
+      ('pronunciation', l.lessonPronunciation, LucideIcons.speech),
+      ('forgot', l.lessonForgot, LucideIcons.ellipsis),
+      ('wrong_word', l.lessonWrongWord, LucideIcons.arrowLeftRight),
+      ('stop', l.lessonStop, LucideIcons.circlePause),
     ];
     void select(int index) => Navigator.pop(context, <String, dynamic>{
       'word_id': widget.word,
@@ -115,7 +112,7 @@ class _MarkState extends State<MarkSheet> {
               else
                 TextButton.icon(
                   onPressed: () => setState(() => editing = true),
-                  icon: const Icon(Icons.add),
+                  icon: const Icon(LucideIcons.plus),
                   label: Text(l.lessonAddNote),
                 ),
             ],

@@ -88,17 +88,6 @@
   "lessonNextPage": "Next page",
   "lessonWaiting": "Waiting for the student",
   "lessonJoinError": "Couldn’t open the lesson.",
-  "lessonRangeValue": "{start} to {end}",
-  "@lessonRangeValue": {
-    "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
-        "type": "String"
-      }
-    }
-  },
   "lessonTaskKind": "Task type",
   "lessonEnded": "Lesson ended",
   "lessonCancel": "Cancel",
@@ -139,12 +128,9 @@
   "changeTeacher": "Change teacher",
   "teacherCode": "Individual teacher ID",
   "noOtherTeachers": "No other teachers available",
-  "wordInLessons": "Word {word} in {count} lessons",
+  "wordInLessons": "{count, plural, =1{In 1 lesson} other{In {count} lessons}}",
   "@wordInLessons": {
     "placeholders": {
-      "word": {
-        "type": "String"
-      },
       "count": {
         "type": "int"
       }
@@ -169,14 +155,6 @@
     "placeholders": {
       "number": {
         "type": "int"
-      }
-    }
-  },
-  "fromAyah": "Ayah {reference}",
-  "@fromAyah": {
-    "placeholders": {
-      "reference": {
-        "type": "String"
       }
     }
   },
@@ -228,14 +206,6 @@
   "addNote": "Add note",
   "addKnowItem": "Add learning item",
   "itemLabel": "Learning item",
-  "lessonWord": "Word {word}",
-  "@lessonWord": {
-    "placeholders": {
-      "word": {
-        "type": "String"
-      }
-    }
-  },
   "notesOrItems": "Notes and learning items",
   "taskHistory": "Previous tasks",
   "quranReader": "Quran reader",
@@ -451,20 +421,6 @@
       }
     }
   },
-  "familyExactRange": "{passage} ({first}–{last})",
-  "@familyExactRange": {
-    "placeholders": {
-      "passage": {
-        "type": "String"
-      },
-      "first": {
-        "type": "String"
-      },
-      "last": {
-        "type": "String"
-      }
-    }
-  },
   "familySurah": "Surah {number}",
   "@familySurah": {
     "placeholders": {
@@ -569,6 +525,14 @@
   "homeSimple": "Simple",
   "homeListen": "Listen",
   "homeAyahs": "Ayah {range}",
+  "homeAyahRange": "Ayahs {range}",
+  "@homeAyahRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
   "homeReadAlready": "Marked as read",
   "homeOptions": "Options",
   "homeNextLesson": "Next lesson",
@@ -584,5 +548,227 @@
   "twTask": "Task",
   "twComingBack": "Coming back",
   "twToDo": "To do",
-  "twUpNext": "Up next"
+  "twUpNext": "Up next",
+  "rangeAcrossSurahs": "{firstSurah} {firstAyah} – {lastSurah} {lastAyah}",
+  "@rangeAcrossSurahs": {
+    "placeholders": {
+      "firstSurah": {
+        "type": "String"
+      },
+      "firstAyah": {
+        "type": "String"
+      },
+      "lastSurah": {
+        "type": "String"
+      },
+      "lastAyah": {
+        "type": "String"
+      }
+    }
+  },
+  "updateRead": "{student} read {passage} {when}.",
+  "@updateRead": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      },
+      "passage": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCame": "{student} came to the lesson {when}.",
+  "@updateCame": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "updateLateRead": "{student} came late {when} and read {passage}.",
+  "@updateLateRead": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      },
+      "passage": {
+        "type": "String"
+      }
+    }
+  },
+  "updateLate": "{student} came late to the lesson {when}.",
+  "@updateLate": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAbsent": "{student} missed the lesson {when}.",
+  "@updateAbsent": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "updateToday": "today",
+  "updateOnDay": "on {day}",
+  "@updateOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNoMistakes": "No mistakes were marked.",
+  "updateMistakes": "{count, plural, =1{One mistake to go over: {focus}.} other{{count} mistakes to go over, mostly {focus}.}}",
+  "@updateMistakes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "updateFocus": "{type, select, tajweed{tajweed} pronunciation{pronunciation} forgot{remembering the words} wrongWord{reading the right word} stop{where to stop and start} other{{type}}}",
+  "@updateFocus": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAnd": "{first} and {second}",
+  "@updateAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNext": "Next {kind}: {passage}.",
+  "@updateNext": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "passage": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNextBy": "Next {kind}: {passage}, by {day}.",
+  "@updateNextBy": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "passage": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "updateSimpleCame": "{student} came today.",
+  "@updateSimpleCame": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "updateSimpleCameOn": "{student} came on {day}.",
+  "@updateSimpleCameOn": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "updateSimpleLate": "{student} came late.",
+  "@updateSimpleLate": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "updateSimpleAbsent": "{student} missed the lesson.",
+  "@updateSimpleAbsent": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "updateSimpleRead": "Read {passage}.",
+  "@updateSimpleRead": {
+    "placeholders": {
+      "passage": {
+        "type": "String"
+      }
+    }
+  },
+  "updateSimpleMistakes": "{count, plural, =0{No mistakes.} =1{1 mistake to go over.} other{{count} mistakes to go over.}}",
+  "@updateSimpleMistakes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "updateSimpleNext": "Next: {passage}.",
+  "@updateSimpleNext": {
+    "placeholders": {
+      "passage": {
+        "type": "String"
+      }
+    }
+  },
+  "updateSimpleBy": "By {day}.",
+  "@updateSimpleBy": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "shellAll": "All",
+  "shellInviteHint": "Invite a family to get started.",
+  "shellAllSent": "All sent",
+  "shellNothingSent": "Nothing sent yet",
+  "shellSentHint": "Approved updates will show here.",
+  "shellNoMatchHint": "Try another name or filter.",
+  "shellNoCalls": "No calls yet",
+  "shellCallsHint": "Online lessons will show here.",
+  "shellOtherDay": "Choose another day.",
+  "shellNothingToGoOver": "Nothing to go over",
+  "shellGoOverHint": "Words from your lessons will show here.",
+  "shellNoLessonHint": "The teacher will set the next time."
 }

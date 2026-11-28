@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/models.dart';
@@ -9,6 +10,7 @@ import '../core/reading_timer.dart';
 import 'family_home.dart';
 import 'teacher_workspace.dart';
 import '../core/avatars.dart';
+import '../core/shell/shell.dart';
 import '../profile/profile_screen.dart';
 import '../quran/reader_screen.dart';
 import '../register/register_screen.dart';
@@ -117,30 +119,34 @@ class _HomeState extends ConsumerState<RoleHome> {
   Widget _adminHome(Profile profile, List<Student> pupils) {
     final l = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(profile.fullName),
-        actions: [
-          IconButton(
-            tooltip: l.signOut,
-            icon: const Icon(Icons.logout),
-            onPressed: db.auth.signOut,
-          ),
-        ],
-      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 850),
             child: ListView(
-              padding: const EdgeInsets.all(MadrasaSpace.xl),
+              padding: const EdgeInsets.fromLTRB(
+                MadrasaSpace.lg,
+                0,
+                MadrasaSpace.lg,
+                MadrasaSpace.xl,
+              ),
               children: [
-                Text(l.admin, style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: MadrasaSpace.xs),
-                Text(
-                  l.workspace,
-                  style: Theme.of(context).textTheme.displaySmall,
+                ScreenHeader(
+                  title: l.workspace,
+                  caption: '${l.admin} · ${profile.fullName}',
+                  avatar: ParentAvatar(name: profile.fullName),
+                  padding: const EdgeInsetsDirectional.only(
+                    top: MadrasaSpace.md,
+                    bottom: MadrasaSpace.lg,
+                  ),
+                  actions: [
+                    HeaderAction(
+                      icon: LucideIcons.logOut,
+                      tooltip: l.signOut,
+                      onPressed: db.auth.signOut,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: MadrasaSpace.xl),
                 Wrap(
                   spacing: MadrasaSpace.sm,
                   runSpacing: MadrasaSpace.sm,
@@ -148,7 +154,7 @@ class _HomeState extends ConsumerState<RoleHome> {
                     FilledButton.icon(
                       onPressed: () =>
                           open(const OnboardingForm(mode: SetupMode.pupil)),
-                      icon: const Icon(Icons.person_add_alt),
+                      icon: const Icon(LucideIcons.userPlus),
                       label: Text(l.invitePupil),
                     ),
                     OutlinedButton(
@@ -175,20 +181,17 @@ class _HomeState extends ConsumerState<RoleHome> {
                 ),
                 const SizedBox(height: MadrasaSpace.xxl),
                 Text(l.pupils, style: Theme.of(context).textTheme.titleLarge),
-                const Divider(),
-                if (pupils.isEmpty) ListTile(title: Text(l.empty)),
-                for (final pupil in pupils) ...[
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
+                const SizedBox(height: MadrasaSpace.sm),
+                if (pupils.isEmpty)
+                  EmptyState(icon: LucideIcons.usersRound, title: l.empty),
+                for (final pupil in pupils)
+                  ShellRow(
                     leading: PupilAvatar(student: pupil),
-                    title: Text(pupil.fullName),
-                    trailing: const Icon(Icons.chevron_right),
+                    title: pupil.fullName,
                     onTap: () => open(
                       ProfileScreen(student: pupil, role: UserRole.admin),
                     ),
                   ),
-                  const Divider(),
-                ],
               ],
             ),
           ),

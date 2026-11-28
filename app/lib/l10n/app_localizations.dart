@@ -583,12 +583,6 @@ abstract class AppLocalizations {
   /// **'Couldn’t open the lesson.'**
   String get lessonJoinError;
 
-  /// No description provided for @lessonRangeValue.
-  ///
-  /// In en, this message translates to:
-  /// **'{start} to {end}'**
-  String lessonRangeValue(String start, String end);
-
   /// No description provided for @lessonTaskKind.
   ///
   /// In en, this message translates to:
@@ -832,8 +826,8 @@ abstract class AppLocalizations {
   /// No description provided for @wordInLessons.
   ///
   /// In en, this message translates to:
-  /// **'Word {word} in {count} lessons'**
-  String wordInLessons(String word, int count);
+  /// **'{count, plural, =1{In 1 lesson} other{In {count} lessons}}'**
+  String wordInLessons(int count);
 
   /// No description provided for @typeCount.
   ///
@@ -846,12 +840,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page {number}'**
   String pageNumber(int number);
-
-  /// No description provided for @fromAyah.
-  ///
-  /// In en, this message translates to:
-  /// **'Ayah {reference}'**
-  String fromAyah(String reference);
 
   /// No description provided for @minutesCount.
   ///
@@ -972,12 +960,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Learning item'**
   String get itemLabel;
-
-  /// No description provided for @lessonWord.
-  ///
-  /// In en, this message translates to:
-  /// **'Word {word}'**
-  String lessonWord(String word);
 
   /// No description provided for @notesOrItems.
   ///
@@ -1507,12 +1489,6 @@ abstract class AppLocalizations {
   /// **'{first} to {last}'**
   String familyPassages(String first, String last);
 
-  /// No description provided for @familyExactRange.
-  ///
-  /// In en, this message translates to:
-  /// **'{passage} ({first}–{last})'**
-  String familyExactRange(String passage, String first, String last);
-
   /// No description provided for @familySurah.
   ///
   /// In en, this message translates to:
@@ -1969,6 +1945,12 @@ abstract class AppLocalizations {
   /// **'Ayah {range}'**
   String homeAyahs(String range);
 
+  /// No description provided for @homeAyahRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayahs {range}'**
+  String homeAyahRange(String range);
+
   /// No description provided for @homeReadAlready.
   ///
   /// In en, this message translates to:
@@ -2022,6 +2004,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Up next'**
   String get twUpNext;
+
+  /// No description provided for @rangeAcrossSurahs.
+  ///
+  /// In en, this message translates to:
+  /// **'{firstSurah} {firstAyah} – {lastSurah} {lastAyah}'**
+  String rangeAcrossSurahs(String firstSurah, String firstAyah, String lastSurah, String lastAyah);
+
+  /// No description provided for @updateRead.
+  ///
+  /// In en, this message translates to:
+  /// **'{student} read {passage} {when}.'**
+  String updateRead(String student, String passage, String when);
+
+  /// No description provided for @updateCame.
+  ///
+  /// In en, this message translates to:
+  /// **'{student} came to the lesson {when}.'**
+  String updateCame(String student, String when);
+
+  /// No description provided for @updateLateRead.
+  ///
+  /// In en, this message translates to:
+  /// **'{student} came late {when} and read {passage}.'**
+  String updateLateRead(String student, String when, String passage);
+
+  /// No description provided for @updateLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{student} came late to the lesson {when}.'**
+  String updateLate(String student, String when);
+
+  /// No description provided for @updateAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'{student} missed the lesson {when}.'**
+  String updateAbsent(String student, String when);
+
+  /// No description provided for @updateToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get updateToday;
+
+  /// No description provided for @updateOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'on {day}'**
+  String updateOnDay(String day);
+
+  /// No description provided for @updateNoMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'No mistakes were marked.'**
+  String get updateNoMistakes;
+
+  /// No description provided for @updateMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One mistake to go over: {focus}.} other{{count} mistakes to go over, mostly {focus}.}}'**
+  String updateMistakes(int count, String focus);
+
+  /// No description provided for @updateFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, tajweed{tajweed} pronunciation{pronunciation} forgot{remembering the words} wrongWord{reading the right word} stop{where to stop and start} other{{type}}}'**
+  String updateFocus(String type);
+
+  /// No description provided for @updateAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String updateAnd(String first, String second);
+
+  /// No description provided for @updateNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next {kind}: {passage}.'**
+  String updateNext(String kind, String passage);
+
+  /// No description provided for @updateNextBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Next {kind}: {passage}, by {day}.'**
+  String updateNextBy(String kind, String passage, String day);
+
+  /// No description provided for @updateSimpleCame.
+  ///
+  /// In en, this message translates to:
+  /// **'{student} came today.'**
+  String updateSimpleCame(String student);
+
+  /// No description provided for @updateSimpleCameOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{student} came on {day}.'**
+  String updateSimpleCameOn(String student, String day);
+
+  /// No description provided for @updateSimpleLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{student} came late.'**
+  String updateSimpleLate(String student);
+
+  /// No description provided for @updateSimpleAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'{student} missed the lesson.'**
+  String updateSimpleAbsent(String student);
+
+  /// No description provided for @updateSimpleRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read {passage}.'**
+  String updateSimpleRead(String passage);
+
+  /// No description provided for @updateSimpleMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No mistakes.} =1{1 mistake to go over.} other{{count} mistakes to go over.}}'**
+  String updateSimpleMistakes(int count);
+
+  /// No description provided for @updateSimpleNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {passage}.'**
+  String updateSimpleNext(String passage);
+
+  /// No description provided for @updateSimpleBy.
+  ///
+  /// In en, this message translates to:
+  /// **'By {day}.'**
+  String updateSimpleBy(String day);
+
+  /// No description provided for @shellAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get shellAll;
+
+  /// No description provided for @shellInviteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a family to get started.'**
+  String get shellInviteHint;
+
+  /// No description provided for @shellAllSent.
+  ///
+  /// In en, this message translates to:
+  /// **'All sent'**
+  String get shellAllSent;
+
+  /// No description provided for @shellNothingSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing sent yet'**
+  String get shellNothingSent;
+
+  /// No description provided for @shellSentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved updates will show here.'**
+  String get shellSentHint;
+
+  /// No description provided for @shellNoMatchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name or filter.'**
+  String get shellNoMatchHint;
+
+  /// No description provided for @shellNoCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'No calls yet'**
+  String get shellNoCalls;
+
+  /// No description provided for @shellCallsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Online lessons will show here.'**
+  String get shellCallsHint;
+
+  /// No description provided for @shellOtherDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another day.'**
+  String get shellOtherDay;
+
+  /// No description provided for @shellNothingToGoOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to go over'**
+  String get shellNothingToGoOver;
+
+  /// No description provided for @shellGoOverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Words from your lessons will show here.'**
+  String get shellGoOverHint;
+
+  /// No description provided for @shellNoLessonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The teacher will set the next time.'**
+  String get shellNoLessonHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
