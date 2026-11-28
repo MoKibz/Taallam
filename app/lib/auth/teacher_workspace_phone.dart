@@ -76,6 +76,7 @@ extension _TeacherPhone on _TeacherState {
       _Section.calls => calls(d),
       _Section.register => RegisterScreen(
         revision: registerRevision,
+        onPupil: select,
         embedded: true,
       ),
     };

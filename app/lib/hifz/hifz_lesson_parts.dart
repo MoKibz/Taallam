@@ -55,20 +55,24 @@ class _PartsState extends State<HifzLessonParts> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Wrap(
-              spacing: 6,
-              children: [
-                for (final k in [
-                  TaskKind.sabak,
-                  TaskKind.sabqi,
-                  TaskKind.manzil,
-                ])
-                  ChoiceChip(
-                    label: Text(label(k)),
-                    selected: kind == k,
-                    onSelected: (_) => setState(() => kind = k),
-                  ),
-              ],
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: DropdownButtonFormField<TaskKind>(
+                initialValue: kind,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l.lessonTaskKind),
+                items: [
+                  for (final value in [
+                    TaskKind.sabak,
+                    TaskKind.sabqi,
+                    TaskKind.manzil,
+                  ])
+                    DropdownMenuItem(value: value, child: Text(label(value))),
+                ],
+                onChanged: (v) {
+                  if (v != null) setState(() => kind = v);
+                },
+              ),
             ),
             if (open.isEmpty)
               Padding(padding: const EdgeInsets.all(12), child: Text(l.noTask)),
