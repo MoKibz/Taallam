@@ -11,7 +11,7 @@ import { ArrowRightIcon } from './icons/arrow-right';
 
 type IconHandle = { startAnimation: () => void; stopAnimation: () => void };
 
-const HEROES = ['indigo', 'paper', 'night'] as const;
+const HEROES = ['indigo', 'paper', 'beige', 'night'] as const;
 type HeroTone = (typeof HEROES)[number];
 
 function useMediaQuery(q: string) {
