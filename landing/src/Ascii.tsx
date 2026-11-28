@@ -117,11 +117,27 @@ function birds(px: number, py: number, halfW: number, t: number): number {
   return 0;
 }
 
-function value(scene: Scene, px: number, py: number, t: number, halfW: number): number {
-  const fade = smooth(0.22, 0.85, py);
-  if (scene === 'clouds') return haze(px, py, t) * fade * 0.95;
+/** The parts of a scene that never move (-1 where the cell is animated instead). Drawn once. */
+function fixedValue(scene: Scene, px: number, py: number, halfW: number): number {
+  if (scene !== 'mosque') return -1;
+  const S = Math.min(0.31, halfW * 0.38);
+  const cx = halfW - S * 1.05; // stands at the right, clear of the phones
+  const ground = 0.9;
+  const solid = shrine((px - cx) / S, (ground - py) / S);
+  if (solid >= 0) return solid;
+  if (py > ground) return hash(Math.floor(px * 90), Math.floor(py * 160)) > 0.72 ? 0.2 : 0.05; // the paved square
+  return -1;
+}
+
+/** The parts that drift: haze, stars, birds. */
+function movingValue(scene: Scene, px: number, py: number, t: number, halfW: number): number {
+  if (scene === 'clouds') {
+    const fade = smooth(0.22, 0.85, py);
+    return fade ? haze(px, py, t) * fade * 0.95 : 0;
+  }
 
   if (scene === 'stars') {
+    if (py <= 0.12) return 0;
     const n = 3.6;
     const gx = px * n + 0.5, gy = py * n;
     const ix = Math.floor(gx), iy = Math.floor(gy);
@@ -135,19 +151,22 @@ function value(scene: Scene, px: number, py: number, t: number, halfW: number): 
     return clamp(Math.max(line, inner * 0.6) * pulse) * smooth(0.12, 0.7, py);
   }
 
-  // mosque: clouds behind, the shrine on the right of the square, birds in the air
-  const S = Math.min(0.31, halfW * 0.38);
-  const cx = halfW - S * 1.05; // stands at the right, clear of the phones
-  const ground = 0.9;
-  const solid = shrine((px - cx) / S, (ground - py) / S);
-  if (solid >= 0) return solid;
-  if (py > ground) return hash(Math.floor(px * 90), Math.floor(py * 160)) > 0.72 ? 0.2 : 0.05; // the paved square
   const bird = birds(px, py, halfW, t);
   if (bird > 0) return bird;
-  return haze(px, py, t) * smooth(0.3, 1.0, py) * 0.36;
+  const fade = smooth(0.3, 1.0, py);
+  return fade ? haze(px, py, t) * fade * 0.36 : 0;
 }
 
-/** A field of plain symbols that draws a scene. Decorative: hidden from assistive technology. */
+const CW = 4.25, CH = 7.6; // cell size in CSS pixels
+const N = RAMP.length;
+
+/**
+ * A field of plain symbols that draws a scene. Decorative: hidden from assistive technology.
+ *
+ * Kept cheap on purpose: each symbol is stamped from a small pre-drawn sheet instead of being set as
+ * text, the still parts of the scene are drawn once, and the slow haze is refreshed a few rows at a
+ * time (every sixth row per tick) so no single frame does much work. Only the birds redraw every tick.
+ */
 export function Ascii({ scene }: { scene: Scene }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const reduced = usePrefersReducedMotion();
@@ -156,44 +175,106 @@ export function Ascii({ scene }: { scene: Scene }) {
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
-    let raf = 0, last = 0, visible = true, w = 0, h = 0;
-    const CW = 4.25, CH = 7.6;
+    let raf = 0, last = 0, visible = true, w = 0, h = 0, dpr = 1, cols = 0, rows = 0, colour = '';
+    const sheet = document.createElement('canvas'); // one stamp per symbol, opacity baked in
+    const still = document.createElement('canvas'); // the parts that never move
+    let moving = new Uint8Array(0); // 1 where a cell is animated
+    let sw = 0, sh = 0;
 
-    const draw = (time: number) => {
-      const t = time / 1000;
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = getComputedStyle(canvas).color;
-      ctx.font = `7px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-      ctx.textBaseline = 'top';
-      const cols = Math.ceil(w / CW), rows = Math.ceil(h / CH);
+    const buildSheet = () => {
+      sw = Math.ceil(CW * dpr);
+      sh = Math.floor(CH * dpr); // never taller than a row, so rows can be refreshed on their own
+      sheet.width = sw * N;
+      sheet.height = sh;
+      const s = sheet.getContext('2d')!;
+      s.fillStyle = colour;
+      s.font = `${7 * dpr}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+      s.textBaseline = 'top';
+      for (let i = 1; i < N; i++) {
+        s.globalAlpha = 0.35 + 0.65 * (i / (N - 1));
+        s.fillText(RAMP[i], i * sw, 0);
+      }
+    };
+    const X = (c: number) => Math.round(c * CW * dpr);
+    const Y = (r: number) => Math.round(r * CH * dpr);
+    const stamp = (target: CanvasRenderingContext2D, i: number, c: number, r: number) =>
+      target.drawImage(sheet, i * sw, 0, sw, sh, X(c), Y(r), sw, sh);
+
+    const buildStill = () => {
+      still.width = canvas.width;
+      still.height = canvas.height;
+      const s = still.getContext('2d')!;
+      moving = new Uint8Array(cols * rows);
+      const halfW = w / 2 / h;
       for (let r = 0; r < rows; r++) {
         const py = (r + 0.5) / rows;
         for (let c = 0; c < cols; c++) {
-          const px = ((c + 0.5) * CW - w / 2) / h;
-          const v = value(scene, px, py, t, w / 2 / h);
-          const i = Math.round(v * (RAMP.length - 1));
-          if (i <= 0) continue;
-          ctx.globalAlpha = 0.35 + 0.65 * v;
-          ctx.fillText(RAMP[i], c * CW, r * CH);
+          const v = fixedValue(scene, ((c + 0.5) * CW - w / 2) / h, py, halfW);
+          if (v < 0) { moving[r * cols + c] = 1; continue; }
+          const i = Math.round(v * (N - 1));
+          if (i > 0) stamp(s, i, c, r);
         }
       }
-      ctx.globalAlpha = 1;
+    };
+
+    /** Redraw one block of cells: rows r0..r1 and columns c0..c1 (end not included). */
+    const region = (t: number, r0: number, r1: number, c0: number, c1: number) => {
+      r0 = Math.max(0, r0); r1 = Math.min(rows, r1); c0 = Math.max(0, c0); c1 = Math.min(cols, c1);
+      if (r0 >= r1 || c0 >= c1) return;
+      const x = X(c0), y = Y(r0), bw = Math.min(canvas.width, X(c1)) - x, bh = Math.min(canvas.height, Y(r1)) - y;
+      if (bw <= 0 || bh <= 0) return;
+      ctx.clearRect(x, y, bw, bh);
+      ctx.drawImage(still, x, y, bw, bh, x, y, bw, bh);
+      const halfW = w / 2 / h;
+      for (let r = r0; r < r1; r++) {
+        const py = (r + 0.5) / rows;
+        const row = r * cols;
+        for (let c = c0; c < c1; c++) {
+          if (!moving[row + c]) continue;
+          const v = movingValue(scene, ((c + 0.5) * CW - w / 2) / h, py, t, halfW);
+          const i = Math.round(v * (N - 1));
+          if (i > 0) stamp(ctx, i, c, r);
+        }
+      }
+    };
+    const drawAll = (time: number) => region(time / 1000, 0, rows, 0, cols);
+
+    const EVERY = 6;
+    let phase = 0;
+    const tick = (time: number) => {
+      const t = time / 1000;
+      for (let r = phase; r < rows; r += EVERY) region(t, r, r + 1, 0, cols);
+      phase = (phase + 1) % EVERY;
+      const halfW = w / 2 / h;
+      if (scene !== 'mosque' || halfW < 0.5) return;
+      for (const [bx, by, bs] of BIRDS) { // the birds flap, so their small patches are redrawn whole
+        if (Math.abs(bx) < 0.52) continue;
+        const reach = 0.02 * bs + 0.014;
+        const c = (bx * halfW * h + w / 2) / CW, r = by * rows;
+        const dc = (reach * h) / CW + 1, dr = reach * rows + 1;
+        region(t, Math.floor(r - dr), Math.ceil(r + dr), Math.floor(c - dc), Math.ceil(c + dc));
+      }
     };
 
     const size = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
+      if (!w || !h) return;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      draw(performance.now());
+      cols = Math.ceil(w / CW);
+      rows = Math.ceil(h / CH);
+      colour = getComputedStyle(canvas).color;
+      buildSheet();
+      buildStill();
+      drawAll(performance.now());
     };
     const loop = (time: number) => {
       raf = requestAnimationFrame(loop);
-      if (!visible || time - last < 80) return; // about 12 frames a second
+      if (!visible || time - last < 100) return;
       last = time;
-      draw(time);
+      tick(time);
     };
 
     const ro = new ResizeObserver(size);
