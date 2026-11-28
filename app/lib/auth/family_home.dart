@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/avatars.dart';
+import '../core/profile_card.dart';
 import '../core/shell/shell.dart';
 import '../core/theme.dart';
 import '../hifz/hifz_lesson_parts.dart';
@@ -64,20 +65,12 @@ class _FamilyHomeState extends State<FamilyHome> {
     final l = AppLocalizations.of(context)!;
     final selection = await showMoreSheet<String>(
       context,
-      header: parent
-          ? Row(
-              children: [
-                ParentAvatar(name: widget.profile.fullName),
-                const SizedBox(width: MadrasaSpace.md),
-                Expanded(
-                  child: Text(
-                    widget.profile.fullName,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-              ],
-            )
-          : null,
+      header: ProfileCard(
+        name: widget.profile.fullName,
+        avatar: !parent && s != null
+            ? PupilAvatar(student: s, size: 48)
+            : ParentAvatar(name: widget.profile.fullName, size: 48),
+      ),
       items: [
         if (parent) MoreItem('reader', LucideIcons.bookOpen, l.reader),
         if (s != null) ...[

@@ -2,6 +2,7 @@ import '../core/side_notice.dart';
 import '../l10n/teacher_tools_strings.dart';
 import '../core/reading_timer.dart';
 import '../core/avatars.dart';
+import '../core/profile_card.dart';
 import '../hifz/hifz_lesson_parts.dart';
 import '../lesson/lesson_launcher.dart';
 import 'package:flutter/material.dart';
@@ -103,27 +104,10 @@ class _ProfileState extends State<ProfileScreen> {
           return ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              Row(
-                children: [
-                  PupilAvatar(student: student, size: 56),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          student.fullName,
-                          style: Theme.of(context).textTheme.headlineMedium
-                              ?.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        Text(
-                          trackLabel(student.track),
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              ProfileCard(
+                name: student.fullName,
+                avatar: PupilAvatar(student: student, size: 56),
+                detail: trackLabel(student.track),
               ),
               const SizedBox(height: 16),
               LessonLauncher(student: student),
@@ -162,16 +146,9 @@ class _ProfileState extends State<ProfileScreen> {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
+          toolbarHeight: widget.onSettings != null ? 0 : kToolbarHeight,
           automaticallyImplyLeading: widget.onSettings == null,
-          title: Text(widget.student.fullName),
-          actions: [
-            if (widget.onSettings != null)
-              IconButton(
-                tooltip: TeacherToolsStrings.of(context).settings,
-                icon: const Icon(LucideIcons.settings),
-                onPressed: widget.onSettings,
-              ),
-          ],
+          title: widget.onSettings == null ? Text(l.record) : null,
           bottom: TabBar(
             isScrollable: true,
             tabs: [
@@ -181,26 +158,55 @@ class _ProfileState extends State<ProfileScreen> {
             ],
           ),
         ),
-        body: FutureBuilder(
-          future: progress,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return Center(
-                child: OutlinedButton(onPressed: refresh, child: Text(l.retry)),
-              );
-            }
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final data = snapshot.requireData;
-            return TabBarView(
-              children: [
-                pane('practice', practice(data)),
-                pane('history', history(data)),
-                pane('details', details(data)),
-              ],
-            );
-          },
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ProfileCard(
+                      name: widget.student.fullName,
+                      avatar: PupilAvatar(student: widget.student, size: 48),
+                      detail: trackLabel(widget.student.track),
+                    ),
+                  ),
+                  if (widget.onSettings != null)
+                    IconButton(
+                      tooltip: TeacherToolsStrings.of(context).settings,
+                      icon: const Icon(LucideIcons.settings),
+                      onPressed: widget.onSettings,
+                    ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: FutureBuilder(
+                future: progress,
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: OutlinedButton(
+                        onPressed: refresh,
+                        child: Text(l.retry),
+                      ),
+                    );
+                  }
+                  if (!snapshot.hasData) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  final data = snapshot.requireData;
+                  return TabBarView(
+                    children: [
+                      pane('practice', practice(data)),
+                      pane('history', history(data)),
+                      pane('details', details(data)),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
