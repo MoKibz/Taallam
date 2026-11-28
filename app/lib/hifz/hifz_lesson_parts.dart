@@ -5,6 +5,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../quran/quran_page.dart';
+import '../quran/reader_screen.dart';
+import '../quran/reading_preference.dart';
 import '../quran/references.dart';
 
 class HifzLessonParts extends StatefulWidget {
@@ -85,7 +87,8 @@ class _PartsState extends State<HifzLessonParts> {
 
 class HifzToday extends StatelessWidget {
   final Student student;
-  const HifzToday({super.key, required this.student});
+  const HifzToday({super.key, required this.student, this.family = true});
+  final bool family;
   @override
   Widget build(BuildContext c) {
     final l = AppLocalizations.of(c)!;
@@ -100,33 +103,28 @@ class HifzToday extends StatelessWidget {
             studentId: student.id,
             onSelect: (task) async {
               await QuranData.load();
-              final page = QuranData.pageOf(
-                task.fromWord,
+              final layout = await preferredReadingEdition(
+                student.id,
                 student.mushafLayout,
               );
+              final page = QuranData.pageOf(task.fromWord, layout);
               if (c.mounted) {
                 await Navigator.push(
                   c,
                   MaterialPageRoute(
                     builder: (ctx) => ReadingTimer(
-                      child: Scaffold(
-                        appBar: AppBar(
-                          title: Text(
-                            rangeReference(l, task.fromWord, task.toWord),
-                          ),
-                        ),
-                        body: ListView(
-                          children: [
-                            QuranPage(
-                              page: page,
-                              layout: student.mushafLayout,
-                              highlights: {
-                                task.fromWord: WordHighlight.start,
-                                task.toWord: WordHighlight.end,
-                              },
-                            ),
-                          ],
-                        ),
+                      child: ReaderScreen(
+                        title: rangeReference(l, task.fromWord, task.toWord),
+                        page: page,
+                        wordId: task.fromWord,
+                        layout: layout,
+                        onLayoutChanged: family
+                            ? (next) => saveReadingEdition(student.id, next)
+                            : null,
+                        highlights: {
+                          task.fromWord: WordHighlight.start,
+                          task.toWord: WordHighlight.end,
+                        },
                       ),
                     ),
                   ),

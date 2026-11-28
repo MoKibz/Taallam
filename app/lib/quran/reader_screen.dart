@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../core/theme.dart';
+import '../core/side_notice.dart';
 
 import '../l10n/app_localizations.dart';
 import 'quran_page.dart';
@@ -14,10 +15,19 @@ class ReaderScreen extends StatefulWidget {
     super.key,
     this.page = 1,
     this.wordId,
+    this.onLayoutChanged,
+    this.title,
+    this.highlights = const {},
+    this.initialVerse,
+    this.showPagePicker = false,
     this.layout = MushafLayout.madani15,
   });
   final int page;
   final String? wordId;
+  final Future<void> Function(MushafLayout)? onLayoutChanged;
+  final String? title, initialVerse;
+  final bool showPagePicker;
+  final Map<String, WordHighlight> highlights;
   final MushafLayout layout;
 
   @override
@@ -26,11 +36,13 @@ class ReaderScreen extends StatefulWidget {
 
 class _ReaderScreenState extends State<ReaderScreen> {
   late final Future<void> _ready = QuranData.load();
-  final _viewport = GlobalKey<ContinuousQuranPagesState>();
+  var _viewport = GlobalKey<ContinuousQuranPagesState>();
+  late MushafLayout _layout = widget.layout;
+  bool _savingLayout = false;
   late int _page = widget.page;
   bool _english = false;
   bool _zoomed = false;
-  String? _verse;
+  late String? _verse = widget.initialVerse;
   bool _visible = true;
   Timer? _idle;
 
@@ -71,7 +83,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   void _go(int number) {
-    if (!QuranData.availablePages.contains(number)) return;
+    if (!QuranData.availablePagesFor(_layout).contains(number)) return;
     if (_viewport.currentState case final viewport?) {
       viewport.go(number);
     } else {
@@ -79,6 +91,88 @@ class _ReaderScreenState extends State<ReaderScreen> {
         _page = number;
         _verse = null;
       });
+    }
+  }
+
+  Future<void> _chooseEdition() async {
+    final l = AppLocalizations.of(context)!;
+    final selected = await showMadrasaSheet<MushafLayout>(
+      context: context,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final item in [MushafLayout.madani15, MushafLayout.indopak15])
+              if (QuranData.availablePagesFor(item).isNotEmpty)
+                ListTile(
+                  title: Text(
+                    item == MushafLayout.madani15 ? l.madani15 : l.indopak15,
+                  ),
+                  selected: item == _layout,
+                  trailing: item == _layout
+                      ? const Icon(LucideIcons.check)
+                      : null,
+                  onTap: () => Navigator.pop(sheet, item),
+                ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || selected == null || selected == _layout || _savingLayout) {
+      return;
+    }
+    setState(() => _savingLayout = true);
+    try {
+      final pages = QuranData.availablePagesFor(selected);
+      final selectedVerse = _verse;
+      String? anchor = widget.wordId;
+      if (QuranData.availablePagesFor(_layout).contains(_page)) {
+        final current = await QuranData.page(_page, _layout);
+        if (!current.words.any((word) => word.id == anchor)) anchor = null;
+        if (selectedVerse != null) {
+          anchor =
+              current.words
+                  .where((w) => w.verse == selectedVerse)
+                  .firstOrNull
+                  ?.id ??
+              anchor;
+        }
+        anchor ??= current.words.firstOrNull?.id;
+      }
+      final destination = anchor == null
+          ? pages.first
+          : QuranData.pageOf(anchor, selected);
+      if (!pages.contains(destination)) {
+        throw StateError('Missing edition page');
+      }
+      await widget.onLayoutChanged?.call(selected);
+      if (!mounted) return;
+      setState(() {
+        _layout = selected;
+        _page = destination;
+        _verse = selectedVerse;
+        _zoomed = false;
+        _viewport = GlobalKey<ContinuousQuranPagesState>();
+      });
+      _wake();
+    } catch (_) {
+      if (mounted) showSideNotice(context, l.failedAction);
+    } finally {
+      if (mounted) setState(() => _savingLayout = false);
+    }
+  }
+
+  Future<void> _choosePage() async {
+    final pages = QuranData.availablePagesFor(_layout);
+    final l = AppLocalizations.of(context)!;
+    final result = await showMadrasaSheet<int>(
+      context: context,
+      builder: (sheet) =>
+          _PageChoices(pages: pages, selected: _page, label: l.pageNumber),
+    );
+    if (mounted && result != null) {
+      _wake();
+      _go(result);
     }
   }
 
@@ -97,8 +191,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
             Expanded(
               child: ListView(
                 children: [
-                  for (final surah in QuranData.surahs)
-                    if (QuranData.availablePages.contains(surah.firstPage))
+                  for (final surah in QuranData.surahsFor(_layout))
+                    if (QuranData.availablePagesFor(
+                      _layout,
+                    ).contains(surah.firstPage))
                       ListTile(
                         title: Text('${surah.number}. ${surah.name}'),
                         trailing: Text(labels.quranPageLabel(surah.firstPage)),
@@ -129,7 +225,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
           if (snapshot.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
-          final pages = QuranData.availablePages;
+          final pages = QuranData.availablePagesFor(_layout);
           final index = pages.indexOf(_page);
           final wide =
               MediaQuery.sizeOf(context).width >= 720 &&
@@ -150,13 +246,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
                               start: MadrasaSpace.lg,
                             ),
                             child: FutureBuilder<PrintedPage>(
-                              future: index >= 0 ? QuranData.page(_page) : null,
+                              future: index >= 0
+                                  ? QuranData.page(_page, _layout)
+                                  : null,
                               builder: (context, s) {
                                 final word = s.data?.words.firstOrNull;
                                 final number = int.tryParse(
                                   word?.id.split(':').first ?? '',
                                 );
-                                final title = QuranData.surahs
+                                final title = QuranData.surahsFor(_layout)
                                     .where(
                                       (chapter) => chapter.number == number,
                                     )
@@ -166,22 +264,45 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      title ?? labels.quranReader,
+                                      widget.title ??
+                                          title ??
+                                          labels.quranReader,
                                       style: Theme.of(
                                         context,
                                       ).textTheme.titleMedium,
                                     ),
-                                    Text(
-                                      labels.quranPageLabel(_page),
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.bodySmall,
-                                    ),
+                                    if (widget.showPagePicker && index >= 0)
+                                      TextButton.icon(
+                                        key: const ValueKey(
+                                          'marks-page-picker',
+                                        ),
+                                        iconAlignment: IconAlignment.end,
+                                        icon: const Icon(
+                                          LucideIcons.chevronDown,
+                                          size: 16,
+                                        ),
+                                        label: Text(labels.pageNumber(_page)),
+                                        onPressed: _choosePage,
+                                      )
+                                    else
+                                      Text(
+                                        labels.quranPageLabel(_page),
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodySmall,
+                                      ),
                                   ],
                                 );
                               },
                             ),
                           ),
+                        ),
+                        IconButton(
+                          tooltip: _layout == MushafLayout.madani15
+                              ? labels.madani15
+                              : labels.indopak15,
+                          icon: const Icon(LucideIcons.layers2),
+                          onPressed: _savingLayout ? null : _chooseEdition,
                         ),
                         IconButton(
                           tooltip: labels.quranJump,
@@ -214,8 +335,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                   key: _viewport,
                                   pages: pages,
                                   initialPage: _page,
-                                  layout: widget.layout,
+                                  layout: _layout,
                                   wordId: widget.wordId,
+                                  highlights: widget.highlights,
                                   highlightedVerse: _verse,
                                   fitWidth: !wide,
                                   onPageChanged: (number) {
@@ -239,6 +361,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                             child: ColoredBox(
                               color: context.colors.surface,
                               child: _Translations(
+                                key: ValueKey((_page, _layout)),
+                                layout: _layout,
                                 page: _page,
                                 selected: _verse,
                                 onSelect: (verse) => setState(
@@ -298,8 +422,52 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 }
 
-class _Translations extends StatelessWidget {
+class _PageChoices extends StatefulWidget {
+  const _PageChoices({
+    required this.pages,
+    required this.selected,
+    required this.label,
+  });
+  final List<int> pages;
+  final int selected;
+  final String Function(int) label;
+  @override
+  State<_PageChoices> createState() => _PageChoicesState();
+}
+
+class _PageChoicesState extends State<_PageChoices> {
+  static const rowHeight = 52.0;
+  late final controller = ScrollController(
+    initialScrollOffset:
+        (widget.pages.indexOf(widget.selected) - 2).clamp(
+          0,
+          widget.pages.length - 1,
+        ) *
+        rowHeight,
+  );
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListView.builder(
+    controller: controller,
+    itemExtent: rowHeight,
+    itemCount: widget.pages.length,
+    itemBuilder: (_, index) => ListTile(
+      title: Text(widget.label(widget.pages[index])),
+      selected: widget.pages[index] == widget.selected,
+      onTap: () => Navigator.pop(context, widget.pages[index]),
+    ),
+  );
+}
+
+class _Translations extends StatefulWidget {
   const _Translations({
+    super.key,
+    required this.layout,
     required this.page,
     required this.selected,
     required this.onSelect,
@@ -307,31 +475,49 @@ class _Translations extends StatelessWidget {
   final int page;
   final String? selected;
   final ValueChanged<String> onSelect;
+  final MushafLayout layout;
+  @override
+  State<_Translations> createState() => _TranslationsState();
+}
+
+class _TranslationsState extends State<_Translations> {
+  late final printed = QuranData.page(widget.page, widget.layout);
+  late final sources = printed.then((page) async {
+    final numbers = page.words
+        .map((word) => QuranData.pageOf(word.id, MushafLayout.madani15))
+        .where((p) => p > 0)
+        .toSet();
+    final responses = await Future.wait(numbers.map(FoundationPage.read));
+    return <String, dynamic>{
+      for (final source in responses)
+        ...Map<String, dynamic>.from(
+          source['translations'] as Map? ?? const {},
+        ),
+    };
+  });
 
   @override
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context)!;
     return FutureBuilder<PrintedPage>(
-      future: QuranData.page(page),
+      future: printed,
       builder: (context, snapshot) {
-        if (!snapshot.hasData || snapshot.data!.number != page) {
+        if (!snapshot.hasData || snapshot.data!.number != widget.page) {
           return const SizedBox.shrink();
         }
         final verses = snapshot.requireData.words.map((w) => w.verse).toSet();
-        return FutureBuilder<Map>(
-          key: ValueKey(page),
-          future: FoundationPage.read(page),
+        return FutureBuilder<Map<String, dynamic>>(
+          future: sources,
           builder: (context, remote) {
-            final translations =
-                remote.data?['translations'] as Map? ?? const {};
+            final translations = remote.data ?? const {};
             final complete = verses.every((v) => translations[v] is String);
             return ListView(
-              key: PageStorageKey('translation-$page'),
+              key: PageStorageKey(('translation', widget.page, widget.layout)),
               children: [
                 for (final verse in verses)
                   ListTile(
-                    selected: verse == selected,
-                    onTap: () => onSelect(verse),
+                    selected: verse == widget.selected,
+                    onTap: () => widget.onSelect(verse),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 20,
                       vertical: 8,
