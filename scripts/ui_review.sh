@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 case "${1:-}" in
-  web) device=web-server; entry=main_demo; args=(--web-hostname localhost --web-port 5180 --no-web-resources-cdn) ;;
+  web) device=web-server; entry=main_demo; args=(--web-hostname localhost --web-port "${MADRASA_REVIEW_PORT:-5180}" --no-web-resources-cdn) ;;
   ios)
     device=$(xcrun simctl list devices available -j | python3 -c '
 import json,sys

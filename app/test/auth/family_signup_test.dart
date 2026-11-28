@@ -268,8 +268,9 @@ void main() {
   ) async {
     final finishes = <Map<String, dynamic>>[];
     await show(t, (name, params) async {
-      if (name == 'family_signup_open')
+      if (name == 'family_signup_open') {
         return draft(name: 'Known guardian', version: 4);
+      }
       expect(name, 'family_signup_finish');
       finishes.add(params);
       if (finishes.length == 1) throw Exception('connection lost');

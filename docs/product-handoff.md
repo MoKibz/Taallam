@@ -39,7 +39,7 @@ Use `family_signup_open` with the code, or without it to resume the latest valid
 | Leave requested | Show pending confirmation and a support route. The guardian can stop lessons immediately, ending active sessions and teacher access. That safety action alone does not open the marketplace. |
 | Departure confirmed | The responsible teacher or authorised support closes the enrolment. Browsing reopens and the same pupil can join elsewhere with their history. Support credentials belong on the server. |
 
-The replacement directory and leave screens still need frontend integration. Use the pupil-scoped calls in the [marketplace contract](marketplace.md). The legacy name-only join form cannot implement these rules. The [signup contract](05-architecture.md) gives the call signatures and responses.
+The integrated Flutter app now includes the replacement directory, enrolment and leave screens. Use the pupil-scoped calls in the [marketplace contract](marketplace.md). The legacy name-only join form cannot implement these rules. The [signup contract](05-architecture.md) gives the call signatures and responses.
 
 ## Frontend acceptance and release
 
@@ -51,7 +51,7 @@ The replacement directory and leave screens still need frontend integration. Use
 
 **Release boundaries.** Real billing, general public individual-teacher listings, external parent-message delivery, background push and call recording remain future work. Any enabled recording must expire after 48 hours. A scheduled lesson can be called, while a full timetable editor remains outstanding. Word-gloss availability depends on service credentials. Recheck physical-device media, Windows, production capacity and accessibility of the combined build before making release claims.
 
-**Decision for the next build:** retain Fabel’s navigation and visual work, connect the parent invitation first, then pupil-scoped marketplace and departure screens. Keep teaching permission separate from administrative enrolment everywhere a guardian can act.
+**Frontend integration update:** Fabel’s navigation and visual work now run alongside resumable parent signup, the pupil-scoped marketplace and departure screens in the local review build. The listing editor uses migration 0020. See the local review guide for tap paths and the optional review port. Keep teaching permission separate from administrative enrolment everywhere a guardian can act.
 
 ## Fabel’s latest two-tab rehearsal
 
