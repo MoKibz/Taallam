@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:madrasa_platform/core/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madrasa_platform/l10n/app_localizations.dart';
@@ -33,17 +35,17 @@ void main() {
               body: FilledButton(
                 child: const Text('Open'),
                 onPressed: () async {
-                  result.value =
-                      await showModalBottomSheet<Map<String, dynamic>>(
-                        context: c,
-                        isScrollControlled: true,
-                        builder: (_) => WrapUpSheet(
-                          tasks: tasks,
-                          first: '112:1:1',
-                          last: '112:4:5',
-                          hifz: true,
-                        ),
-                      );
+                  await showModalBottomSheet<bool>(
+                    context: c,
+                    isScrollControlled: true,
+                    builder: (_) => WrapUpSheet(
+                      onSubmit: (wrap) async => result.value = wrap,
+                      tasks: tasks,
+                      first: '112:1:1',
+                      last: '112:4:5',
+                      hifz: true,
+                    ),
+                  );
                 },
               ),
             ),
@@ -70,16 +72,9 @@ void main() {
         await tester.ensureVisible(fields.at(index));
         await tester.enterText(fields.at(index), value);
       }
-      final finish = find.widgetWithText(FilledButton, 'Finish');
+      final finish = find.byKey(const ValueKey('wrap-end-for-everyone'));
       await tester.ensureVisible(finish);
       await tester.tap(finish);
-      await tester.pumpAndSettle();
-      expect(result.value, isNull);
-      await tester.tap(find.text('Stay in lesson'));
-      await tester.pumpAndSettle();
-      await tester.tap(finish);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('call-confirm-exit')));
       await tester.pumpAndSettle();
       final wrap = result.value!;
       expect(wrap['grades'], [
@@ -92,6 +87,87 @@ void main() {
       ]);
       expect(wrap['next_tasks'][1]['from_word'], '113:1:1');
       expect(wrap['next_tasks'][2]['to_word'], '1:3:2');
+    },
+  );
+
+  testWidgets(
+    'cancel is available until submission; failure keeps input and retry ends once',
+    (t) async {
+      final committed = Completer<void>();
+      final attempts = <Map<String, dynamic>>[];
+      final results = <bool?>[];
+      await t.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: FilledButton(
+                onPressed: () async {
+                  final ended = await showMadrasaSheet<bool>(
+                    context: context,
+                    showDragHandle: false,
+                    dismissOnOutsideOrDrag: false,
+                    builder: (_) => WrapUpSheet(
+                      tasks: const [],
+                      first: null,
+                      last: null,
+                      hifz: false,
+                      onSubmit: (wrap) async {
+                        attempts.add(wrap);
+                        if (attempts.length == 1)
+                          throw StateError('Save rejected');
+                        await committed.future;
+                      },
+                    ),
+                  );
+                  results.add(ended);
+                },
+                child: const Text('Finish'),
+              ),
+            ),
+          ),
+        ),
+      );
+      Future<void> tap(Finder finder) async {
+        await t.ensureVisible(finder);
+        await t.tap(finder);
+        await t.pumpAndSettle();
+      }
+
+      await tap(find.text('Finish'));
+      await tap(find.text('Cancel'));
+      expect(results, [null]);
+      expect(attempts, isEmpty);
+      await tap(find.text('Finish'));
+      await t.enterText(find.byType(TextField), 'Fictional lesson note');
+      final button = find.byKey(const ValueKey('wrap-end-for-everyone'));
+      expect(find.text('End lesson for everyone'), findsOneWidget);
+      await tap(button);
+      expect(
+        find.textContaining('Your entries are still here'),
+        findsOneWidget,
+      );
+      expect(
+        t.widget<TextField>(find.byType(TextField)).controller?.text ??
+            t.widget<EditableText>(find.byType(EditableText)).controller.text,
+        'Fictional lesson note',
+      );
+      final submit = t.widget<FilledButton>(button).onPressed!;
+      submit();
+      submit();
+      await t.pumpAndSettle();
+      expect(attempts.length, 2);
+      expect(attempts[0], attempts[1]);
+      expect(attempts.last['note'], 'Fictional lesson note');
+      expect(t.widget<FilledButton>(button).onPressed, isNull);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(find.byType(WrapUpSheet), findsOneWidget);
+      committed.complete();
+      await t.pumpAndSettle();
+      expect(results, [null, true]);
+      expect(find.byType(WrapUpSheet), findsNothing);
+      expect(find.text('Finish'), findsOneWidget);
     },
   );
 }

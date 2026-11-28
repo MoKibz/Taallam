@@ -9,6 +9,18 @@ class TeacherActionStrings {
     'ur' => ur,
     _ => en,
   };
+  String get endLesson => label(
+    'End lesson for everyone',
+    'إنهاء الدرس للجميع',
+    'سب کے لیے سبق ختم کریں',
+  );
+  String get endingLesson =>
+      label('Ending lesson…', 'جارٍ إنهاء الدرس…', 'سبق ختم کیا جا رہا ہے…');
+  String get endFailed => label(
+    'Couldn’t end the lesson. Your entries are still here. Try again.',
+    'تعذّر إنهاء الدرس. ما زالت إدخالاتك محفوظة هنا. حاول مجددًا.',
+    'سبق ختم نہیں ہو سکا۔ آپ کی درج کردہ معلومات یہاں موجود ہیں۔ دوبارہ کوشش کریں۔',
+  );
   String get write => label('Write an update', 'كتابة تحديث', 'اپ ڈیٹ لکھیں');
   String get draft => label('Save draft', 'حفظ المسودة', 'مسودہ محفوظ کریں');
   String get privateDraft => label(

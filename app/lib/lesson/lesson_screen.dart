@@ -307,10 +307,13 @@ class _LessonScreenState extends State<LessonScreen> {
         .eq('status', 'set')
         .order('created_at');
     if (!mounted) return;
-    final wrap = await showMadrasaSheet<Map<String, dynamic>>(
+    final ended = await showMadrasaSheet<bool>(
       context: context,
       isScrollControlled: true,
+      dismissOnOutsideOrDrag: false,
+      showDragHandle: false,
       builder: (_) => WrapUpSheet(
+        onSubmit: channel.end,
         tasks: rows
             .map(StudentTask.fromJson)
             .where(
@@ -324,9 +327,7 @@ class _LessonScreenState extends State<LessonScreen> {
         hifz: s.track == LessonTrack.hifz,
       ),
     );
-    if (wrap == null || !mounted) return;
-    await channel.end(wrap);
-    if (mounted && !exiting) {
+    if (ended == true && mounted && !exiting) {
       exiting = true;
       if (widget.onFinished != null) {
         widget.onFinished!();
