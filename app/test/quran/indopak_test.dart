@@ -20,7 +20,7 @@ void main() {
               QuranData.pageOf(word.id, layout) != number ||
               QuranData.pageOf(word.id, MushafLayout.madani15) == 0 ||
               word.box.isEmpty ||
-              !edge.contains(word.box.center)) {
+              edge.intersect(word.box) != word.box) {
             fail(
               'Invalid word target ${word.id} on IndoPak page $number: ${word.box}',
             );
