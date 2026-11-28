@@ -41,6 +41,7 @@ Package versions and transitive dependencies are recorded in the application loc
 | uuid | Generate client mark and lesson IDs | MIT |
 | supabase-js | Server-side identity management in the pupil device-code exchange | MIT |
 | url_launcher | Open the relevant published Quran.com ayah recitation from pupil recap. Audio stays with the original provider. | BSD-3-Clause |
+| Flutter video_player and its Android, AVFoundation, web and platform-interface packages; video_player_win | Inline playback of provider teaching samples with platform media players | BSD-3-Clause |
 | flutter_tts | Parent updates read aloud using device voices | MIT |
 
 ## Hosted demo and verification
@@ -61,3 +62,7 @@ Quran Foundation Content API supplies online English word meanings and the Sahee
 Pupil avatars use seven bundled object and scenery photographs from Wikimedia Commons. [Individual credits, source pages, licences and crop details](app/assets/pupil_photos/CREDITS.txt).
 
 The project owner supplied the TAallam calligraphy and its Icon Composer package for the application identity. iOS uses the original layered package. Android uses launcher assets derived from its foreground and beige background. The package includes no separate third-party licence notice.
+
+## Marketplace sample clips
+
+The two 15-second captioned videos in `app/assets/marketplace/` were made for the demo from this project’s iOS simulator captures of fictional accounts. They illustrate reading and revision in the app. The Quran artwork retains the source and attribution listed above. The providers and qualifications in the demo are fictional.
