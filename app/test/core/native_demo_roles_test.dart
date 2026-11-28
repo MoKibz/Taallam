@@ -13,10 +13,8 @@ void main() {
         NativeDemoGate(
           origin: Uri.https('example.invalid'),
           restore: (_) async => const Duration(hours: 1),
-          redeem: (_, role) async => 'ticket-$role',
           signedOut: () => signedOut.stream,
-          open: (role, ticket) async {
-            expect(ticket, 'ticket-$role');
+          open: (role) async {
             opened.add(role);
             return Directionality(
               textDirection: TextDirection.ltr,

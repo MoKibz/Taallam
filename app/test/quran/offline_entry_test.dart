@@ -12,7 +12,7 @@ void main() {
       NativeDemoGate(
         origin: Uri.https('example.invalid'),
         signedOut: () => const Stream.empty(),
-        open: (_, _) async {
+        open: (_) async {
           openedAccount = true;
           return const SizedBox();
         },

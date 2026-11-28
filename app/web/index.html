@@ -21,6 +21,18 @@
 <body>
   <p id="loading" role="status">Madrasa</p>
   <script>
+    // GoTrue broadcasts even when persistence is disabled. Give its local review
+    // channel a document-specific name so each tab can represent a participant.
+    window.madrasaIsolateReviewAuth = function(channel) {
+      if (!window.BroadcastChannel) return;
+      const scope = crypto.randomUUID();
+      const OriginalChannel = window.BroadcastChannel;
+      window.BroadcastChannel = class extends OriginalChannel {
+        constructor(name) {
+          super(name === channel ? channel + '-' + scope : name);
+        }
+      };
+    };
     window.addEventListener('flutter-first-frame', () => {
       document.getElementById('loading')?.remove();
     }, { once: true });

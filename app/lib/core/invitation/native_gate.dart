@@ -6,7 +6,7 @@ import '../theme.dart';
 import 'session_stub.dart' if (dart.library.io) 'session_io.dart';
 export 'session_stub.dart'
     if (dart.library.io) 'session_io.dart'
-    show nativeInvitationSupported;
+    show nativeInvitationSupported, redeemDemoRole;
 
 class NativeDemoGate extends StatefulWidget {
   const NativeDemoGate({
@@ -15,13 +15,13 @@ class NativeDemoGate extends StatefulWidget {
     required this.open,
     required this.signedOut,
     this.restore = restoreInvitation,
-    this.redeem = redeemDemoRole,
+    this.localReview = false,
   });
   final Uri origin;
-  final Future<Widget> Function(String role, String ticket) open;
+  final Future<Widget> Function(String role) open;
   final Stream<void> Function() signedOut;
   final Future<Duration?> Function(Uri) restore;
-  final Future<String> Function(Uri, String) redeem;
+  final bool localReview;
   @override
   State<NativeDemoGate> createState() => _NativeDemoGateState();
 }
@@ -36,7 +36,8 @@ class _NativeDemoGateState extends State<NativeDemoGate> {
   @override
   void initState() {
     super.initState();
-    restore();
+    invited = widget.localReview;
+    if (!invited) restore();
   }
 
   Future<void> restore() async {
@@ -95,8 +96,7 @@ class _NativeDemoGateState extends State<NativeDemoGate> {
       error = false;
     });
     try {
-      final ticket = await widget.redeem(widget.origin, role);
-      final app = await widget.open(role, ticket);
+      final app = await widget.open(role);
       if (!mounted || !invited) return;
       accountChanges ??= widget.signedOut().listen((_) {
         if (mounted) setState(() => application = null);
