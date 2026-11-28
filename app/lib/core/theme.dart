@@ -25,7 +25,7 @@ abstract final class MadrasaType {
 }
 
 abstract final class MadrasaRadius {
-  static const double small = 8, button = 16, card = 22, sheet = 30;
+  static const double small = 8, field = 14, button = 16, card = 22, sheet = 30;
 }
 
 abstract final class MadrasaMotion {
@@ -252,9 +252,10 @@ ThemeData madrasaTheme([
       .apply(fontFamily: MadrasaType.family);
   const shape = StadiumBorder();
   const target = Size(MadrasaSpace.tap, MadrasaSpace.tap);
+  // Fields are soft filled shapes with a hairline, not heavy outlined boxes.
   final border = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(MadrasaRadius.button),
-    borderSide: BorderSide(color: c.line),
+    borderRadius: BorderRadius.circular(MadrasaRadius.field),
+    borderSide: BorderSide(color: c.line.withValues(alpha: .55)),
   );
   return base.copyWith(
     visualDensity: VisualDensity.standard,
@@ -287,10 +288,115 @@ ThemeData madrasaTheme([
       enabledBorder: border,
       filled: true,
       focusedBorder: border.copyWith(
-        borderSide: BorderSide(color: c.accent, width: 2),
+        borderSide: BorderSide(color: c.accent, width: 1.5),
+      ),
+      errorBorder: border.copyWith(borderSide: BorderSide(color: c.mark)),
+      focusedErrorBorder: border.copyWith(
+        borderSide: BorderSide(color: c.mark, width: 1.5),
+      ),
+      disabledBorder: border.copyWith(
+        borderSide: BorderSide(color: c.line.withValues(alpha: .3)),
       ),
       fillColor: c.surface,
-      contentPadding: const EdgeInsets.all(MadrasaSpace.lg),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: MadrasaSpace.lg,
+        vertical: 14,
+      ),
+      labelStyle: TextStyle(color: c.ink3, fontSize: MadrasaType.body),
+      floatingLabelStyle: TextStyle(color: c.ink2, fontWeight: FontWeight.w600),
+      hintStyle: TextStyle(color: c.ink3),
+    ),
+    // A two-way choice reads as one pill with a sliding highlight, with no
+    // dividers or outlines between the options.
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        shape: const WidgetStatePropertyAll(shape),
+        side: const WidgetStatePropertyAll(BorderSide.none),
+        visualDensity: VisualDensity.standard,
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: MadrasaSpace.lg),
+        ),
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? c.accent : c.surface2,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? c.onAccent : c.ink2,
+        ),
+        textStyle: WidgetStatePropertyAll(
+          TextStyle(
+            fontFamily: MadrasaType.family,
+            fontSize: MadrasaType.small + 1,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      shape: const StadiumBorder(),
+      side: BorderSide(color: c.line.withValues(alpha: .7)),
+      backgroundColor: c.surface,
+      selectedColor: c.accent,
+      checkmarkColor: c.onAccent,
+      showCheckmark: false,
+      labelStyle: TextStyle(
+        fontFamily: MadrasaType.family,
+        fontSize: MadrasaType.small + 1,
+        fontWeight: FontWeight.w600,
+        color: c.ink2,
+      ),
+      secondaryLabelStyle: TextStyle(
+        fontFamily: MadrasaType.family,
+        fontSize: MadrasaType.small + 1,
+        fontWeight: FontWeight.w600,
+        color: c.onAccent,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: c.surface,
+      elevation: 3,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(MadrasaRadius.button),
+        side: BorderSide(color: c.line.withValues(alpha: .6)),
+      ),
+    ),
+    dropdownMenuTheme: DropdownMenuThemeData(
+      menuStyle: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(c.surface),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(MadrasaRadius.button),
+          ),
+        ),
+      ),
+    ),
+    switchTheme: SwitchThemeData(
+      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected) ? c.accent : c.surface2,
+      ),
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? c.onAccent : c.ink3,
+      ),
+    ),
+    checkboxTheme: CheckboxThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+      side: BorderSide(color: c.ink3, width: 1.5),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: c.ink,
+      contentTextStyle: TextStyle(
+        fontFamily: MadrasaType.family,
+        color: c.paper,
+        fontSize: MadrasaType.body,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(MadrasaRadius.button),
+      ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
