@@ -171,8 +171,10 @@ void main() {
                 'status': 'pending',
               },
             ],
-            '/rest/v1/rpc/my_madrasa_listing' => [
+            '/rest/v1/rpc/my_provider_profile' => [
               {
+                'name': 'Fictional school',
+                'kind': 'madrasa',
                 'description': 'Existing details',
                 'rate_minor': 2500,
                 'currency': 'GBP',
@@ -182,7 +184,7 @@ void main() {
             '/rest/v1/rpc/teaching_staff' => [
               {'id': 't1', 'full_name': 'Fictional teacher'},
             ],
-            '/rest/v1/rpc/publish_madrasa_listing' ||
+            '/rest/v1/rpc/save_provider_profile' ||
             '/rest/v1/rpc/review_marketplace_request' => null,
             _ => throw StateError('Unexpected ${request.url.path}'),
           };
@@ -219,13 +221,14 @@ void main() {
       expect(find.textContaining('/invite/0123456789abcdef'), findsOneWidget);
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Your listing'));
+      await tester.tap(find.text('Marketplace profile'));
       await tester.pumpAndSettle();
       expect(find.text('Existing details'), findsOneWidget);
       expect(find.text('25.00'), findsOneWidget);
-      await tester.tap(find.text('Save'));
+      await tester.ensureVisible(find.text('Save changes'));
+      await tester.tap(find.text('Save changes'));
       await tester.pumpAndSettle();
-      expect(calls, contains('/rest/v1/rpc/publish_madrasa_listing'));
+      expect(calls, contains('/rest/v1/rpc/save_provider_profile'));
       await tester.pageBack();
       await tester.pumpAndSettle();
       // Let the listing editor's earlier success notice leave the queue.
