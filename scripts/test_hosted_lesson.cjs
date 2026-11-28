@@ -122,10 +122,13 @@ async function api(i, method, route, data, expected = 200) {
   const raw = await r.text();
   return raw ? JSON.parse(raw) : null;
 }
+const instruction = "Practise the assigned line twice before your next lesson.";
 async function finish() {
   await api(0, "POST", "functions/v1/end-session", {
     session_id: ids.lesson,
     grades: [],
+    homework_instruction: instruction,
+    note: "Teacher-only reminder for this fictional lesson.",
     next_tasks: [{ kind: "reading", from_word: "1:1:1", to_word: "1:4:2" }],
   });
   ended = true;
@@ -497,6 +500,14 @@ async function finish() {
       session.ended_at && session.attendance === "present",
       "lesson did not end present",
     );
+    const [homework] = await api(1, "GET",
+      "rest/v1/sessions?select=homework_instruction&id=eq." + ids.lesson);
+    need(homework?.homework_instruction === instruction, "pupil did not receive the custom instruction");
+    const privateNotes = "rest/v1/notes?select=id&teacher_only=is.true&student_id=eq." + ids.pupil;
+    need((await api(0, "GET", privateNotes)).length === 1, "teacher note missing");
+    for (const role of [1, 2]) {
+      need((await api(role, "GET", privateNotes)).length === 0, "family could read private note");
+    }
     const draft = await api(
       0,
       "GET",
@@ -504,39 +515,43 @@ async function finish() {
         ids.lesson,
     );
     need(draft.length === 1 && draft[0].status === "draft", "draft missing");
-    const invisible = await api(
-      2,
-      "GET",
-      "rest/v1/parent_messages?select=id&session_id=eq." + ids.lesson,
-    );
-    need(invisible.length === 0, "parent could read unapproved draft");
-    await api(
-      0,
-      "POST",
-      "rest/v1/rpc/send_parent_update",
-      {
-        p_message: draft[0].id,
-        p_language: "en",
-        p_body: draft[0].body,
-        p_simple: draft[0].body_simple,
-      },
-      204,
-    );
+    need(draft[0].body === "" && !draft[0].body_simple, "new lesson feedback was prefilled");
+    const feedback = "Your child read the assigned passage steadily. Please practise the final phrase together.";
+    const message = {
+      p_message: draft[0].id,
+      p_language: "en",
+      p_body: feedback,
+      p_simple: null,
+    };
+    await api(0, "POST", "rest/v1/rpc/save_parent_update_draft", message, 204);
+    const filter = "rest/v1/parent_messages?select=id,status,body&id=eq." + draft[0].id;
+    const savedFeedback = await api(0, "GET", filter);
+    need(savedFeedback.length === 1 && savedFeedback[0].status === "draft" &&
+      savedFeedback[0].body === feedback, "teacher's saved draft did not reopen with the same wording");
+    for (const role of [1, 2]) {
+      const hidden = await api(role, "GET", filter);
+      need(hidden.length === 0, "a family account could read unapproved feedback");
+    }
+    await api(0, "POST", "rest/v1/rpc/send_parent_update", message, 204);
     const sent = await api(
       2,
       "GET",
-      "rest/v1/parent_messages?select=id,status,approved_by,sent_at&session_id=eq." +
+      "rest/v1/parent_messages?select=id,status,body,approved_by,sent_at&session_id=eq." +
         ids.lesson,
     );
     need(
       sent.length === 1 &&
         sent[0].status === "sent" &&
+        sent[0].body === feedback &&
         sent[0].approved_by === ids.teacher &&
         sent[0].sent_at,
       "approved update missing",
     );
+    const pupilInbox = await api(1, "GET",
+      "rest/v1/parent_messages?select=id&id=eq." + draft[0].id);
+    need(pupilInbox.length === 0, "pupil could read the parent’s feedback");
     console.log(
-      "PASS lesson closure, attendance, hidden draft and teacher-approved parent update",
+      "PASS lesson closure, attendance and teacher-written feedback visible to the guardian and hidden from the pupil",
     );
   } catch (e) {
     console.error(
