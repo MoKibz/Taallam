@@ -71,6 +71,28 @@ class FamilyUpdateStore {
     );
   }
 
+  Future<void> saveManual(
+    String id,
+    String pupil,
+    String language,
+    String body,
+  ) async {
+    await db.rpc(
+      'save_manual_parent_update',
+      params: {
+        'p_message': id,
+        'p_student': pupil,
+        'p_language': language,
+        'p_body': body,
+        'p_simple': body,
+      },
+    );
+  }
+
+  Future<void> discard(String id) async {
+    await db.rpc('discard_parent_update', params: {'p_message': id});
+  }
+
   Future<void> send(String messageId, String language, UpdateText text) async {
     await db.rpc(
       'send_parent_update',
