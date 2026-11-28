@@ -187,36 +187,48 @@ class _LessonScreenState extends State<LessonScreen> {
       });
       return;
     }
-    final existing = channel.page.marks.values
-        .where((m) => m['word_id'] == word)
-        .firstOrNull;
-    if (existing != null) {
-      await perform(() => channel.removeMark(existing['id'] as String));
-      return;
-    }
-    if (!mounted) return;
-    final mark = await pickMark(word);
-    if (mark != null && mounted) {
-      await perform(() => channel.addMark({...mark, 'id': const Uuid().v4()}));
-    }
+    await markSelection([word]);
   }
+
+  List<LessonPayload>? unconfirmedAnnotation;
 
   Future<void> markSelection(List<String> words) async {
     if (busy || words.isEmpty) return;
     final mark = await pickMark(words.first);
     if (mark == null || !mounted) return;
     await perform(() async {
-      // Refresh first so a retry after a lost acknowledgement does not
-      // duplicate marks already saved for this lesson.
-      await channel.refresh();
-      final existing = channel.page.marks.values
-          .map((m) => m['word_id'])
-          .toSet();
-      await channel.addMarks([
-        for (final word in words)
-          if (!existing.contains(word))
-            {...mark, 'word_id': word, 'id': const Uuid().v4()},
-      ]);
+      final previous = unconfirmedAnnotation;
+      final retry =
+          previous != null &&
+          previous.length == words.length &&
+          previous.first['type'] == mark['type'] &&
+          previous.first['note'] == mark['note'] &&
+          Iterable<int>.generate(
+            words.length,
+          ).every((i) => previous[i]['word_id'] == words[i]);
+      if (retry) {
+        await channel.refresh();
+        if (previous.every((m) => channel.page.marks.containsKey(m['id']))) {
+          unconfirmedAnnotation = null;
+          return;
+        }
+      }
+      final groupId = const Uuid().v4();
+      final annotation = retry
+          ? previous
+          : [
+              for (var i = 0; i < words.length; i++)
+                {
+                  ...mark,
+                  'id': const Uuid().v4(),
+                  'word_id': words[i],
+                  'annotation_id': groupId,
+                  'annotation_word_index': i,
+                },
+            ];
+      unconfirmedAnnotation = annotation;
+      await channel.addMarks(annotation);
+      unconfirmedAnnotation = null;
     });
   }
 
@@ -421,7 +433,12 @@ class _LessonScreenState extends State<LessonScreen> {
                 page.hidden ? l.lessonHiddenFrom(name) : l.lessonHideFrom(name),
               ),
             );
-            final marks = l.lessonMarkCount(page.marks.length);
+            final marks = l.lessonMarkCount(page.annotations.length);
+            final markCounts = <String, int>{};
+            for (final mark in page.marks.values) {
+              final word = mark['word_id'] as String;
+              markCounts.update(word, (n) => n + 1, ifAbsent: () => 1);
+            }
             final reader = TeacherPageSwipe(
               canTurn: () => isTeacher && !readerZoomed && !busy && !selecting,
               onTurn: (step) => turn(step)?.call(),
@@ -438,6 +455,9 @@ class _LessonScreenState extends State<LessonScreen> {
                     initialWord: page.from,
                     layout: s.mushafLayout,
                     hidden: page.hidden && !isTeacher,
+                    rangeStart: page.from,
+                    rangeEnd: page.to,
+                    markCounts: markCounts,
                     highlights: {
                       if (isTeacher)
                         for (final word in repeats)
@@ -574,23 +594,34 @@ class _LessonScreenState extends State<LessonScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Text(marks),
                   ),
-                for (final mark in page.marks.values)
+                for (final group in page.annotations)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: RecordWord(
-                      wordId: mark['word_id'] as String,
+                      wordId: group.first['word_id'] as String,
                       layout: s.mushafLayout,
                     ),
-                    title: Text(verseReference(l, mark['word_id'] as String)),
-                    subtitle: Text(mistakeLabel(mark['type'] as String, l)),
+                    title: Text(mistakeLabel(group.first['type'] as String, l)),
+                    subtitle: Text(
+                      [
+                        if (group.length == 1)
+                          group.first['word_id'] as String
+                        else
+                          "${group.first['word_id']} – ${group.last['word_id']}",
+                        if ((group.first['note'] as String?)?.isNotEmpty ==
+                            true)
+                          group.first['note'] as String,
+                      ].join(' · '),
+                    ),
                     trailing: IconButton(
                       tooltip: MaterialLocalizations.of(
                         context,
                       ).deleteButtonTooltip,
-                      onPressed: () => perform(
-                        () => channel.removeMark(mark['id'] as String),
-                      ),
-                      icon: const Icon(LucideIcons.x),
+                      onPressed: busy
+                          ? null
+                          : () =>
+                                perform(() => channel.removeAnnotation(group)),
+                      icon: const Icon(LucideIcons.undo2),
                     ),
                   ),
                 if (repeats.isNotEmpty) ...[
@@ -751,7 +782,6 @@ class _LessonScreenState extends State<LessonScreen> {
                                 ),
                               ],
                             ),
-                            if (hifz && online) hide,
                           ],
                         ),
                 ),
