@@ -52,3 +52,9 @@ The replacement directory and leave screens still need frontend integration. Use
 **Release boundaries.** Real billing, general public individual-teacher listings, external parent-message delivery, background push and call recording remain future work. Any enabled recording must expire after 48 hours. A scheduled lesson can be called, while a full timetable editor remains outstanding. Word-gloss availability depends on service credentials. Recheck physical-device media, Windows, production capacity and accessibility of the combined build before making release claims.
 
 **Decision for the next build:** retain Fabel’s navigation and visual work, connect the parent invitation first, then pupil-scoped marketplace and departure screens. Keep teaching permission separate from administrative enrolment everywhere a guardian can act.
+
+## Fabel’s latest two-tab rehearsal
+
+On the UI branch at localhost:5181, Fabel confirmed ring, answer, shared page, a live Tajweed mark on Ahmed’s page, teacher wrap-up, draft generation and the pupil’s Finished screen. The embedded browser denied microphone access, so this run did not establish audio or video delivery. Parent listen-in was outside this run. Earlier hosted media checks used a different build.
+
+Three items remain for the frontend pass: show readable passage labels in the mark and wrap-up sheets while retaining word IDs in storage; fix the overlap between Next task and First word ID; and investigate why Today showed Missed a lesson after the answered call before changing the attendance logic.
