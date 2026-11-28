@@ -59,6 +59,7 @@ for name, service in services.items():
 services['auth']['environment'] = {k:v for k,v in services['auth']['environment'].items()
                                    if 'SMTP' not in k and 'MAILER_URLPATHS' not in k}
 services['functions']['environment'].update(LIVEKIT_API_KEY='madrasa', LIVEKIT_API_SECRET='${LIVEKIT_API_SECRET}', LIVEKIT_URL='wss://'+hostname+'/call')
+services['functions']['environment'].update({key: '${' + key + ':-}' for key in ('QF_CLIENT_ID', 'QF_CLIENT_SECRET', 'QF_SCOPE')})
 services['realtime']['environment']['ERL_FLAGS']='+S 2:2'
 services['api-gw'] = dict(image='nginx:1.28-alpine', restart='unless-stopped', mem_limit='96m',
                           ports=['127.0.0.1:18440:8000'], depends_on=['auth','realtime','rest','functions'],

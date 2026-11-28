@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import 'printed_art.dart';
+import 'foundation_page.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import 'quran_data.dart';
@@ -43,13 +44,22 @@ class _QuranPageState extends State<QuranPage> {
 
   void _meaning(QuranWord word) {
     final labels = AppLocalizations.of(context)!;
-    final meaning = QuranData.meaningOf(word.id);
+    final content = FoundationPage.read(widget.page);
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(word.text, textDirection: TextDirection.rtl),
-        content: Text(
-          meaning.isEmpty ? labels.quranMeaningUnavailable : meaning,
+        content: FutureBuilder<Map>(
+          future: content,
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) return const LinearProgressIndicator();
+            final meaning = snapshot.data?['meanings']?[word.id];
+            return Text(
+              meaning is String
+                  ? '$meaning\n\nQuran Foundation'
+                  : labels.quranMeaningUnavailable,
+            );
+          },
         ),
         actions: [
           TextButton(
