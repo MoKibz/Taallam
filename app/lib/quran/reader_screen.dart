@@ -1,3 +1,4 @@
+import 'foundation_page.dart';
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
@@ -211,24 +212,39 @@ class _Translations extends StatelessWidget {
           return const SizedBox.shrink();
         }
         final verses = snapshot.requireData.words.map((w) => w.verse).toSet();
-        return ListView(
-          key: PageStorageKey('translation-$page'),
-          children: [
-            for (final verse in verses)
-              ListTile(
-                selected: verse == selected,
-                onTap: () => onSelect(verse),
-                title: Text(labels.quranVerseLabel(verse)),
-                subtitle: Text(
-                  QuranData.translationForVerse(verse),
-                  textDirection: TextDirection.ltr,
+        return FutureBuilder<Map>(
+          key: ValueKey(page),
+          future: FoundationPage.read(page),
+          builder: (context, remote) {
+            final translations =
+                remote.data?['translations'] as Map? ?? const {};
+            final complete = verses.every((v) => translations[v] is String);
+            return ListView(
+              key: PageStorageKey('translation-$page'),
+              children: [
+                for (final verse in verses)
+                  ListTile(
+                    selected: verse == selected,
+                    onTap: () => onSelect(verse),
+                    title: Text(labels.quranVerseLabel(verse)),
+                    subtitle: Text(
+                      complete
+                          ? translations[verse] as String
+                          : QuranData.translationForVerse(verse),
+                      textDirection: TextDirection.ltr,
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    complete
+                        ? 'Quran Foundation · Saheeh International'
+                        : labels.quranTranslationCredit,
+                  ),
                 ),
-              ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Text(labels.quranTranslationCredit),
-            ),
-          ],
+              ],
+            );
+          },
         );
       },
     );
