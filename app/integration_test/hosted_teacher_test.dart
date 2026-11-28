@@ -59,7 +59,7 @@ void main() {
         await waitFor(find.text(dashboard), 'Dashboard for $name');
       }
 
-      await choose(l.student, l.homeGoOver);
+      await choose(l.student, l.homeRead);
       final db = Supabase.instance.client;
       final studentId = db.auth.currentUser!.id;
       await db.auth.signOut(scope: SignOutScope.local);
