@@ -1,5 +1,6 @@
 import '../core/side_notice.dart';
 import 'register_pupil_row.dart';
+import 'attendance_selector.dart';
 import '../profile/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -65,14 +66,7 @@ class _RegisterState extends State<RegisterScreen> {
     if (saving || lesson.attendance == replacement) return;
     setState(() => saving = true);
     try {
-      await client.rpc(
-        'correct_attendance',
-        params: {
-          'p_session': lesson.id,
-          'p_previous': lesson.attendance?.name,
-          'p_replacement': replacement.name,
-        },
-      );
+      await correctLessonAttendance(client, lesson, replacement);
     } catch (_) {
       if (mounted) {
         showSideNotice(context, AppLocalizations.of(context)!.unavailable);
