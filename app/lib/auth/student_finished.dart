@@ -46,8 +46,9 @@ class _StudentFinishedState extends State<StudentFinished> {
       });
     final words = {for (final row in marks) row['word_id'] as String}
         .where(
-          (id) =>
-              QuranData.availablePages.contains(QuranData.pageOf(id, layout)),
+          (id) => QuranData.availablePagesFor(
+            layout,
+          ).contains(QuranData.pageOf(id, layout)),
         )
         .take(3)
         .toList();
@@ -114,7 +115,11 @@ class _StudentFinishedState extends State<StudentFinished> {
                               ),
                             ),
                           ),
-                          PracticeWords(words: words, layout: layout),
+                          PracticeWords(
+                            words: words,
+                            layout: layout,
+                            studentId: widget.studentId,
+                          ),
                         ],
                       );
                     },

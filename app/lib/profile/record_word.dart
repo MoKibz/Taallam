@@ -26,7 +26,7 @@ class RecordWord extends StatelessWidget {
         child: number == 0
             ? fallback
             : FutureBuilder<PrintedPage>(
-                future: QuranData.page(number),
+                future: QuranData.page(number, layout),
                 builder: (context, snapshot) {
                   final page = snapshot.data;
                   final word = page?.words

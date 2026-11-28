@@ -97,7 +97,11 @@ class _FamilyHomeState extends State<FamilyHome> {
     try {
       switch (selection) {
         case 'reader':
-          await openReading(context, s?.mushafLayout ?? MushafLayout.madani15);
+          await openReading(
+            context,
+            s?.mushafLayout ?? MushafLayout.madani15,
+            studentId: s?.id,
+          );
         case 'record':
           await open(ProfileScreen(student: s!, role: widget.profile.role));
         case 'hifz':

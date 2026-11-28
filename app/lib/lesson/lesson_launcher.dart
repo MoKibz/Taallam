@@ -129,10 +129,16 @@ Future<void> startTeacherLesson(
           relevant.where((t) => t['kind'] == 'sabak').firstOrNull ??
           relevant.firstOrNull;
       await QuranData.load();
+      final settings = await client
+          .from('students')
+          .select('mushaf_layout')
+          .eq('id', pupil.id)
+          .single();
+      final layout = MushafLayout.values.byName(
+        settings['mushaf_layout'] as String,
+      );
       final start = task?['from_word'] as String?;
-      final foundPage = start == null
-          ? 0
-          : QuranData.pageOf(start, pupil.mushafLayout);
+      final foundPage = start == null ? 0 : QuranData.pageOf(start, layout);
       try {
         final row = await client
             .from('sessions')
@@ -145,6 +151,7 @@ Future<void> startTeacherLesson(
               'attendance': online ? null : 'present',
               'from_word': start,
               'to_word': task?['to_word'],
+              'mushaf_layout': layout.name,
               'current_page': foundPage == 0 ? 1 : foundPage,
             })
             .select('id')

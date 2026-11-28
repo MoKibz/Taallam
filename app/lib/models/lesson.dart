@@ -12,6 +12,10 @@ final class LessonSession {
       joinedAt = _optionalDate(row['joined_at'] as String?),
       endedAt = _optionalDate(row['ended_at'] as String?),
       currentPage = row['current_page'] as int,
+      mushafLayout = _enum(
+        MushafLayout.values,
+        row['mushaf_layout'] as String? ?? 'madani15',
+      ),
       textHidden = row['text_hidden'] as bool,
       fromWord = row['from_word'] as String?,
       toWord = row['to_word'] as String?,
@@ -38,6 +42,7 @@ final class LessonSession {
   final DateTime? joinedAt;
   final DateTime? endedAt;
   final int currentPage;
+  final MushafLayout mushafLayout;
   final bool textHidden;
   final String? fromWord;
   final String? toWord;
