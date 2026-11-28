@@ -76,6 +76,36 @@ void main() {
     },
   );
 
+  testWidgets('a practice range keeps both endpoints across page turns', (
+    tester,
+  ) async {
+    final from = (await QuranData.page(603)).words.last.id;
+    final to = (await QuranData.page(604)).words.first.id;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: ReaderScreen(
+          page: 603,
+          wordId: from,
+          title: 'Practice range',
+          highlights: {from: WordHighlight.start, to: WordHighlight.end},
+        ),
+      ),
+    );
+    await renderUntil(tester, find.byKey(ValueKey('quran-word-$from')));
+    final startPage = tester.widget<QuranPage>(find.byKey(const ValueKey(603)));
+    expect(startPage.highlights[from], WordHighlight.start);
+    final next = AppLocalizations.of(
+      tester.element(find.byType(ReaderScreen)),
+    )!.quranNextPage;
+    await tester.tap(find.byTooltip(next));
+    await renderUntil(tester, find.text('Page 604'));
+    await renderUntil(tester, find.byKey(ValueKey('quran-word-$to')));
+    final endPage = tester.widget<QuranPage>(find.byKey(const ValueKey(604)));
+    expect(endPage.highlights[to], WordHighlight.end);
+    expect(find.text('Practice range'), findsOneWidget);
+  });
+
   testWidgets(
     'a failed preference save leaves the current printed page available',
     (tester) async {
