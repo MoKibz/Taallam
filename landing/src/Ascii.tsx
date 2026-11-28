@@ -5,7 +5,7 @@ export type Scene = 'mosque' | 'stars' | 'clouds';
 export const SCENES: Scene[] = ['mosque', 'stars', 'clouds'];
 
 // Plain symbols only, lightest to heaviest. Never letters, so nothing here can read as text.
-const RAMP = ' .:;+*#%';
+const RAMP = ' .,:;~!+*=#%@';
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a: number, b: number, v: number) => {
@@ -26,45 +26,98 @@ function haze(x: number, y: number, t: number) {
   return clamp(0.5 + 0.28 * a + 0.17 * b + 0.1 * c);
 }
 
-/** One domed building with arches and a minaret. x is measured from its centre, y runs 0 (top) to 1 (ground). */
-function building(x: number, y: number, s: number): number {
-  const X = x / s;
-  const Y = 1 - (1 - y) / s; // scale about the ground line
-  const ground = 0.9;
-  if (Y > ground) return 0;
-  let v = 0;
-  // hall
-  if (Math.abs(X) < 0.3 && Y > 0.64) {
-    v = 1;
-    // arches cut out of the hall
-    const k = Math.round(X / 0.12);
-    const ax = X - k * 0.12;
-    if (Math.abs(k) <= 2) {
-      const top = 0.74;
-      const inArch = Y > top ? Math.abs(ax) < 0.036 : Math.hypot(ax, Y - top) < 0.036;
-      if (inArch && Y > top - 0.04) v = 0.12;
+/**
+ * A domed shrine on an eight-sided base with a small open pavilion in front, drawn from simple shapes.
+ * X is measured from the centre of the main dome, Y is height above the ground, both in units of the
+ * base's half-width. Returns how dense the symbol should be (0..1), or -1 where there is nothing.
+ */
+function shrine(X: number, Y: number): number {
+  if (Y < 0) return -1;
+
+  // The pavilion stands in front, to the left.
+  const k = 0.34, x = (X + 0.7) / k, y = Y / k, ax0 = Math.abs(x);
+  if (ax0 < 0.82 && y < 1.75) {
+    if (y >= 1.58) return ax0 < 0.02 ? 1 : -1; // finial
+    if (y >= 0.92) {
+      const h = (y - 0.92) / 0.6;
+      const w = 0.44 * Math.sqrt(clamp(1 - h * h));
+      if (ax0 < w) return clamp(0.5 + 0.4 * (0.5 + 0.5 * Math.cos((x / w + 0.45) * 1.6)) + (ax0 > w - 0.06 ? 0.2 : 0));
+    } else if (y >= 0.74) {
+      if (ax0 < 0.42) return 0.6;
+    } else if (y >= 0.62) {
+      return 1; // roof
+    } else {
+      const bay = 0.27, i = Math.round(x / bay - 0.5) + 0.5, wx = x - i * bay; // bays between columns
+      if (Math.abs(Math.abs(wx) - bay / 2) < 0.028) return 0.92; // column
+      if (y > 0.44 && Math.hypot(wx, y - 0.44) > bay / 2 - 0.028) return 0.82; // arch spandrel
+      return 0.07; // open bay, in shadow
     }
   }
-  // dome, drawn slightly pointed
-  const dy = Y - 0.64;
-  if (dy <= 0) {
-    const r = 0.19;
-    const w = r * Math.sqrt(clamp(1 - (dy / (r * 1.25)) ** 2));
-    if (Math.abs(X) < w && dy > -r * 1.25) v = 1;
-    if (Math.abs(X) < 0.012 && Y > 0.33 && Y < 0.42) v = 1; // finial
+
+  const ax = Math.abs(X);
+  if (Y >= 1.13) return Y < 1.27 && (ax < 0.012 || (Y > 1.19 && Y < 1.225 && ax < 0.03)) ? 1 : -1; // finial
+
+  if (Y >= 0.64) { // dome, slightly pointed, lit from the upper left
+    const h = (Y - 0.64) / 0.5;
+    const w = 0.41 * Math.sqrt(clamp(1 - Math.pow(h, 1.85))) * (1 + 0.05 * Math.sin(h * Math.PI));
+    if (ax > w) return -1;
+    const u = clamp(X / w, -1, 1);
+    const light = 0.5 + 0.5 * Math.cos((u + 0.45) * 1.6);
+    const rib = Math.abs(Math.sin(Math.asin(u) * 5)) < 0.1 ? -0.14 : 0;
+    return clamp(0.48 + 0.44 * light * (0.7 + 0.3 * h) + rib + (ax > w - 0.022 ? 0.22 : 0));
   }
-  // minaret
-  const mx = X - 0.42;
-  if (Y > 0.3) {
-    if (Math.abs(mx) < 0.028) v = 1;
-    if (Math.abs(mx) < 0.05 && Y > 0.45 && Y < 0.475) v = 1; // balcony
-  } else if (Y > 0.2) {
-    if (Math.abs(mx) < ((Y - 0.2) / 0.1) * 0.03) v = 1; // cap
+
+  if (Y >= 0.47) { // drum with a ring of small windows
+    if (ax > 0.36) return -1;
+    if (Y > 0.612 || Y < 0.492) return 0.96;
+    const i = Math.round(X / 0.09), wx = X - i * 0.09;
+    const win = Math.abs(wx) < 0.021 && Y > 0.52 && (Y < 0.572 || Math.hypot(wx, Y - 0.572) < 0.021);
+    return win ? 0.1 : 0.66 - 0.2 * (ax / 0.36);
   }
-  return v;
+
+  if (ax > 1) return -1;
+  if (Y > 0.435) return 1; // parapet
+  const side = ax > 0.48; // the angled faces of the octagon recede
+  if (Math.abs(ax - 0.48) < 0.008) return 0.97;
+  const shade = side ? 0.5 : 0.74;
+  const per = side ? 0.104 : 0.137;
+  const fx = side ? ax - 0.74 : X;
+  const i = Math.round(fx / per), wx = fx - i * per;
+  if (Y > 0.2) { // tiled upper wall, a row of arched windows
+    if (Y < 0.214) return 0.96;
+    const r = per * 0.27, top = 0.36;
+    if (Math.abs(wx) < r && Y > 0.245 && (Y < top || Math.hypot(wx, Y - top) < r)) return 0.12;
+    return shade + 0.12 * hash(Math.floor(X * 60), Math.floor(Y * 60));
+  }
+  // marble lower wall, with the door in the middle
+  if (!side && (Y < 0.125 ? ax < 0.055 : Math.hypot(X, Y - 0.125) < 0.055)) return 0.08;
+  if (Math.abs(wx) > per / 2 - 0.006 || Math.abs(Y - 0.1) < 0.006) return shade - 0.05; // marble panel joints
+  return shade - 0.22;
 }
 
-function value(scene: Scene, px: number, py: number, t: number, col: number, row: number): number {
+// Birds over the square: position in the sky (x in units of the band's half-width, y from the top), and size.
+const BIRDS = [
+  [-0.86, 0.2, 1], [-0.62, 0.33, 0.8], [-0.44, 0.26, 0.7], [-0.2, 0.17, 0.9], [0.05, 0.3, 0.7], [0.22, 0.22, 0.8],
+  [0.4, 0.38, 0.6], [0.5, 0.16, 1], [0.63, 0.3, 0.8], [0.74, 0.21, 1.1], [0.86, 0.34, 0.9], [0.93, 0.14, 1.2],
+  [-0.74, 0.42, 0.6], [0.3, 0.44, 0.6],
+] as const;
+
+function birds(px: number, py: number, halfW: number, t: number): number {
+  if (halfW < 0.5) return 0; // no room beside the words on a phone
+  for (let i = 0; i < BIRDS.length; i++) {
+    const [bx, by, bs] = BIRDS[i];
+    if (Math.abs(bx) < 0.52) continue; // keep the air behind the headline clear
+    const size = 0.02 * bs;
+    const dx = (px - bx * halfW - 0.012 * Math.sin(t * 0.3 + i * 1.7)) / size;
+    if (Math.abs(dx) > 1) continue;
+    const dy = (py - by - 0.006 * Math.sin(t * 0.4 + i)) / size;
+    const flap = 0.55 * Math.sin(t * 1.6 + i * 2.1); // wings up, then down
+    if (Math.abs(dy + Math.abs(dx) * flap - 0.1) < 0.2) return 0.9 - 0.3 * Math.abs(dx);
+  }
+  return 0;
+}
+
+function value(scene: Scene, px: number, py: number, t: number, halfW: number): number {
   const fade = smooth(0.22, 0.85, py);
   if (scene === 'clouds') return haze(px, py, t) * fade * 0.95;
 
@@ -82,14 +135,16 @@ function value(scene: Scene, px: number, py: number, t: number, col: number, row
     return clamp(Math.max(line, inner * 0.6) * pulse) * smooth(0.12, 0.7, py);
   }
 
-  // mosque: haze behind, two buildings in front, a few faint stars above
-  const far = building(px + 0.6, py, 0.5);
-  const near = building(px - 0.52, py, 0.72);
-  const solid = Math.max(near, far * 0.8);
-  if (solid > 0.5) return clamp(solid * (0.74 + 0.26 * hash(col, row)));
-  const mist = haze(px, py, t) * smooth(0.45, 1.0, py) * 0.7;
-  const sky = py < 0.5 && hash(col * 1.7, row * 2.3) > 0.992 ? 0.22 + 0.12 * Math.sin(t + col) : 0;
-  return Math.max(mist, sky, solid);
+  // mosque: clouds behind, the shrine on the right of the square, birds in the air
+  const S = Math.min(0.31, halfW * 0.38);
+  const cx = halfW - S * 1.05; // stands at the right, clear of the phones
+  const ground = 0.9;
+  const solid = shrine((px - cx) / S, (ground - py) / S);
+  if (solid >= 0) return solid;
+  if (py > ground) return hash(Math.floor(px * 90), Math.floor(py * 160)) > 0.72 ? 0.2 : 0.05; // the paved square
+  const bird = birds(px, py, halfW, t);
+  if (bird > 0) return bird;
+  return haze(px, py, t) * smooth(0.3, 1.0, py) * 0.36;
 }
 
 /** A field of plain symbols that draws a scene. Decorative: hidden from assistive technology. */
@@ -102,23 +157,23 @@ export function Ascii({ scene }: { scene: Scene }) {
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
     let raf = 0, last = 0, visible = true, w = 0, h = 0;
-    const CW = 8.4, CH = 15;
+    const CW = 4.25, CH = 7.6;
 
     const draw = (time: number) => {
       const t = time / 1000;
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = getComputedStyle(canvas).color;
-      ctx.font = `13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+      ctx.font = `7px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
       ctx.textBaseline = 'top';
       const cols = Math.ceil(w / CW), rows = Math.ceil(h / CH);
       for (let r = 0; r < rows; r++) {
         const py = (r + 0.5) / rows;
         for (let c = 0; c < cols; c++) {
           const px = ((c + 0.5) * CW - w / 2) / h;
-          const v = value(scene, px, py, t, c, r);
+          const v = value(scene, px, py, t, w / 2 / h);
           const i = Math.round(v * (RAMP.length - 1));
           if (i <= 0) continue;
-          ctx.globalAlpha = 0.28 + 0.72 * v;
+          ctx.globalAlpha = 0.35 + 0.65 * v;
           ctx.fillText(RAMP[i], c * CW, r * CH);
         }
       }
