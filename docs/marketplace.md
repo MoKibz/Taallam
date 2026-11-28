@@ -1,13 +1,46 @@
 # Marketplace and enrolment contract
 
-A madrasa admin can publish a description, monthly rate in minor currency units, and ISO currency code through `publish_madrasa_listing`. Only madrasa organisations are listed; individual teachers remain unlisted until the vetting question is resolved. The marketplace stores no payment details and does not process payments.
+## Who can browse
 
-A parent creates a pupil through `create_family_pupil(name, track, consent)` after the consent information has been presented, or uses an existing pupil. `browse_madrasas(student_id)` and `marketplace_reviews_for(student_id, org_id)` require that the caller is a consenting guardian and the selected pupil has no open enrolment or active assignment. Listings and reviews cannot be queried directly. The old unrestricted organisation directory and name-only join-request write path are closed. During migration, a pending name-only request is copied to the new queue only when it matches exactly one consenting, unenrolled pupil of that parent. Unmatched or ambiguous requests remain visible as read-only legacy records and must be resubmitted for a specific pupil; no pupil is guessed. Authenticated users can still see organisations connected to them, without marketplace listing fields.
+Signed-in parents and pupils can browse published provider profiles, watch teaching samples and read reviews, including during an active enrolment or pending departure. Parents can browse before creating their first pupil. The marketplace has no anonymous, teacher or admin browse access. Providers manage their own profile and requests through staff operations.
 
-`request_marketplace_join(student_id, org_id)` sends a request for an eligible pupil to a published madrasa. The requesting guardian can check their own requests with `my_marketplace_requests(student_id)`. Its admin or teacher can list pending requests with `marketplace_requests_for_org()` and accept or decline through `review_marketplace_request(request_id, teacher_id, accept)`. Acceptance assigns a teacher in that organisation and opens the pupil's enrolment; it preserves the existing pupil ID and history and cancels competing pending requests. New-family pupils are created before sending a request. The consent screen must explain the safeguards before passing consent.
+`browse_provider_profiles()` lists both madrasas and approved individual teachers. It returns provider identity, country, languages, tracks, description, lesson details, qualifications, monthly price, optional photo or logo URL, optional video and school programmes. Prices use integer minor units and an ISO currency code. Teaching samples use a direct HTTPS video or a bundled demo clip. The app does not take payments.
 
-Enrolments remain open while departure is pending or teaching is stopped. Older records had no confirmed-departure state. Migration creates an enrolment only for a currently active assignment, so ended-only histories remain unenrolled. It cannot distinguish a prior safety stop from a completed departure; resolve any affected cases before rollout. `request_enrolment_leave(student_id)` records the parent's request. `stop_student_lessons(student_id)` independently ends active lessons and all teaching assignments immediately, preventing teacher access and new assignments while preserving the pupil's history and their guardian's access. The pupil remains ineligible for marketplace browsing until a teacher with an assignment history at that organisation calls `confirm_enrolment_leave(enrolment_id)`. A service-role-only support function, `support_confirm_enrolment_leave(enrolment_id)`, can confirm a requested departure without impersonating another user. Confirmation closes any remaining lessons and assignments and records the closure source. `pending_enrolment_leaves()` gives the responsible teacher only the pending enrolment ID and request time after a safety stop, without exposing the pupil record. Same-organisation teacher changes are permitted for active enrolments; direct transfers and invitations cannot bypass an open enrolment or pending departure.
+`provider_profile_reviews(p_org)` returns rating, body and creation time for a published profile. Parent and pupil IDs stay private. Opening a listing calls `record_provider_view(p_org)`. Each signed-in family account counts once per provider. Providers receive only their own aggregate view count.
 
-A consenting guardian with a verified email can submit or update one review per pupil and madrasa with `write_marketplace_review` only if that pupil has an ended lesson there marked present or late. Reviews returned for eligible browsing omit pupil and parent identifiers. These checks establish attendance in platform records; they are not identity verification or moderation.
+## Publishing and programme prices
 
-This is a backend contract. Marketplace screens, rate display, consent presentation, leave controls and support operations are not implemented by this migration.
+`my_provider_profile()` returns the current provider's editable profile, publication and verification status, and view count. A madrasa administrator manages its listing. An individual teacher manages their organisation-of-one listing. Madrasa teachers can manage family requests. Only administrators can edit their madrasa's listing.
+
+`save_provider_profile_v2` saves description, base monthly price and currency, lesson details, qualifications, video, publication status, optional HTTPS image and programme list together. A school can have up to ten alternative programmes in addition to the main offer. Each has a stable UUID, title, details, monthly price and currency. Removing a programme retires that offer. Individual providers use their main offer. Earlier versions of the save operation leave the provider image and programmes intact.
+
+An individual can prepare a draft while awaiting a qualification check. Trusted staff use service-role-only `set_individual_provider_approval` to approve the specific teacher and exact qualifications they reviewed. Changing those qualifications requires a new check before publishing. Revoking approval unpublishes the listing. The demo includes one fictional checked individual. Real provider verification still requires a designated operator and process.
+
+## Asking to join
+
+A parent selects a pupil they have consent for, or creates one through `create_family_pupil(name,track,consent)`. Browsing does not require selecting a pupil. Joining does. The pupil must have no open enrolment or active assignment.
+
+- `request_marketplace_join(p_student,p_org)` requests the main offer.
+- `request_marketplace_programme(p_student,p_org,p_programme)` requests a named school programme.
+- Both operations store the price and currency at request time. A named programme also stores its title and ID. Later changes to prices or programme names cannot rewrite a family's original request. Older requests from before price snapshots may have no quoted price.
+- Retrying the same pending request returns the original ID. A different offer at the same provider cannot silently replace that request. Pupils cannot request a place.
+- Parents use `my_marketplace_requests(p_student)` to see their own requests. Receiving staff use `marketplace_requests_for_org()` and accept or decline through `review_marketplace_request(p_request,p_teacher,p_accept)`. Acceptance rechecks the listing, consent, chosen teacher and pupil availability. The approved individual teaches their own accepted pupils. A school assigns a teacher from its organisation.
+- Acceptance opens one enrolment for the existing pupil and cancels competing pending requests. Pupil history remains attached to the same pupil ID.
+
+The old name-only join path is closed. Older school-only browse callers keep their response shape. Calls through those compatibility endpoints still require a family role.
+
+## Leaving and retaining history
+
+`request_enrolment_leave(p_student)` records the guardian's request. `stop_student_lessons(p_student)` immediately stops active lessons and teaching assignments while keeping the pupil's history accessible to the family. A safety stop keeps the enrolment open until departure is confirmed. Families can browse throughout this process. Joining another provider becomes available after confirmed departure.
+
+The responsible teacher uses `pending_enrolment_leaves()` and `confirm_enrolment_leave(p_enrolment)`. After a safety stop the queue exposes only the pending enrolment ID and request time. Support can use service-role-only `support_confirm_enrolment_leave(p_enrolment)` when needed. Confirmation closes remaining lessons and assignments and records who closed the enrolment. Transfers and invitations also respect the open enrolment.
+
+## Writing a review
+
+A consenting guardian with a confirmed email can create or update a review through `write_marketplace_review(p_student,p_org,p_rating,p_body)` after that pupil attended an ended lesson with the provider and was marked present or late. Each guardian can leave one review per pupil and provider. This verifies recorded attendance. It does not moderate the review text.
+
+## Local showcase
+
+The demo includes Al-Noor Madrasa with two named programmes and a fictional guardian review, and Ustadh Bilal with a checked individual profile. Ahmed's parent can browse for the whole family and use Safa, his unenrolled sibling, for the request walkthrough. Ahmed stays enrolled for the separate call demonstration.
+
+After applying the local migrations, run `scripts/seed_marketplace_demo.sh` to add these fixtures to a running seeded local demo. It preserves provider edits, reviews, lesson history and existing requests. A clean database reset loads them with the normal seed.
