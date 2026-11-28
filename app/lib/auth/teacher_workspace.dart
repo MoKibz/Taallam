@@ -10,6 +10,7 @@ import '../core/theme.dart';
 import '../data/repositories.dart';
 import '../data/schedule.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n/teacher_tools_strings.dart';
 import '../lesson/lesson_launcher.dart';
 import '../lesson/teacher_lesson_host.dart';
 import '../models/models.dart';
@@ -107,11 +108,14 @@ class _WorkspaceData {
   final Map<String, DateTime> nextLessons;
 }
 
-class _TeacherState extends State<TeacherWorkspace> {
+class _TeacherState extends State<TeacherWorkspace>
+    with WidgetsBindingObserver {
   final db = Supabase.instance.client;
   late Future<_WorkspaceData> future = load();
   _Section tab = _Section.today;
   RealtimeChannel? channel;
+  Timer? fallback, debounce;
+  int registerRevision = 0;
   String? chosen, chosenUpdate;
   String search = '';
   StudentFilter studentFilter = StudentFilter.all;
@@ -124,8 +128,30 @@ class _TeacherState extends State<TeacherWorkspace> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    fallback = Timer.periodic(const Duration(seconds: 45), (_) {
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+          ModalRoute.of(context)?.isCurrent == true) {
+        refreshRoster();
+      }
+    });
     finishedTeacherLessons.addListener(reload);
     watchLessonChanges();
+  }
+
+  void refreshRoster() {
+    widget.onRefresh?.call();
+    reload();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) refreshRoster();
+  }
+
+  void scheduleReload() {
+    debounce?.cancel();
+    debounce = Timer(const Duration(milliseconds: 220), reload);
   }
 
   void watchLessonChanges() {
@@ -143,12 +169,7 @@ class _TeacherState extends State<TeacherWorkspace> {
             column: 'teacher_id',
             value: teacher,
           ),
-          callback: (event) {
-            if (event.eventType == PostgresChangeEvent.insert ||
-                event.newRecord['ended_at'] != null) {
-              reload();
-            }
-          },
+          callback: (_) => scheduleReload(),
         )
         .onPostgresChanges(
           event: PostgresChangeEvent.all,
@@ -157,15 +178,24 @@ class _TeacherState extends State<TeacherWorkspace> {
           callback: (event) {
             if (mounted &&
                 pupil(event.newRecord['student_id'] as String?) != null) {
-              reload();
+              scheduleReload();
             }
           },
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'tasks',
+          callback: (_) => scheduleReload(),
         )
         .subscribe();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    fallback?.cancel();
+    debounce?.cancel();
     finishedTeacherLessons.removeListener(reload);
     final active = channel;
     if (active != null) unawaited(db.removeChannel(active));
@@ -237,6 +267,7 @@ class _TeacherState extends State<TeacherWorkspace> {
   void reload() {
     if (mounted) {
       setState(() {
+        registerRevision++;
         future = load();
       });
     }
@@ -290,6 +321,29 @@ class _TeacherState extends State<TeacherWorkspace> {
   String? get photo =>
       db.auth.currentUser?.userMetadata?['avatar_url'] as String?;
 
+  String? get teacherPicture =>
+      db.auth.currentUser?.userMetadata?['workspace_picture'] as String?;
+
+  Future<void> changeTeacherPicture() async {
+    final next = await chooseAccountPicture(
+      context,
+      teacherPicture ?? (photo == null ? 'boat' : null),
+    );
+    if (next == null || !mounted) return;
+    try {
+      await db.auth.updateUser(
+        UserAttributes(data: {'workspace_picture': next}),
+      );
+      if (mounted) setState(() {});
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.failedAction)));
+      }
+    }
+  }
+
   /// Everything outside the main tabs, in one grid. Wide screens already show
   /// the sections in the sidebar, so only the other actions are listed there.
   Future<void> showMore(_WorkspaceData d) async {
@@ -300,6 +354,7 @@ class _TeacherState extends State<TeacherWorkspace> {
           TeacherAvatar(
             name: widget.profile.fullName,
             photoUrl: photo,
+            picture: teacherPicture,
             size: 40,
           ),
           const SizedBox(width: MadrasaSpace.md),
@@ -320,13 +375,12 @@ class _TeacherState extends State<TeacherWorkspace> {
       ),
       items: [
         if (!wide)
-          for (final t in [_Section.register, _Section.classes, _Section.calls])
+          for (final t in [_Section.classes, _Section.calls])
             MoreItem(t.name, t.icon, t.nameFor(l)),
         MoreItem('joinRequests', LucideIcons.userPlus, l.joinRequests),
-        MoreItem('departures', LucideIcons.logOut, l.leaveQueue),
+        MoreItem('departures', LucideIcons.doorOpen, l.leaveQueue),
         MoreItem('reader', LucideIcons.bookOpen, l.reader),
-        MoreItem('invite', LucideIcons.userPlus, l.invitePupil),
-        if (!wide) MoreItem('refresh', LucideIcons.refreshCw, l.refresh),
+        MoreItem('picture', LucideIcons.image, l.choosePicture),
         MoreItem('signout', LucideIcons.logOut, l.signOut),
       ],
     );
@@ -338,10 +392,8 @@ class _TeacherState extends State<TeacherWorkspace> {
         await open(const PendingLeavesScreen());
       case 'reader':
         await open(const ReaderScreen());
-      case 'invite':
-        await invite();
-      case 'refresh':
-        reload();
+      case 'picture':
+        await changeTeacherPicture();
       case 'signout':
         await db.auth.signOut();
       default:

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../l10n/app_localizations.dart';
@@ -48,14 +47,17 @@ class TeacherAvatar extends StatelessWidget {
     required this.name,
     this.size = 40,
     this.photoUrl,
+    this.picture,
   });
   final String name;
-  final String? photoUrl;
+  final String? photoUrl, picture;
   final double size;
   @override
   Widget build(BuildContext context) {
     final url = Uri.tryParse(photoUrl ?? '');
-    final photo = url?.scheme == 'https' ? NetworkImage(photoUrl!) : null;
+    final photo = picture == null && url?.scheme == 'https'
+        ? NetworkImage(photoUrl!)
+        : null;
     return Semantics(
       label: name,
       image: true,
@@ -64,11 +66,7 @@ class TeacherAvatar extends StatelessWidget {
         foregroundImage: photo,
         onForegroundImageError: photo == null ? null : (_, _) {},
         backgroundColor: context.colors.surface2,
-        child: Icon(
-          LucideIcons.userRound,
-          color: context.colors.ink3,
-          size: size * .68,
-        ),
+        child: _Picture(picture: picture ?? 'boat', size: size),
       ),
     );
   }
@@ -95,8 +93,27 @@ class ParentAvatar extends StatelessWidget {
 }
 
 Future<bool> choosePupilPicture(BuildContext context, Student student) async {
+  final selected = await chooseAccountPicture(context, student.picture);
+  if (selected == null || selected == student.picture) return false;
+  try {
+    await Supabase.instance.client.rpc(
+      'choose_pupil_picture',
+      params: {'p_student': student.id, 'p_picture': selected},
+    );
+    return true;
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.failedAction)),
+      );
+    }
+    return false;
+  }
+}
+
+Future<String?> chooseAccountPicture(BuildContext context, String? pictureId) {
   final l = AppLocalizations.of(context)!;
-  final selected = await showMadrasaSheet<String>(
+  return showMadrasaSheet<String>(
     context: context,
     useSafeArea: true,
     builder: (sheet) => Padding(
@@ -115,7 +132,7 @@ Future<bool> choosePupilPicture(BuildContext context, Student student) async {
                 children: [
                   for (final picture in pictureColors.keys)
                     Semantics(
-                      selected: picture == student.picture,
+                      selected: picture == pictureId,
                       button: true,
                       child: InkWell(
                         borderRadius: BorderRadius.circular(
@@ -145,19 +162,4 @@ Future<bool> choosePupilPicture(BuildContext context, Student student) async {
       ),
     ),
   );
-  if (selected == null || selected == student.picture) return false;
-  try {
-    await Supabase.instance.client.rpc(
-      'choose_pupil_picture',
-      params: {'p_student': student.id, 'p_picture': selected},
-    );
-    return true;
-  } catch (_) {
-    if (context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l.failedAction)));
-    }
-    return false;
-  }
 }

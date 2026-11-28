@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import 'motion.dart';
 
 class MoreItem<T> {
   const MoreItem(this.value, this.icon, this.label);
@@ -87,17 +88,7 @@ class MoreSheet<T> extends StatelessWidget {
                               ),
                               child: Column(
                                 children: [
-                                  Container(
-                                    width: 56,
-                                    height: 56,
-                                    decoration: BoxDecoration(
-                                      color: c.surface2,
-                                      borderRadius: BorderRadius.circular(
-                                        MadrasaRadius.card,
-                                      ),
-                                    ),
-                                    child: Icon(item.icon, color: c.ink),
-                                  ),
+                                  _ToolIcon(icon: item.icon),
                                   const SizedBox(height: MadrasaSpace.sm),
                                   Text(
                                     item.label,
@@ -117,6 +108,53 @@ class MoreSheet<T> extends StatelessWidget {
               },
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ToolIcon extends StatefulWidget {
+  const _ToolIcon({required this.icon});
+  final IconData icon;
+  @override
+  State<_ToolIcon> createState() => _ToolIconState();
+}
+
+class _ToolIconState extends State<_ToolIcon> {
+  bool hovered = false;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return MouseRegion(
+      onEnter: (_) => setState(() => hovered = true),
+      onExit: (_) => setState(() => hovered = false),
+      child: AnimatedScale(
+        scale: hovered ? 1.06 : 1,
+        duration: shellMotion(context, MadrasaMotion.press),
+        child: Container(
+          width: 54,
+          height: 54,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                c.surface,
+                Color.alphaBlend(c.accent.withValues(alpha: .10), c.surface2),
+              ],
+            ),
+            border: Border.all(color: c.line, width: .8),
+            borderRadius: BorderRadius.circular(17),
+            boxShadow: [
+              BoxShadow(
+                color: c.ink.withValues(alpha: .06),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Icon(widget.icon, size: 23, color: c.accent),
         ),
       ),
     );
