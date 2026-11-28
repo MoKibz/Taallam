@@ -4,9 +4,8 @@ import 'package:madrasa_platform/auth/student_home.dart';
 import 'package:madrasa_platform/core/theme.dart';
 import 'package:madrasa_platform/l10n/app_localizations.dart';
 import 'package:madrasa_platform/models/models.dart';
-import 'package:madrasa_platform/quran/printed_art.dart';
+import 'package:madrasa_platform/quran/recap.dart';
 import 'package:madrasa_platform/quran/quran_page.dart';
-import 'package:madrasa_platform/quran/reader_screen.dart';
 
 Widget host(Widget body) => MaterialApp(
   theme: madrasaTheme(Brightness.dark),
@@ -22,52 +21,53 @@ void main() {
     await QuranData.page(1);
   });
   testWidgets(
-    'practice tiles use page crops, open their word and wake reader controls',
-    (tester) async {
-      tester.view.physicalSize = const Size(375, 750);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      const ids = ['1:1:1', '1:2:1', '1:3:1', '1:4:1'];
-      await tester.pumpWidget(
-        host(const PracticeWords(words: ids, layout: MushafLayout.madani15)),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byType(PrintedWord), findsNWidgets(3));
-      final crops = tester
-          .widgetList<PrintedWord>(find.byType(PrintedWord))
-          .toList();
-      expect(crops.map((c) => c.word.id), ids.take(3));
-      expect(crops.every((c) => c.page.number == 1), isTrue);
-      // Screen readers hear the ayah, never the stored word ID.
+    'recap expands marked words into complete printed lines and steps between them',
+    (t) async {
+      const marks = {'1:1:1': 1, '1:1:2': 3, '1:7:1': 1};
+      final page = await QuranData.page(1);
+      final lines = await buildRecapLines(marks, {
+        '1:1:2',
+      }, MushafLayout.madani15);
+      expect(lines.length, greaterThan(1));
+      final first = lines.first;
       expect(
-        find.bySemanticsLabel(RegExp(r', Al-Fatihah, ayah 2$')),
-        findsOneWidget,
+        first.words.map((w) => w.id),
+        page.words.where((w) => w.line == first.number).map((w) => w.id),
       );
-      expect(find.bySemanticsLabel(RegExp(r'\d+:\d+:\d+')), findsNothing);
-      await tester.tap(find.byType(PrintedWord).at(1));
-      await tester.pumpAndSettle();
+      expect(first.marks['1:1:2'], 3);
+      expect(first.repeated, {'1:1:2'});
+      await t.pumpWidget(host(PupilRecap(load: () async => lines)));
+      await t.pumpAndSettle();
+      expect(find.text('Line 1 of ${lines.length}'), findsOneWidget);
+      expect(find.text('Listen to 1:1 on Quran.com'), findsOneWidget);
+      final repeated = find.byWidgetPredicate(
+        (w) => w is QuranWordOverlay && w.style == WordHighlight.repeated,
+      );
+      expect(repeated, findsOneWidget);
+      await t.tap(find.text('Next line'));
+      await t.pumpAndSettle();
+      expect(t.widget<RecapLineArt>(find.byType(RecapLineArt)).line, lines[1]);
+      await t.tap(find.text('Previous line'));
+      await t.pumpAndSettle();
+      expect(t.widget<RecapLineArt>(find.byType(RecapLineArt)).line, first);
+    },
+  );
+  test(
+    'IndoPak recap uses its own printed line and deduplicates overlapping marks',
+    () async {
+      final lines = await buildRecapLines(
+        {'1:1:1': 2, '1:1:2': 1},
+        {'1:1:1'},
+        MushafLayout.indopak15,
+      );
+      expect(lines.first.page.layout, MushafLayout.indopak15);
       expect(
-        tester.widget<ReaderScreen>(find.byType(ReaderScreen)).wordId,
-        ids[1],
+        lines.first.words,
+        lines.first.page.words
+            .where((w) => w.line == lines.first.number)
+            .toList(),
       );
-      expect(
-        tester
-            .widget<QuranPage>(find.byType(QuranPage).first)
-            .highlights[ids[1]],
-        WordHighlight.start,
-      );
-      await tester.pump(MadrasaMotion.chromeTimeout);
-      await tester.pumpAndSettle();
-      expect(find.byTooltip('Go to surah').hitTestable(), findsNothing);
-      await tester.tapAt(
-        tester.getCenter(find.byKey(ValueKey('quran-word-${ids[1]}'))),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byTooltip('Go to surah').hitTestable(), findsOneWidget);
-      expect(find.byType(AlertDialog), findsNothing);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
+      expect(lines.first.marks['1:1:1'], 2);
     },
   );
   testWidgets(

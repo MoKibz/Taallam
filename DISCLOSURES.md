@@ -40,6 +40,7 @@ Package versions and transitive dependencies are recorded in the application loc
 | LiveKit server, livekit_client | Development call service and Flutter media client | Apache-2.0 |
 | uuid | Generate client mark and lesson IDs | MIT |
 | supabase-js | Server-side identity management in the pupil device-code exchange | MIT |
+| url_launcher | Open the relevant published Quran.com ayah recitation from pupil recap. Audio stays with the original provider. | BSD-3-Clause |
 | flutter_tts | Parent updates read aloud using device voices | MIT |
 
 ## Hosted demo and verification

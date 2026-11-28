@@ -24,7 +24,7 @@ import 'package:madrasa_platform/lesson/lesson_channel.dart';
 import 'package:madrasa_platform/models/models.dart';
 import 'package:madrasa_platform/parent/sent_update.dart';
 import 'package:madrasa_platform/parent/review_update.dart';
-import 'package:madrasa_platform/quran/printed_art.dart';
+import 'package:madrasa_platform/quran/recap.dart';
 import 'package:madrasa_platform/auth/student_finished.dart';
 import 'package:madrasa_platform/auth/student_home.dart';
 import 'package:madrasa_platform/quran/quran_page.dart';
@@ -61,8 +61,7 @@ Future<void> media(
 Finder get redMark => find.byKey(
   const ValueKey<(String, WordHighlight?)>(('86:4:6', WordHighlight.mistake)),
 );
-Finder practiceWord(String id) =>
-    find.byWidgetPredicate((w) => w is PrintedWord && w.word.id == id);
+
 Finder get homeMenu => find.byTooltip('Options').evaluate().isEmpty
     ? find.byTooltip('More')
     : find.byTooltip('Options');
@@ -378,7 +377,16 @@ void main() {
             .eq('session_id', c.id),
         isEmpty,
       );
-      await ui.wait(practiceWord('86:4:6'));
+      await ui.tap(find.text('Recap'));
+      await ui.wait(find.byType(RecapLineArt));
+      final recap = t.widget<PupilRecap>(find.byType(PupilRecap));
+      final ahmedLines = await recap.load();
+      expect(
+        ahmedLines.any((line) => line.marks.containsKey('86:4:6')),
+        isTrue,
+      );
+      await t.pageBack();
+      await ui.wait(find.byType(StudentHome));
       await ui.showBeat();
       await ui.logout();
       await ui.login('maryam');
@@ -389,12 +397,17 @@ void main() {
               {'90:11:1', '89:1:1', '91:1:1'}.contains(w.task?.fromWord),
         ),
       );
-      await ui.wait(find.byType(PracticeWords));
+      await ui.tap(find.text('Recap'));
+      await ui.wait(find.byType(PupilRecap));
+      final maryamRecap = t.widget<PupilRecap>(find.byType(PupilRecap));
       expect(
-        t.widget<PracticeWords>(find.byType(PracticeWords)).words,
-        isNot(contains('86:4:6')),
+        (await maryamRecap.load()).any(
+          (line) => line.marks.containsKey('86:4:6'),
+        ),
+        isFalse,
       );
-      expect(practiceWord('86:4:6'), findsNothing);
+      await t.pageBack();
+      await ui.wait(find.byType(StudentHome));
       await ui.showBeat();
       final hifz = await call(maryam, 'hifz');
       await answer(hifz);
