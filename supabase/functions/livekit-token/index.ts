@@ -2,16 +2,9 @@
 // same user's RLS context. The client supplies only a lesson UUID.
 const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
-const encoder = new TextEncoder();
+import { openLessonRoom, signClaims } from "../_shared/media_rooms.ts";
 const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 type Role = "teacher" | "student" | "parent";
-
-function base64url(bytes: Uint8Array): string {
-  return btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll(
-    "/",
-    "_",
-  ).replace(/=+$/, "");
-}
 
 export async function signRoomToken(
   key: string,
@@ -42,21 +35,7 @@ export async function signRoomToken(
       canUpdateOwnMetadata: false,
     },
   };
-  const body = [{ alg: "HS256", typ: "JWT" }, claims]
-    .map((value) => base64url(encoder.encode(JSON.stringify(value)))).join(".");
-  const signingKey = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const signature = await crypto.subtle.sign(
-    "HMAC",
-    signingKey,
-    encoder.encode(body),
-  );
-  return body + "." + base64url(new Uint8Array(signature));
+  return await signClaims(claims, secret);
 }
 
 export async function handleToken(request: Request): Promise<Response> {
@@ -132,6 +111,7 @@ export async function handleToken(request: Request): Promise<Response> {
         })).length
       ) return denied();
     } else return denied();
+    if (!await openLessonRoom(id)) return denied();
     return json({
       url: mediaUrl,
       token: await signRoomToken(mediaKey, mediaSecret, user, id, role),

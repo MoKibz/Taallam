@@ -1,3 +1,4 @@
+import { closePendingRooms } from "../_shared/media_rooms.ts";
 // Forward the caller's authenticated token. The RPC validates ownership and
 // commits the entire wrap-up under the session row lock.
 Deno.serve(async (request: Request) => {
@@ -35,5 +36,9 @@ Deno.serve(async (request: Request) => {
       status: result.status,
     });
   }
-  return Response.json({ session_id: await result.json() });
+  const session = await result.json();
+  // Closing the data record has committed. A durable worker retries if the
+  // room service is unavailable or a join is still completing.
+  await closePendingRooms(session).catch(() => {});
+  return Response.json({ session_id: session });
 });

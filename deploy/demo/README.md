@@ -18,3 +18,15 @@ Loopback ports 18440 and 18441 serve the API and call signaling. Loopback port 1
 Back up the database, uploaded assets, access policy and private credentials before changes. Preserve the existing deployment environment when updating an installation. Copy new migrations only, apply them under transaction and validate older clients. Rebuild releases before the embedded demo public token expires (one year from preparation). The database has no public host port.
 
 To suspend the demo, disable this site's vhost using the ingress rollback instructions, then stop only its compose project. Keep its volumes for restoration. After restoring, verify authentication, row access, shared marking and lesson completion.
+
+## Upgrade an existing installation for server-enforced lesson closure
+
+Back up the private stack configuration and database, then stage a private copy of its configuration and functions. Run `uv run --with PyYAML python deploy/demo/room_lifecycle.py /path/to/private/staged-stack` against that copy. The helper retains existing signing keys, passwords, volume mappings and other service settings. It adds a worker credential, room control settings and the four relevant function directories. Keep its environment and generated LiveKit file private.
+
+After active lessons finish, apply migration `0012_media_closure.sql` to the existing database in a transaction, notify PostgREST to reload its schema, and install the staged configuration and functions. Use the following command in the dedicated stack directory.
+
+```sh
+docker compose -f compose.json up -d --no-deps --force-recreate calls functions room-sweeper
+```
+
+Check that the worker is healthy, that a teacher can start a lesson, and that closing it disconnects participants. Preserve the database and dedicated volume state during rollback. The local Mac runner in `scripts/serve_calls_local.sh` starts its own cleanup loop and uses Docker's host gateway to reach the loopback call server.

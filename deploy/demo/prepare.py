@@ -16,6 +16,7 @@ import sys
 import time
 
 import yaml
+from room_lifecycle import configure as configure_room_lifecycle
 
 repo = Path(__file__).resolve().parents[2]
 vendor, dest = map(lambda name: Path(name).resolve(), sys.argv[1:])
@@ -46,7 +47,7 @@ env = dict(JWT_SECRET=signing, ANON_KEY=anon, SERVICE_ROLE_KEY=token('service_ro
            DISABLE_SIGNUP='true', ENABLE_EMAIL_SIGNUP='true', ENABLE_EMAIL_AUTOCONFIRM='false',
            ENABLE_ANONYMOUS_USERS='false', ENABLE_PHONE_SIGNUP='false',
            ENABLE_PHONE_AUTOCONFIRM='false', PGRST_DB_SCHEMAS='public', FUNCTIONS_VERIFY_JWT='true',
-           SUPABASE_PUBLIC_URL=site+'/api', LIVEKIT_API_SECRET=call_secret)
+           SUPABASE_PUBLIC_URL=site+'/api', LIVEKIT_API_SECRET=call_secret, ROOM_SWEEP_KEY=secrets.token_hex(32))
 (dest/'.env').write_text(''.join(f'{k}={v}\n' for k,v in env.items()))
 (dest/'client.env').write_text(f'SUPABASE_URL={site}/api\nSUPABASE_ANON_KEY={anon}\n')
 source = yaml.safe_load((upstream/'docker-compose.yml').read_text())
@@ -65,9 +66,11 @@ services['api-gw'] = dict(image='nginx:1.28-alpine', restart='unless-stopped', m
 services['calls'] = dict(image='livekit/livekit-server:v1.13.11', restart='unless-stopped', mem_limit='384m',
                          ports=['127.0.0.1:18441:7880','18448:18448/udp','18449:18449/tcp'],
                          command=['--config','/etc/livekit.yml'],volumes=['./livekit.yml:/etc/livekit.yml:ro'])
+livekit_config = {'port':7880,'rtc':{'node_ip':'198.244.149.250','udp_port':18448,'tcp_port':18449},'keys':{'madrasa':call_secret}}
+configure_room_lifecycle(services, livekit_config)
 (dest/'compose.json').write_text(json.dumps({'name':'madrasa-demo','services':services,
     'volumes':{'deno-cache':{},'db-config':{}}}, indent=2))
-(dest/'livekit.yml').write_text(yaml.safe_dump({'port':7880,'rtc':{'node_ip':'198.244.149.250','udp_port':18448,'tcp_port':18449},'keys':{'madrasa':call_secret}}))
+(dest/'livekit.yml').write_text(yaml.safe_dump(livekit_config))
 shutil.copy(repo/'deploy/demo/gateway.conf', dest)
 for folder in ['db','realtime','functions/main']:
     shutil.copytree(upstream/'volumes'/folder,dest/'volumes'/folder)
