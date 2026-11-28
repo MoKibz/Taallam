@@ -76,6 +76,7 @@ String plainSurahName(String name) {
 }
 
 class QuranData {
+  static const indopakFontFamily = _indopakFont;
   static const _directory = 'assets/quran';
   static Future<void>? _loading;
   static Map<String, dynamic> _ayahs = {};
