@@ -29,6 +29,40 @@ class QuranSurah {
   final String name;
 }
 
+const _plainLetters = {
+  'ā': 'a',
+  'Ā': 'A',
+  'á': 'a',
+  'Á': 'A',
+  'ī': 'i',
+  'Ī': 'I',
+  'ū': 'u',
+  'Ū': 'U',
+  'ĥ': 'h',
+  'Ĥ': 'H',
+  'ţ': 't',
+  'Ţ': 'T',
+  'ş': 's',
+  'Ş': 'S',
+  'đ': 'd',
+  'Đ': 'D',
+};
+
+/// Plain Latin display form of a transliterated surah name from the index,
+/// e.g. "Al-Fātiĥah" becomes "Al-Fatihah". This is a Latin label only; the
+/// Arabic page text is never touched. Word-initial hamza and ʿayn marks are
+/// dropped, inner ones become an apostrophe, and a doubled final "aá" is one
+/// "a" ("Ađ-Đuĥaá" becomes "Ad-Duha").
+String plainSurahName(String name) {
+  final text = name
+      .replaceAll('aá', 'a')
+      .split('')
+      .map((c) => _plainLetters[c] ?? c)
+      .join()
+      .replaceAll('`', "'");
+  return text.replaceAllMapped(RegExp(r"(^|[ -])'+"), (m) => m[1]!);
+}
+
 class QuranData {
   static const _directory = 'assets/quran';
   static Future<void>? _loading;
@@ -58,7 +92,11 @@ class QuranData {
     _pages = List<int>.unmodifiable(index['availablePages'] as List);
     _surahs = List.unmodifiable(
       (index['surahs'] as List).map(
-        (s) => QuranSurah(s[0] as int, s[1] as String, s[2] as int),
+        (s) => QuranSurah(
+          s[0] as int,
+          plainSurahName(s[1] as String),
+          s[2] as int,
+        ),
       ),
     );
   }

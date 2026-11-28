@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 
@@ -31,5 +32,27 @@ String noteLabel(AppLocalizations l, NoteKind kind) => switch (kind) {
   NoteKind.general => l.general,
 };
 
+String _intlLocale(BuildContext context) =>
+    Intl.canonicalizedLocale(Localizations.localeOf(context).toString());
+
+/// Weekday, day and short month, e.g. "Sat 28 Nov" in English. Other
+/// languages use their own order and names for the same fields.
 String localDay(BuildContext context, DateTime value) =>
-    MaterialLocalizations.of(context).formatMediumDate(value.toLocal());
+    dayIn(_intlLocale(context), value);
+
+/// [localDay] for a language code chosen outside the widget tree, such as
+/// the language of a parent update.
+String dayIn(String locale, DateTime value) {
+  final format = locale.startsWith('en')
+      ? DateFormat('EEE d MMM', locale)
+      : DateFormat.MMMEd(locale);
+  return format.format(value.toLocal());
+}
+
+/// 24-hour clock time, e.g. "17:30".
+String localTime(BuildContext context, DateTime value) =>
+    DateFormat.Hm(_intlLocale(context)).format(value.toLocal());
+
+/// Day and time together, e.g. "Sat 28 Nov · 17:30".
+String localDayTime(BuildContext context, DateTime value) =>
+    '${localDay(context, value)} · ${localTime(context, value)}';

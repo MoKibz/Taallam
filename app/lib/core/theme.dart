@@ -16,6 +16,12 @@ abstract final class MadrasaType {
       title = 20,
       heading = 25,
       display = 31;
+
+  /// The app's Latin interface face. Arabic and Urdu fall back to the system.
+  static const family = 'Inter';
+
+  /// Equal-width digits for timers and counts that change while on screen.
+  static const figures = [FontFeature.tabularFigures()];
 }
 
 abstract final class MadrasaRadius {
@@ -154,7 +160,11 @@ ThemeData madrasaTheme([Brightness brightness = Brightness.light]) {
         error: c.mark,
         surfaceTint: Colors.transparent,
       );
-  final base = ThemeData(colorScheme: scheme, useMaterial3: true);
+  final base = ThemeData(
+    colorScheme: scheme,
+    useMaterial3: true,
+    fontFamily: MadrasaType.family,
+  );
   final heading = TextStyle(
     fontWeight: FontWeight.w600,
     color: c.ink,
@@ -197,7 +207,8 @@ ThemeData madrasaTheme([Brightness brightness = Brightness.light]) {
           fontSize: MadrasaType.body,
           fontWeight: FontWeight.w600,
         ),
-      );
+      )
+      .apply(fontFamily: MadrasaType.family);
   final shape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(MadrasaRadius.button),
   );
@@ -208,6 +219,10 @@ ThemeData madrasaTheme([Brightness brightness = Brightness.light]) {
   );
   return base.copyWith(
     visualDensity: VisualDensity.standard,
+    splashFactory: NoSplash.splashFactory,
+    hoverColor: c.ink.withValues(alpha: .04),
+    highlightColor: c.accent.withValues(alpha: .08),
+    focusColor: c.accent.withValues(alpha: .12),
     scaffoldBackgroundColor: c.paper,
     canvasColor: c.paper,
     dividerColor: c.line,

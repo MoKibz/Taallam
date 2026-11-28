@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -225,7 +226,7 @@ class _CallPanelState extends State<CallPanel> {
     if (roomEnded) return Text(l.lessonEnded);
     if (failed) {
       return ListTile(
-        leading: const Icon(Icons.phone_disabled_outlined),
+        leading: const Icon(LucideIcons.phoneOff),
         title: Text(l.lessonMediaError),
         trailing: TextButton(onPressed: connect, child: Text(l.retry)),
       );

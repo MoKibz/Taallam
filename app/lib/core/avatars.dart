@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../l10n/app_localizations.dart';
@@ -6,12 +7,12 @@ import '../models/models.dart';
 import 'theme.dart';
 
 const _symbols = {
-  'car': Icons.directions_car_outlined,
-  'rocket': Icons.rocket_launch_outlined,
-  'boat': Icons.sailing_outlined,
-  'ball': Icons.sports_soccer_outlined,
-  'plane': Icons.flight_outlined,
-  'bike': Icons.directions_bike_outlined,
+  'car': LucideIcons.car,
+  'rocket': LucideIcons.rocket,
+  'boat': LucideIcons.sailboat,
+  'ball': LucideIcons.volleyball,
+  'plane': LucideIcons.plane,
+  'bike': LucideIcons.bike,
 };
 
 String _name(AppLocalizations l, String picture) => switch (picture) {
@@ -109,7 +110,11 @@ class TeacherAvatar extends StatelessWidget {
         foregroundImage: photo,
         onForegroundImageError: photo == null ? null : (_, _) {},
         backgroundColor: context.colors.surface2,
-        child: Icon(Icons.person, color: context.colors.ink3, size: size * .68),
+        child: Icon(
+          LucideIcons.userRound,
+          color: context.colors.ink3,
+          size: size * .68,
+        ),
       ),
     );
   }

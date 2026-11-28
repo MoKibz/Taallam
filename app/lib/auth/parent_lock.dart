@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/app_localizations.dart';
 
@@ -119,7 +120,7 @@ class _ParentLockState extends State<ParentLock> with WidgetsBindingObserver {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.lock_outline, size: 36),
+                const Icon(LucideIcons.lock, size: 36),
                 Text(l.unlockFamily, style: Theme.of(c).textTheme.titleLarge),
                 const SizedBox(height: 18),
                 TextField(

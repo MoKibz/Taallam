@@ -1,35 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/avatars.dart';
 import '../core/reading_timer.dart';
+import '../core/shell/empty_state.dart';
 import '../core/theme.dart';
+import '../data/schedule.dart';
 import '../l10n/app_localizations.dart';
 import '../lesson/lesson_launcher.dart';
 import '../models/models.dart';
 import '../quran/printed_art.dart';
 import '../quran/quran_page.dart';
 import '../quran/reader_screen.dart';
+import '../quran/references.dart';
 
-String chapterTitle(AppLocalizations l, String id) {
-  final number = int.parse(id.split(':').first);
-  return QuranData.surahs.where((s) => s.number == number).firstOrNull?.name ??
-      l.familySurah(number);
-}
-
-(String, String) taskPassage(AppLocalizations l, StudentTask task) {
-  final from = task.fromWord.split(':'), to = task.toWord.split(':');
-  final first = chapterTitle(l, task.fromWord);
-  if (from.first != to.first) {
-    return (
-      l.familyPassages(first, chapterTitle(l, task.toWord)),
-      l.homeAyahs('${from[0]}:${from[1]}–${to[0]}:${to[1]}'),
-    );
-  }
-  return (
-    first,
-    l.homeAyahs(from[1] == to[1] ? from[1] : '${from[1]}–${to[1]}'),
-  );
-}
+(String, String) taskPassage(AppLocalizations l, StudentTask task) =>
+    passageParts(l, task.fromWord, task.toWord);
 
 Future<void> openReading(
   BuildContext context,
@@ -182,7 +169,8 @@ class _StudentHomeState extends State<StudentHome> {
           stream: lessons,
           builder: (context, snap) {
             if (snap.hasError) return Text(l.unavailable);
-            return PracticeWords(words: snap.data ?? const [], layout: layout);
+            if (!snap.hasData) return const SizedBox.shrink();
+            return PracticeWords(words: snap.requireData, layout: layout);
           },
         ),
         const SizedBox(height: MadrasaSpace.xl),
@@ -196,7 +184,7 @@ class _StudentHomeState extends State<StudentHome> {
                   .where((row) => row['role'] == 'teacher')
                   .map((row) => row['full_name'] as String)
                   .toList();
-              return IdleLesson(teachers: names);
+              return IdleLesson(studentId: widget.student.id, teachers: names);
             },
           ),
         ),
@@ -254,7 +242,7 @@ class StudentTaskCard extends StatelessWidget {
                   foregroundColor: context.colors.ink,
                 ),
                 onPressed: completed ? null : onDone,
-                icon: const Icon(Icons.check),
+                icon: const Icon(LucideIcons.check),
                 label: Text(completed ? l.homeReadAlready : l.done),
               ),
             ],
@@ -271,8 +259,17 @@ class PracticeWords extends StatelessWidget {
   final MushafLayout layout;
   @override
   Widget build(BuildContext context) {
-    if (words.isEmpty) return const SizedBox.shrink();
     final l = AppLocalizations.of(context)!;
+    if (words.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(top: MadrasaSpace.sm),
+        child: EmptyState(
+          icon: LucideIcons.sparkles,
+          title: l.shellNothingToGoOver,
+          message: l.shellGoOverHint,
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(top: MadrasaSpace.xl),
       child: Column(
@@ -285,49 +282,62 @@ class PracticeWords extends StatelessWidget {
             ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: MadrasaSpace.sm),
-          Row(
-            children: [
-              for (final (i, id) in words.take(3).indexed) ...[
-                if (i > 0) const SizedBox(width: MadrasaSpace.sm),
-                Expanded(
-                  child: FutureBuilder<PrintedPage>(
-                    future: QuranData.page(QuranData.pageOf(id, layout)),
-                    builder: (context, snap) {
-                      final page = snap.data;
-                      final word = page?.words
-                          .where((w) => w.id == id)
-                          .firstOrNull;
-                      return SizedBox(
-                        height: 72,
-                        child: Card(
-                          margin: EdgeInsets.zero,
-                          clipBehavior: Clip.antiAlias,
-                          child: Semantics(
-                            label: word == null
-                                ? id
-                                : l.quranWordLabel(word.text, id),
-                            button: true,
-                            child: InkWell(
-                              onTap: () =>
-                                  openReading(context, layout, wordId: id),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: MadrasaSpace.md,
-                                  vertical: MadrasaSpace.md,
+          LayoutBuilder(
+            builder: (context, box) {
+              // Three tiles share a narrow phone; one or two keep this width.
+              final tile = ((box.maxWidth - 2 * MadrasaSpace.sm) / 3).clamp(
+                MadrasaSpace.tap,
+                132.0,
+              );
+              return Row(
+                children: [
+                  for (final (i, id) in words.take(3).indexed) ...[
+                    if (i > 0) const SizedBox(width: MadrasaSpace.sm),
+                    SizedBox(
+                      width: tile,
+                      child: FutureBuilder<PrintedPage>(
+                        future: QuranData.page(QuranData.pageOf(id, layout)),
+                        builder: (context, snap) {
+                          final page = snap.data;
+                          final word = page?.words
+                              .where((w) => w.id == id)
+                              .firstOrNull;
+                          return SizedBox(
+                            height: 72,
+                            child: Card(
+                              margin: EdgeInsets.zero,
+                              clipBehavior: Clip.antiAlias,
+                              child: Semantics(
+                                label: word == null
+                                    ? verseReference(l, id)
+                                    : l.quranWordLabel(
+                                        word.text,
+                                        verseReference(l, id),
+                                      ),
+                                button: true,
+                                child: InkWell(
+                                  onTap: () =>
+                                      openReading(context, layout, wordId: id),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: MadrasaSpace.md,
+                                      vertical: MadrasaSpace.md,
+                                    ),
+                                    child: word == null
+                                        ? const SizedBox.shrink()
+                                        : PrintedWord(page: page!, word: word),
+                                  ),
                                 ),
-                                child: word == null
-                                    ? const SizedBox.shrink()
-                                    : PrintedWord(page: page!, word: word),
                               ),
                             ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -335,24 +345,73 @@ class PracticeWords extends StatelessWidget {
   }
 }
 
-class IdleLesson extends StatelessWidget {
-  const IdleLesson({super.key, this.teachers = const []});
+class IdleLesson extends ConsumerWidget {
+  const IdleLesson({
+    super.key,
+    required this.studentId,
+    this.teachers = const [],
+  });
+  final String studentId;
   final List<String> teachers;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context)!;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: MadrasaSpace.lg,
-          vertical: MadrasaSpace.xs,
+    final next = ref.watch(nextLessonProvider(studentId));
+    final when = switch (next) {
+      AsyncData(value: final at?) => lessonTimeLabel(context, at),
+      AsyncData() => l.homeNoLessonTime,
+      _ => null,
+    };
+    if (next case AsyncData(value: null)) {
+      return EmptyState(
+        icon: LucideIcons.calendarClock,
+        title: l.homeNoLessonTime,
+        message: teachers.isEmpty ? l.shellNoLessonHint : teachers.join(' · '),
+      );
+    }
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.all(MadrasaSpace.lg),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border.all(color: c.line),
+        borderRadius: BorderRadius.circular(MadrasaRadius.card),
+      ),
+      child: MergeSemantics(
+        child: Row(
+          children: [
+            if (teachers.length == 1)
+              TeacherAvatar(name: teachers.first, size: 44)
+            else
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: c.surface2,
+                  borderRadius: BorderRadius.circular(MadrasaRadius.card),
+                ),
+                child: Icon(LucideIcons.clock, color: c.ink2, size: 22),
+              ),
+            const SizedBox(width: MadrasaSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.homeNextLesson,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  Text(
+                    [?when, ...teachers].join(' · '),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: c.ink2),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-        leading: teachers.length == 1
-            ? TeacherAvatar(name: teachers.first, size: 48)
-            : const Icon(Icons.schedule_outlined),
-        title: Text(l.homeNextLesson),
-        subtitle: Text([l.homeNoLessonTime, ...teachers].join(' · ')),
       ),
     );
   }

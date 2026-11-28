@@ -13,7 +13,7 @@ values(pg_temp.test_id(980),pg_temp.test_id(201),pg_temp.test_id(102),pg_temp.te
 
 set local role authenticated;
 set local request.jwt.claim.sub='00000000-0000-4000-8000-000000000102';
-select pg_temp.verify((select session_count=3 from public.repeated_words where word_id='1:4:2'),'repeated word across three distinct lessons');
+select pg_temp.verify((select session_count=3 from public.repeated_words where word_id='86:4:6'),'repeated word across three distinct lessons');
 select pg_temp.verify((select type='tajweed' from public.repeated_types where student_id=pg_temp.test_id(201)),'Ahmed repeated type');
 select pg_temp.verify((select type='forgot' from public.repeated_types where student_id=pg_temp.test_id(202)),'Maryam repeated type');
 select pg_temp.verify((select id=pg_temp.test_id(201) from public.needs_help order by repeated_word_count desc limit 1),'Ahmed first');

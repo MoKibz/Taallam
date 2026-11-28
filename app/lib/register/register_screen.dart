@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../core/shell/shell.dart';
+import '../core/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../profile/profile_labels.dart';
@@ -76,64 +79,80 @@ class _RegisterState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: widget.embedded ? null : AppBar(title: Text(l.register)),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Row(
-            children: [
-              IconButton(
-                tooltip: MaterialLocalizations.of(context).previousPageTooltip,
-                icon: const Icon(Icons.chevron_left),
+    final list = ListView(
+      padding: EdgeInsets.fromLTRB(
+        MadrasaSpace.lg,
+        MadrasaSpace.sm,
+        MadrasaSpace.lg,
+        MediaQuery.paddingOf(context).bottom + MadrasaSpace.xl,
+      ),
+      children: [
+        Row(
+          children: [
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).previousPageTooltip,
+              icon: const Icon(LucideIcons.chevronLeftDir),
+              onPressed: () => setState(() {
+                date = DateTime(date.year, date.month, date.day - 1);
+                entries = load();
+              }),
+            ),
+            Expanded(
+              child: OutlinedButton.icon(
+                icon: const Icon(LucideIcons.calendar),
+                onPressed: chooseDate,
+                label: Text(localDay(context, date)),
+              ),
+            ),
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).nextPageTooltip,
+              icon: const Icon(LucideIcons.chevronRightDir),
+              onPressed: () => setState(() {
+                date = DateTime(date.year, date.month, date.day + 1);
+                entries = load();
+              }),
+            ),
+          ],
+        ),
+        FutureBuilder(
+          future: entries,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return TextButton(
                 onPressed: () => setState(() {
-                  date = DateTime(date.year, date.month, date.day - 1);
                   entries = load();
                 }),
-              ),
-              Expanded(
-                child: OutlinedButton.icon(
-                  icon: const Icon(Icons.calendar_today_outlined),
-                  onPressed: chooseDate,
-                  label: Text(localDay(context, date)),
-                ),
-              ),
-              IconButton(
-                tooltip: MaterialLocalizations.of(context).nextPageTooltip,
-                icon: const Icon(Icons.chevron_right),
-                onPressed: () => setState(() {
-                  date = DateTime(date.year, date.month, date.day + 1);
-                  entries = load();
-                }),
-              ),
-            ],
-          ),
-          FutureBuilder(
-            future: entries,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return TextButton(
-                  onPressed: () => setState(() {
-                    entries = load();
-                  }),
-                  child: Text(l.retry),
-                );
-              }
-              if (!snapshot.hasData) return const LinearProgressIndicator();
-              if (snapshot.requireData.isEmpty) {
-                return Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Text(l.noLessonsOnDate),
-                );
-              }
-              return Column(
-                children: [
-                  for (final row in snapshot.requireData) entry(row, l),
-                ],
+                child: Text(l.retry),
               );
-            },
-          ),
-        ],
+            }
+            if (!snapshot.hasData) return const LinearProgressIndicator();
+            if (snapshot.requireData.isEmpty) {
+              return EmptyState(
+                icon: LucideIcons.calendarX,
+                title: l.noLessonsOnDate,
+                message: l.shellOtherDay,
+              );
+            }
+            return Column(
+              children: [for (final row in snapshot.requireData) entry(row, l)],
+            );
+          },
+        ),
+      ],
+    );
+    if (widget.embedded) {
+      return Material(type: MaterialType.transparency, child: list);
+    }
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ScreenHeader(back: true, title: l.register),
+            Expanded(child: list),
+          ],
+        ),
       ),
     );
   }
@@ -147,9 +166,7 @@ class _RegisterState extends State<RegisterScreen> {
             .toList()
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final pupil = row['students']['full_name'] as String;
-    final time = TimeOfDay.fromDateTime(
-      lesson.startedAt.toLocal(),
-    ).format(context);
+    final time = localTime(context, lesson.startedAt);
     final mode = lesson.mode == LessonMode.online ? l.onlineLesson : l.inPerson;
     final choose = Wrap(
       spacing: 8,
@@ -217,9 +234,7 @@ class _RegisterState extends State<RegisterScreen> {
                       title: Text(
                         '${attendanceLabel(l, change.previous)} → ${attendanceLabel(l, change.replacement)}',
                       ),
-                      subtitle: Text(
-                        '${localDay(context, change.createdAt)} · ${TimeOfDay.fromDateTime(change.createdAt.toLocal()).format(context)}',
-                      ),
+                      subtitle: Text(localDayTime(context, change.createdAt)),
                     ),
                 ],
               ),

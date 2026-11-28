@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
+import '../profile/profile_labels.dart';
 import '../quran/quran_data.dart';
+import '../quran/references.dart';
 
 String taskLabel(AppLocalizations l, TaskKind kind) => switch (kind) {
   TaskKind.reading => l.reading,
@@ -117,12 +120,10 @@ class _WrapState extends State<WrapUpSheet> {
       ListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(l.lessonDue),
-        subtitle: Text(
-          MaterialLocalizations.of(context).formatMediumDate(task.due),
-        ),
+        subtitle: Text(localDay(context, task.due)),
         trailing: IconButton(
           tooltip: l.lessonDate,
-          icon: const Icon(Icons.calendar_today),
+          icon: const Icon(LucideIcons.calendar),
           onPressed: () async {
             final today = DateUtils.dateOnly(DateTime.now());
             final chosen = await showDatePicker(
@@ -164,7 +165,7 @@ class _WrapState extends State<WrapUpSheet> {
               ),
             for (final task in widget.tasks) ...[
               Text(
-                '${taskLabel(l, task.kind)} · ${l.lessonRangeValue(task.fromWord, task.toWord)}',
+                '${taskLabel(l, task.kind)} · ${rangeReference(l, task.fromWord, task.toWord)}',
               ),
               Wrap(
                 spacing: 8,
@@ -223,7 +224,7 @@ class _WrapState extends State<WrapUpSheet> {
             const SizedBox(height: 14),
             FilledButton.icon(
               onPressed: finish,
-              icon: const Icon(Icons.check),
+              icon: const Icon(LucideIcons.check),
               label: Text(l.lessonFinish),
             ),
           ],

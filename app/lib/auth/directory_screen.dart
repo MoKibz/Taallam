@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../core/shell/shell.dart';
+import '../core/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import 'onboarding.dart';
@@ -131,47 +134,63 @@ class _DirectoryState extends State<DirectoryScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(title: Text(admin ? l.joinRequests : l.findMadrasa)),
-      body: FutureBuilder(
-        future: rows,
-        builder: (c, s) {
-          if (s.hasError) {
-            return Center(
-              child: TextButton(
-                onPressed: () => setState(() {
-                  rows = load();
-                }),
-                child: Text(l.retry),
-              ),
-            );
-          }
-          if (!s.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (s.requireData.isEmpty) return Center(child: Text(l.noEntries));
-          return ListView(
-            padding: const EdgeInsets.all(18),
-            children: [
-              for (final row in s.requireData)
-                ListTile(
-                  title: Text(
-                    (admin ? row['student_name'] : row['name']) as String,
-                  ),
-                  subtitle: admin
-                      ? null
-                      : Text(
-                          [
-                            row['country'],
-                            ...(row['languages'] as List),
-                          ].join(' · '),
-                        ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => choose(row),
-                ),
-            ],
+    final body = FutureBuilder(
+      future: rows,
+      builder: (c, s) {
+        if (s.hasError) {
+          return Center(
+            child: TextButton(
+              onPressed: () => setState(() {
+                rows = load();
+              }),
+              child: Text(l.retry),
+            ),
           );
-        },
+        }
+        if (!s.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (s.requireData.isEmpty) {
+          return EmptyState(
+            icon: admin ? LucideIcons.inbox : LucideIcons.mosque,
+            title: l.noEntries,
+          );
+        }
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(
+            MadrasaSpace.lg,
+            MadrasaSpace.sm,
+            MadrasaSpace.lg,
+            MadrasaSpace.xl,
+          ),
+          children: [
+            for (final row in s.requireData)
+              ShellRow(
+                title: (admin ? row['student_name'] : row['name']) as String,
+                subtitle: admin
+                    ? null
+                    : [
+                        row['country'],
+                        ...(row['languages'] as List),
+                      ].join(' · '),
+                onTap: () => choose(row),
+              ),
+          ],
+        );
+      },
+    );
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ScreenHeader(
+              back: true,
+              title: admin ? l.joinRequests : l.findMadrasa,
+            ),
+            Expanded(child: body),
+          ],
+        ),
       ),
     );
   }
@@ -260,85 +279,110 @@ class _TransferState extends State<TransferScreen> {
   Widget build(BuildContext c) {
     final l = AppLocalizations.of(c)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l.manageTeachers)),
-      body: FutureBuilder(
-        future: contacts,
-        builder: (c, snapshot) {
-          if (snapshot.hasError) return Center(child: Text(l.failedAction));
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final teachers = (snapshot.requireData as List)
-              .where((t) => t['assignment_id'] != null)
-              .toList();
-          final selected =
-              previous ??
-              (teachers.length == 1
-                  ? teachers.single['assignment_id'] as String
-                  : null);
-          return ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              Text(
-                widget.student.fullName,
-                style: Theme.of(c).textTheme.headlineMedium,
-              ),
-              if (teachers.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                DropdownButtonFormField<String>(
-                  initialValue: selected,
-                  decoration: InputDecoration(labelText: l.replacingTeacher),
-                  items: [
-                    for (final t in teachers)
-                      DropdownMenuItem(
-                        value: t['assignment_id'] as String,
-                        child: Text(t['full_name']),
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ScreenHeader(back: true, title: l.manageTeachers),
+            Expanded(
+              child: FutureBuilder(
+                future: contacts,
+                builder: (c, snapshot) {
+                  if (snapshot.hasError) {
+                    return Center(child: Text(l.failedAction));
+                  }
+                  if (!snapshot.hasData) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  final teachers = (snapshot.requireData as List)
+                      .where((t) => t['assignment_id'] != null)
+                      .toList();
+                  final selected =
+                      previous ??
+                      (teachers.length == 1
+                          ? teachers.single['assignment_id'] as String
+                          : null);
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(
+                      MadrasaSpace.lg,
+                      MadrasaSpace.sm,
+                      MadrasaSpace.lg,
+                      MadrasaSpace.xl,
+                    ),
+                    children: [
+                      Text(
+                        widget.student.fullName,
+                        style: Theme.of(c).textTheme.titleLarge,
                       ),
-                  ],
-                  onChanged: busy ? null : (v) => setState(() => previous = v),
-                ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    onPressed: selected == null || busy
-                        ? null
-                        : () => stop(selected),
-                    child: Text(l.stopLessons),
-                  ),
-                ),
-                const Divider(),
-              ],
-              const SizedBox(height: 16),
-              Text(l.moveTeacher, style: Theme.of(c).textTheme.titleLarge),
-              const SizedBox(height: 12),
-              TextField(
-                controller: code,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(labelText: l.inviteCode),
+                      if (teachers.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        DropdownButtonFormField<String>(
+                          initialValue: selected,
+                          decoration: InputDecoration(
+                            labelText: l.replacingTeacher,
+                          ),
+                          items: [
+                            for (final t in teachers)
+                              DropdownMenuItem(
+                                value: t['assignment_id'] as String,
+                                child: Text(t['full_name']),
+                              ),
+                          ],
+                          onChanged: busy
+                              ? null
+                              : (v) => setState(() => previous = v),
+                        ),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton(
+                            onPressed: selected == null || busy
+                                ? null
+                                : () => stop(selected),
+                            child: Text(l.stopLessons),
+                          ),
+                        ),
+                        const Divider(),
+                      ],
+                      const SizedBox(height: 16),
+                      Text(
+                        l.moveTeacher,
+                        style: Theme.of(c).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: code,
+                        onChanged: (_) => setState(() {}),
+                        decoration: InputDecoration(labelText: l.inviteCode),
+                      ),
+                      CheckboxListTile(
+                        title: Text(
+                          teachers.isEmpty
+                              ? l.shareWithTeacher
+                              : l.confirmTransfer,
+                        ),
+                        value: consented,
+                        onChanged: busy
+                            ? null
+                            : (v) => setState(() => consented = v ?? false),
+                      ),
+                      if (failed) Text(l.failedAction),
+                      FilledButton(
+                        onPressed:
+                            consented &&
+                                code.text.trim().isNotEmpty &&
+                                !busy &&
+                                (teachers.isEmpty || selected != null)
+                            ? () => submit(selected)
+                            : null,
+                        child: Text(l.continueAction),
+                      ),
+                    ],
+                  );
+                },
               ),
-              CheckboxListTile(
-                title: Text(
-                  teachers.isEmpty ? l.shareWithTeacher : l.confirmTransfer,
-                ),
-                value: consented,
-                onChanged: busy
-                    ? null
-                    : (v) => setState(() => consented = v ?? false),
-              ),
-              if (failed) Text(l.failedAction),
-              FilledButton(
-                onPressed:
-                    consented &&
-                        code.text.trim().isNotEmpty &&
-                        !busy &&
-                        (teachers.isEmpty || selected != null)
-                    ? () => submit(selected)
-                    : null,
-                child: Text(l.continueAction),
-              ),
-            ],
-          );
-        },
+            ),
+          ],
+        ),
       ),
     );
   }

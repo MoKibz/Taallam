@@ -254,11 +254,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lessonJoinError => 'Couldn’t open the lesson.';
 
   @override
-  String lessonRangeValue(String start, String end) {
-    return '$start to $end';
-  }
-
-  @override
   String get lessonTaskKind => 'Task type';
 
   @override
@@ -379,8 +374,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noOtherTeachers => 'No other teachers available';
 
   @override
-  String wordInLessons(String word, int count) {
-    return 'Word $word in $count lessons';
+  String wordInLessons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count lessons',
+      one: 'In 1 lesson',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -391,11 +392,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String pageNumber(int number) {
     return 'Page $number';
-  }
-
-  @override
-  String fromAyah(String reference) {
-    return 'Ayah $reference';
   }
 
   @override
@@ -465,11 +461,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemLabel => 'Learning item';
-
-  @override
-  String lessonWord(String word) {
-    return 'Word $word';
-  }
 
   @override
   String get notesOrItems => 'Notes and learning items';
@@ -768,11 +759,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String familyExactRange(String passage, String first, String last) {
-    return '$passage ($first–$last)';
-  }
-
-  @override
   String familySurah(int number) {
     return 'Surah $number';
   }
@@ -1018,6 +1004,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String homeAyahRange(String range) {
+    return 'Ayahs $range';
+  }
+
+  @override
   String get homeReadAlready => 'Marked as read';
 
   @override
@@ -1043,4 +1034,170 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get twUpNext => 'Up next';
+
+  @override
+  String rangeAcrossSurahs(String firstSurah, String firstAyah, String lastSurah, String lastAyah) {
+    return '$firstSurah $firstAyah – $lastSurah $lastAyah';
+  }
+
+  @override
+  String updateRead(String student, String passage, String when) {
+    return '$student read $passage $when.';
+  }
+
+  @override
+  String updateCame(String student, String when) {
+    return '$student came to the lesson $when.';
+  }
+
+  @override
+  String updateLateRead(String student, String when, String passage) {
+    return '$student came late $when and read $passage.';
+  }
+
+  @override
+  String updateLate(String student, String when) {
+    return '$student came late to the lesson $when.';
+  }
+
+  @override
+  String updateAbsent(String student, String when) {
+    return '$student missed the lesson $when.';
+  }
+
+  @override
+  String get updateToday => 'today';
+
+  @override
+  String updateOnDay(String day) {
+    return 'on $day';
+  }
+
+  @override
+  String get updateNoMistakes => 'No mistakes were marked.';
+
+  @override
+  String updateMistakes(int count, String focus) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mistakes to go over, mostly $focus.',
+      one: 'One mistake to go over: $focus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updateFocus(String type) {
+    String _temp0 = intl.Intl.selectLogic(
+      type,
+      {
+        'tajweed': 'tajweed',
+        'pronunciation': 'pronunciation',
+        'forgot': 'remembering the words',
+        'wrongWord': 'reading the right word',
+        'stop': 'where to stop and start',
+        'other': '$type',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updateAnd(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String updateNext(String kind, String passage) {
+    return 'Next $kind: $passage.';
+  }
+
+  @override
+  String updateNextBy(String kind, String passage, String day) {
+    return 'Next $kind: $passage, by $day.';
+  }
+
+  @override
+  String updateSimpleCame(String student) {
+    return '$student came today.';
+  }
+
+  @override
+  String updateSimpleCameOn(String student, String day) {
+    return '$student came on $day.';
+  }
+
+  @override
+  String updateSimpleLate(String student) {
+    return '$student came late.';
+  }
+
+  @override
+  String updateSimpleAbsent(String student) {
+    return '$student missed the lesson.';
+  }
+
+  @override
+  String updateSimpleRead(String passage) {
+    return 'Read $passage.';
+  }
+
+  @override
+  String updateSimpleMistakes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mistakes to go over.',
+      one: '1 mistake to go over.',
+      zero: 'No mistakes.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String updateSimpleNext(String passage) {
+    return 'Next: $passage.';
+  }
+
+  @override
+  String updateSimpleBy(String day) {
+    return 'By $day.';
+  }
+
+  @override
+  String get shellAll => 'All';
+
+  @override
+  String get shellInviteHint => 'Invite a family to get started.';
+
+  @override
+  String get shellAllSent => 'All sent';
+
+  @override
+  String get shellNothingSent => 'Nothing sent yet';
+
+  @override
+  String get shellSentHint => 'Approved updates will show here.';
+
+  @override
+  String get shellNoMatchHint => 'Try another name or filter.';
+
+  @override
+  String get shellNoCalls => 'No calls yet';
+
+  @override
+  String get shellCallsHint => 'Online lessons will show here.';
+
+  @override
+  String get shellOtherDay => 'Choose another day.';
+
+  @override
+  String get shellNothingToGoOver => 'Nothing to go over';
+
+  @override
+  String get shellGoOverHint => 'Words from your lessons will show here.';
+
+  @override
+  String get shellNoLessonHint => 'The teacher will set the next time.';
 }

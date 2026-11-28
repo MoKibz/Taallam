@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/theme.dart';
 import '../data/repositories.dart';
@@ -71,7 +72,7 @@ class _StudentFinishedState extends State<StudentFinished> {
                     radius: 36,
                     backgroundColor: context.colors.accentSoft,
                     child: Icon(
-                      Icons.check,
+                      LucideIcons.check,
                       size: 34,
                       color: context.colors.accent,
                     ),

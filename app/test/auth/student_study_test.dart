@@ -39,6 +39,12 @@ void main() {
           .toList();
       expect(crops.map((c) => c.word.id), ids.take(3));
       expect(crops.every((c) => c.page.number == 1), isTrue);
+      // Screen readers hear the ayah, never the stored word ID.
+      expect(
+        find.bySemanticsLabel(RegExp(r', Al-Fatihah, ayah 2$')),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel(RegExp(r'\d+:\d+:\d+')), findsNothing);
       await tester.tap(find.byType(PrintedWord).at(1));
       await tester.pumpAndSettle();
       expect(
@@ -95,7 +101,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text(QuranData.surahs.first.name), findsOneWidget);
-      expect(find.text('Ayah 4–7'), findsOneWidget);
+      expect(find.text('Ayahs 4–7'), findsOneWidget);
       await tester.tap(find.text('Read'));
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();

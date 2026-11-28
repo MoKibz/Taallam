@@ -7,15 +7,17 @@ extension _TeacherWide on _TeacherState {
       child: Row(
         children: [
           Container(
-            width: 184,
+            width: 208,
             color: context.colors.surface2,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(
-                  height: 52,
+                  height: 72,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: MadrasaSpace.lg,
+                    ),
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(
@@ -27,53 +29,46 @@ extension _TeacherWide on _TeacherState {
                     ),
                   ),
                 ),
-                const Divider(),
-                const SizedBox(height: 12),
                 Expanded(
                   child: ListView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: MadrasaSpace.sm,
+                    ),
                     children: [
                       for (final t in _Section.values)
                         Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          child: Material(
-                            color: t == tab
-                                ? context.colors.accentSoft
-                                : context.colors.surface2,
-                            borderRadius: BorderRadius.circular(8),
-                            child: ListTile(
-                              dense: true,
-                              minTileHeight: 48,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
-                              leading: Icon(t.icon, size: 20),
-                              horizontalTitleGap: 10,
-                              title: Text(t.nameFor(l)),
-                              trailing: count(t, d) > 0
-                                  ? Text('${count(t, d)}')
-                                  : null,
-                              selected: t == tab,
-                              onTap: () => nav(t),
-                            ),
+                          padding: const EdgeInsets.only(bottom: 2),
+                          child: RailItem(
+                            icon: t.icon,
+                            label: t.nameFor(l),
+                            count: count(t, d),
+                            selected: t == tab,
+                            onTap: () => nav(t),
                           ),
                         ),
                     ],
                   ),
                 ),
                 const Divider(),
-                ListTile(
-                  leading: TeacherAvatar(
-                    name: widget.profile.fullName,
-                    photoUrl:
-                        db.auth.currentUser?.userMetadata?['avatar_url']
-                            as String?,
-                    size: 32,
+                Padding(
+                  padding: const EdgeInsets.all(MadrasaSpace.md),
+                  child: Row(
+                    children: [
+                      TeacherAvatar(
+                        name: widget.profile.fullName,
+                        photoUrl: photo,
+                        size: 32,
+                      ),
+                      const SizedBox(width: MadrasaSpace.md),
+                      Expanded(
+                        child: Text(
+                          widget.profile.fullName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
-                  title: Text(widget.profile.fullName),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 ),
               ],
             ),
@@ -81,42 +76,37 @@ extension _TeacherWide on _TeacherState {
           VerticalDivider(width: 1, color: context.colors.line),
           Expanded(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
-                  height: 52,
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: 24,
-                      end: 8,
-                    ),
-                    child: Row(
-                      children: [
-                        Text(
-                          tab.nameFor(l),
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                        const SizedBox(width: 12),
-                        if (tab == _Section.today)
-                          Expanded(
-                            child: muted(localDay(context, DateTime.now())),
-                          )
-                        else
-                          const Spacer(),
-                        if (tab == _Section.students)
-                          TextButton.icon(
-                            onPressed: invite,
-                            icon: const Icon(Icons.person_add_alt),
-                            label: Text(l.invitePupil),
-                          ),
-                        IconButton(
-                          tooltip: l.refresh,
-                          onPressed: reload,
-                          icon: const Icon(Icons.refresh),
-                        ),
-                        more(),
-                      ],
-                    ),
+                ScreenHeader(
+                  title: tab.nameFor(l),
+                  caption: tab == _Section.today
+                      ? localDay(context, DateTime.now())
+                      : null,
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    MadrasaSpace.xl,
+                    MadrasaSpace.sm,
+                    MadrasaSpace.lg,
+                    MadrasaSpace.sm,
                   ),
+                  actions: [
+                    if (tab == _Section.students)
+                      HeaderAction(
+                        icon: LucideIcons.userPlus,
+                        tooltip: l.invitePupil,
+                        onPressed: invite,
+                      ),
+                    HeaderAction(
+                      icon: LucideIcons.refreshCw,
+                      tooltip: l.refresh,
+                      onPressed: reload,
+                    ),
+                    HeaderAction(
+                      icon: LucideIcons.ellipsis,
+                      tooltip: l.twMore,
+                      onPressed: () => showMore(d),
+                    ),
+                  ],
                 ),
                 const Divider(),
                 Expanded(child: content(d)),
@@ -127,44 +117,71 @@ extension _TeacherWide on _TeacherState {
       ),
     ),
   );
+
   Widget students(_WorkspaceData d) {
-    final visible = widget.pupils
-        .where(
-          (s) => s.fullName.toLowerCase().contains(search.trim().toLowerCase()),
-        )
-        .toList();
+    final visible = visiblePupils(d);
     final selected =
         visible.where((s) => s.id == chosen).firstOrNull ?? visible.firstOrNull;
+    final side = wide ? MadrasaSpace.sm : MadrasaSpace.lg;
     final list = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.fromLTRB(side, MadrasaSpace.sm, side, 0),
           child: TextFormField(
             key: const ValueKey('teacher-student-search'),
             initialValue: search,
             onChanged: filter,
             decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.search),
-              labelText: l.twSearch,
+              prefixIcon: const Icon(LucideIcons.search, size: 20),
+              hintText: l.twSearch,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: MadrasaSpace.lg,
+                vertical: MadrasaSpace.md,
+              ),
+              border: const OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(999)),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: const OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(999)),
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: const BorderRadius.all(Radius.circular(999)),
+                borderSide: BorderSide(color: context.colors.accent, width: 2),
+              ),
+              fillColor: context.colors.surface2,
             ),
           ),
         ),
+        const SizedBox(height: MadrasaSpace.xs),
+        studentChips(padding: EdgeInsets.symmetric(horizontal: side)),
         Expanded(
           child: ListView(
+            padding: EdgeInsets.fromLTRB(
+              side,
+              MadrasaSpace.sm,
+              side,
+              wide
+                  ? MadrasaSpace.xl
+                  : MediaQuery.paddingOf(context).bottom +
+                        MadrasaSpace.xl +
+                        56 +
+                        MadrasaSpace.lg,
+            ),
             children: [
               if (visible.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: muted(l.twNoMatch),
-                ),
-              for (final s in visible) ...[
-                studentRow(
-                  s,
-                  taskFor(d, s),
-                  selected: wide && s.id == selected?.id,
-                ),
-                const Divider(),
-              ],
+                EmptyState(
+                  icon: LucideIcons.searchX,
+                  title: l.twNoMatch,
+                  message: l.shellNoMatchHint,
+                )
+              else if (wide)
+                for (final s in visible)
+                  studentRow(s, taskFor(d, s), selected: s.id == selected?.id)
+              else
+                block([for (final s in visible) studentRow(s, taskFor(d, s))]),
             ],
           ),
         ),
@@ -173,7 +190,7 @@ extension _TeacherWide on _TeacherState {
     if (!wide) return list;
     return Row(
       children: [
-        SizedBox(width: 244, child: list),
+        SizedBox(width: 280, child: list),
         const VerticalDivider(width: 1),
         Expanded(
           child: selected == null
@@ -184,19 +201,33 @@ extension _TeacherWide on _TeacherState {
     );
   }
 
+  EdgeInsets get sectionPadding => EdgeInsets.fromLTRB(
+    wide ? MadrasaSpace.xl : MadrasaSpace.lg,
+    0,
+    wide ? MadrasaSpace.xl : MadrasaSpace.lg,
+    MediaQuery.paddingOf(context).bottom + MadrasaSpace.xl,
+  );
+
   Widget classes(_WorkspaceData d) {
     final tracks = StudentTrack.values.where(
       (t) => widget.pupils.any((s) => s.track == t),
     );
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: sectionPadding,
       children: [
         label(l.twTrackGroups),
-        if (tracks.isEmpty) muted(l.empty),
+        if (tracks.isEmpty)
+          EmptyState(
+            icon: LucideIcons.graduationCap,
+            title: l.empty,
+            message: l.shellInviteHint,
+          ),
         for (final t in tracks)
           ExpansionTile(
             key: PageStorageKey(t),
-            leading: const Icon(Icons.school_outlined),
+            shape: const Border(),
+            collapsedShape: const Border(),
+            leading: const Icon(LucideIcons.graduationCap),
             title: Text(trackName(t)),
             trailing: Text(
               '${widget.pupils.where((s) => s.track == t).length}',
@@ -212,28 +243,30 @@ extension _TeacherWide on _TeacherState {
 
   Widget calls(_WorkspaceData d) {
     final rows = d.sessions.where((s) => s.mode == LessonMode.online);
+    final live = d.sessions.where((s) => s.endedAt == null).firstOrNull;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: sectionPadding,
       children: [
         label(l.twPastCalls),
-        if (rows.isEmpty) muted(l.noHistory),
-        for (final r in rows)
-          if (pupil(r.studentId) case final s?) ...[
-            ListTile(
-              leading: PupilAvatar(student: s, size: 36),
-              title: Text(s.fullName),
-              subtitle: Text(
-                '${localDay(context, r.startedAt)} · ${r.endedAt == null ? l.lessonActive : attendanceLabel(l, r.attendance)}',
-              ),
-              trailing: IconButton(
-                icon: const Icon(Icons.call_outlined),
-                tooltip: l.lessonCall,
-                onPressed: () => startTeacherLesson(context, s, online: true),
-              ),
-              onTap: () => select(s),
-            ),
-            const Divider(),
-          ],
+        if (rows.isEmpty)
+          EmptyState(
+            icon: LucideIcons.phoneOff,
+            title: l.shellNoCalls,
+            message: l.shellCallsHint,
+          )
+        else
+          block([
+            for (final r in rows)
+              if (pupil(r.studentId) case final s?)
+                ShellRow(
+                  leading: PupilAvatar(student: s, size: 40),
+                  title: s.fullName,
+                  subtitle:
+                      '${localDay(context, r.startedAt)} · ${r.endedAt == null ? l.lessonActive : attendanceLabel(l, r.attendance)}',
+                  trailing: rowCall(s, live),
+                  onTap: () => select(s),
+                ),
+          ]),
       ],
     );
   }

@@ -15,6 +15,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:madrasa_platform/main_family.dart' as family;
 import 'package:madrasa_platform/core/router.dart';
+import 'package:madrasa_platform/core/shell/shell_row.dart';
 import 'package:madrasa_platform/core/theme.dart';
 import 'package:madrasa_platform/l10n/app_localizations.dart';
 import 'package:madrasa_platform/lesson/call_panel.dart';
@@ -59,7 +60,7 @@ Future<void> media(
 
 Finder get redMark => find.descendant(
   of: find.byKey(
-    const ValueKey<(String, WordHighlight?)>(('1:4:2', WordHighlight.mistake)),
+    const ValueKey<(String, WordHighlight?)>(('86:4:6', WordHighlight.mistake)),
   ),
   matching: find.byWidgetPredicate((w) => w is Opacity && w.opacity > 0),
 );
@@ -181,8 +182,8 @@ void main() {
       Future<LessonChannel> call(Student pupil, String track) async {
         final id = const Uuid().v4();
         final current = track == 'reading'
-            ? ['1:1:1', '1:7:3']
-            : ['112:1:1', '112:4:5'];
+            ? ['86:1:1', '86:17:4']
+            : ['90:11:1', '90:18:3'];
         await teacher.from('sessions').insert({
           'id': id,
           'student_id': pupil.id,
@@ -190,7 +191,7 @@ void main() {
           'org_id': pupil.homeOrgId,
           'mode': 'online',
           'track': track,
-          'current_page': track == 'reading' ? 1 : 604,
+          'current_page': track == 'reading' ? 591 : 594,
           'from_word': current[0],
           'to_word': current[1],
         });
@@ -272,25 +273,25 @@ void main() {
       final parentChannel = LessonChannel(guardian, c.id);
       await parentChannel.open();
       addTearDown(parentChannel.dispose);
-      await c.setPage(604);
-      await ui.wait(find.byKey(const ValueKey('quran-word-112:1:1')));
-      await c.setPage(1);
-      await ui.wait(find.byKey(const ValueKey('quran-word-1:4:2')));
-      await c.setRange('1:3:1', '1:5:2');
+      await c.setPage(594);
+      await ui.wait(find.byKey(const ValueKey('quran-word-90:11:1')));
+      await c.setPage(591);
+      await ui.wait(find.byKey(const ValueKey('quran-word-86:4:6')));
+      await c.setRange('86:3:1', '86:5:2');
       await ui.until(
         () =>
-            t.widget<QuranPage>(find.byType(QuranPage)).highlights['1:3:1'] ==
+            t.widget<QuranPage>(find.byType(QuranPage)).highlights['86:3:1'] ==
                 WordHighlight.start &&
-            t.widget<QuranPage>(find.byType(QuranPage)).highlights['1:5:2'] ==
+            t.widget<QuranPage>(find.byType(QuranPage)).highlights['86:5:2'] ==
                 WordHighlight.end,
         'shared range',
       );
-      final target = find.byKey(const ValueKey('quran-word-1:4:2'));
+      final target = find.byKey(const ValueKey('quran-word-86:4:6'));
       await t.ensureVisible(target);
       await t.pump(const Duration(milliseconds: 200));
       final mark = {
         'id': const Uuid().v4(),
-        'word_id': '1:4:2',
+        'word_id': '86:4:6',
         'type': 'tajweed',
         'note': null,
       };
@@ -335,9 +336,9 @@ void main() {
       await ui.wait(redMark);
       await ui.until(
         () =>
-            t.widget<QuranPage>(find.byType(QuranPage)).highlights['1:3:1'] ==
+            t.widget<QuranPage>(find.byType(QuranPage)).highlights['86:3:1'] ==
                 WordHighlight.start &&
-            t.widget<QuranPage>(find.byType(QuranPage)).highlights['1:5:2'] ==
+            t.widget<QuranPage>(find.byType(QuranPage)).highlights['86:5:2'] ==
                 WordHighlight.end,
         'shared range',
       );
@@ -355,8 +356,8 @@ void main() {
         'next_tasks': [
           {
             'kind': 'reading',
-            'from_word': '1:1:1',
-            'to_word': '1:7:3',
+            'from_word': '86:1:1',
+            'to_word': '86:17:4',
             'due_date': DateTime.now()
                 .add(const Duration(days: 1))
                 .toIso8601String()
@@ -378,31 +379,33 @@ void main() {
             .eq('session_id', c.id),
         isEmpty,
       );
-      await ui.wait(practiceWord('1:4:2'));
+      await ui.wait(practiceWord('86:4:6'));
       await ui.showBeat();
       await ui.logout();
       await ui.login('maryam');
       await ui.wait(
         find.byWidgetPredicate(
-          (w) => w is StudentTaskCard && w.task?.fromWord == '113:1:1',
+          (w) =>
+              w is StudentTaskCard &&
+              {'90:11:1', '89:1:1', '91:1:1'}.contains(w.task?.fromWord),
         ),
       );
       await ui.wait(find.byType(PracticeWords));
       expect(
         t.widget<PracticeWords>(find.byType(PracticeWords)).words,
-        isNot(contains('1:4:2')),
+        isNot(contains('86:4:6')),
       );
-      expect(practiceWord('1:4:2'), findsNothing);
+      expect(practiceWord('86:4:6'), findsNothing);
       await ui.showBeat();
       final hifz = await call(maryam, 'hifz');
       await answer(hifz);
-      await ui.wait(find.byKey(const ValueKey('quran-word-112:1:1')));
+      await ui.wait(find.byKey(const ValueKey('quran-word-90:11:1')));
       await hifz.setHidden(true);
       await ui.wait(find.text('Text hidden'));
-      expect(find.byKey(const ValueKey('quran-word-112:1:1')), findsNothing);
+      expect(find.byKey(const ValueKey('quran-word-90:11:1')), findsNothing);
       await ui.showBeat();
       await hifz.setHidden(false);
-      await ui.wait(find.byKey(const ValueKey('quran-word-112:1:1')));
+      await ui.wait(find.byKey(const ValueKey('quran-word-90:11:1')));
       await hifz.end({'grades': [], 'next_tasks': []});
       await ui.wait(find.byType(StudentFinished));
       await ui.tap(find.text('Done').last);
@@ -426,14 +429,12 @@ void main() {
       await ui.login('amina');
       await ui.wait(find.text('Needs you'));
       final needs = find.ancestor(
-        of: find.textContaining('1:4:2'),
-        matching: find.byType(ListTile),
+        // The repeated word is shown by its ayah, never its stored ID.
+        of: find.textContaining('At-Tariq, ayah 4 ·'),
+        matching: find.byType(ShellRow),
       );
       await ui.wait(needs);
-      expect(
-        t.widget<ListTile>(needs.first).title,
-        isA<Text>().having((w) => w.data, 'pupil', 'Ahmed'),
-      );
+      expect(t.widget<ShellRow>(needs.first).title, 'Ahmed');
       await t.ensureVisible(needs.first);
       await ui.showBeat();
       await ui.tap(find.byTooltip('More'));
