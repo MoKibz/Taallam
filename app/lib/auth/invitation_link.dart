@@ -4,6 +4,14 @@ String invitationLink(String code, {required bool staff, Uri? webPage}) {
   if (webPage == null) {
     return "${staff ? 'madrasateacher' : 'madrasafamily'}:///invite/$code";
   }
+  if (!staff &&
+      webPage.scheme == 'https' &&
+      webPage.host == 'madrasa.khubaib.me') {
+    return Uri.https(
+      webPage.host,
+      '/family/',
+    ).replace(fragment: '/invite/$code').toString();
+  }
   return webPage
       .replace(
         queryParameters: {'view': staff ? 'teacher' : 'family'},
