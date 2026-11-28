@@ -1,0 +1,5 @@
+.DS_Store
+old-idea/
+.env
+supabase/.temp/
+supabase/.branches/

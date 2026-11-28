@@ -1,0 +1,10 @@
+project_id = "madrasa-platform"
+[api]
+port = 54321
+schemas = ["public"]
+[db]
+port = 54322
+major_version = 17
+[auth]
+site_url = "http://localhost:3000"
+enable_signup = true
