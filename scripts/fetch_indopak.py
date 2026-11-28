@@ -159,11 +159,13 @@ def main():
         + "apps/site-angular/src/assets/fonts/opentype/DigitalKhattIndoPak-VF.woff2",
         "ecab9f9b2d336c87468643ad7e7ff53507cbd0e68a494b8d43dfcf1c58e1170f",
     )
-    font = TTFont(io.BytesIO(compressed), recalcTimestamp=False)
+    # Inspect a separate font so the unwrapped asset retains its original cmap bytes.
+    available = TTFont(io.BytesIO(compressed)).getBestCmap()
     assert all(
-        ord(char) in font.getBestCmap()
+        ord(char) in available
         for char in set("".join(line for page in pages for line in page))
     )
+    font = TTFont(io.BytesIO(compressed), recalcTimestamp=False)
     font.flavor = None  # Unwrap the same OpenType outlines, shaping tables and names.
     font.save(ROOT / "app/assets/fonts/DigitalKhattIndoPak.ttf")
     (DATA / "licenses/DigitalKhatt-text-MIT.txt").write_bytes(download(SRC + "LICENSE"))
