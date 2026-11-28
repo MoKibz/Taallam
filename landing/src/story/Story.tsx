@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { m, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
+import { m, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react';
+import { useInView } from '../bits';
 import { Shot } from './shots';
 import type { ShotKey } from './shots';
 
@@ -56,15 +57,20 @@ function Text({ c, n }: { c: Chapter; n: number }) {
 }
 
 /** Narrow screens and reduced motion: each chapter shows its own screen, flat. */
+function InlineChapter({ c, n }: { c: Chapter; n: number }) {
+  const [ref, inView] = useInView<HTMLElement>({ threshold: 0.15 });
+  return (
+    <article ref={ref} id={c.id} className={`chapter rv${inView ? ' in' : ''}`} aria-labelledby={`${c.id}-h`}>
+      <Text c={c} n={n} />
+      <Shot shots={c.shots} />
+    </article>
+  );
+}
+
 function Inline() {
   return (
     <section className="story story-inline" id="demo" aria-label="Ahmed’s week">
-      {CHAPTERS.map((c, i) => (
-        <article key={c.id} id={c.id} className="chapter" aria-labelledby={`${c.id}-h`}>
-          <Text c={c} n={i + 1} />
-          <Shot shots={c.shots} />
-        </article>
-      ))}
+      {CHAPTERS.map((c, i) => <InlineChapter key={c.id} c={c} n={i + 1} />)}
       <p className="stage-note">{NOTE}</p>
     </section>
   );
@@ -78,18 +84,21 @@ function Pinned() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
 
   // Which chapter is level with the middle of the screen, as a continuous number 0..n-1.
-  const pos = useTransform(scrollYProgress, (p) => {
+  const raw = useTransform(scrollYProgress, (p) => {
     const el = ref.current;
     if (!el) return 0;
     const H = el.offsetHeight, vh = window.innerHeight, ch = H / n;
-    return (p * (H - vh) + vh / 2 - ch / 2) / ch;
+    return Math.min(n - 1, Math.max(0, (p * (H - vh) + vh / 2 - ch / 2) / ch));
   });
+  // The phone follows the scroll through a soft spring, so a jerky wheel or trackpad still gives an even turn.
+  const pos = useSpring(raw, { stiffness: 170, damping: 30, mass: 0.7 });
   // Flat while a chapter is being read, edge-on exactly at the boundary, where the screen is swapped.
-  const rotateY = useTransform(pos, (f) => {
-    const c = Math.min(n - 1, Math.max(0, f));
-    const frac = c - Math.round(c);
-    return Math.sign(frac) * 90 * Math.pow(Math.abs(frac) * 2, 2.4);
-  });
+  const turn = (f: number) => {
+    const frac = f - Math.round(f);
+    return Math.sign(frac) * Math.pow(Math.min(1, Math.abs(frac) * 2), 1.7);
+  };
+  const rotateY = useTransform(pos, (f) => 90 * turn(f));
+  const scale = useTransform(pos, (f) => 1 - 0.06 * Math.abs(turn(f)));
   useMotionValueEvent(pos, 'change', (f) => {
     const next = Math.min(n - 1, Math.max(0, Math.round(f)));
     setIdx((cur) => (cur === next ? cur : next));
@@ -106,7 +115,7 @@ function Pinned() {
       </div>
       <div className="story-stage">
         <div className="stage-3d">
-          <m.div className="stage-turn" style={{ rotateY }}>
+          <m.div className="stage-turn" style={{ rotateY, scale }}>
             <Shot shots={CHAPTERS[idx].shots} />
           </m.div>
         </div>

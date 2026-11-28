@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { Car, Rocket } from 'lucide-react';
 
 // Made-up people only. Pupils are shown with an object, never a photo.
@@ -67,4 +67,14 @@ export function useInView<T extends Element>(opts: { once?: boolean; margin?: st
     return () => io.disconnect();
   }, [once, margin, threshold]);
   return [ref, inView];
+}
+
+/** Fades its content up into place the first time it comes on screen. */
+export function Reveal({ children, className = '', delay = 0, as: Tag = 'div' }: { children: ReactNode; className?: string; delay?: number; as?: 'div' | 'p' | 'h2' }) {
+  const [ref, inView] = useInView<HTMLElement>({ threshold: 0.2, margin: '0px 0px -8% 0px' });
+  return (
+    <Tag ref={ref as never} className={`rv${inView ? ' in' : ''} ${className}`.trim()} style={delay ? { ['--d' as string]: `${delay}ms` } : undefined}>
+      {children}
+    </Tag>
+  );
 }

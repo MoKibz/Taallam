@@ -77,12 +77,14 @@ export function Ascii() {
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
-    let raf = 0, last = 0, visible = true, w = 0, h = 0, dpr = 1, cols = 0, rows = 0, sw = 0, sh = 0;
+    let raf = 0, visible = true, w = 0, h = 0, dpr = 1, cols = 0, rows = 0, sw = 0, sh = 0;
     const sheet = document.createElement('canvas'); // one stamp per symbol, opacity baked in
     const still = document.createElement('canvas'); // the parts that never move
     let twinklers: number[] = []; // cell, then brightness, for each star that twinkles
     let drawn = new Map<number, number>(); // cells the moving parts covered last time
     let next = new Map<number, number>();
+    let dirty: number[] = []; // x, y, width, height of what each falling star covered last time
+    let box = [0, 0, 0, 0];
 
     const X = (c: number) => Math.round(c * CW * dpr);
     const Y = (r: number) => Math.round(r * CH * dpr);
@@ -93,7 +95,20 @@ export function Ascii() {
       const key = r * cols + c;
       if ((next.get(key) ?? 0) < i) next.set(key, Math.min(N - 1, i));
     };
-    const cellOf = (px: number, py: number): [number, number] => [Math.floor((px * h + w / 2) / CW), Math.floor((py * h) / CH)];
+    /** A stamp anywhere on the picture, not snapped to the grid, so falling stars glide instead of stepping. */
+    const free = (px: number, py: number, i: number) => {
+      if (i < 1) return;
+      const x = Math.round((px * h + w / 2) * dpr - sw / 2), y = Math.round(py * h * dpr - sh / 2);
+      ctx.drawImage(sheet, Math.min(N - 1, i) * sw, 0, sw, sh, x, y, sw, sh);
+      box = [Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x + sw), Math.max(box[3], y + sh)];
+    };
+    const restore = (x0: number, y0: number, x1: number, y1: number) => {
+      const x = Math.max(0, x0), y = Math.max(0, y0);
+      const bw = Math.min(canvas.width, x1) - x, bh = Math.min(canvas.height, y1) - y;
+      if (bw <= 0 || bh <= 0) return;
+      ctx.clearRect(x, y, bw, bh);
+      ctx.drawImage(still, x, y, bw, bh, x, y, bw, bh);
+    };
 
     const build = () => {
       sw = Math.ceil(CW * dpr);
@@ -168,6 +183,7 @@ export function Ascii() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(still, 0, 0);
       drawn.clear();
+      dirty = [];
     };
 
     /** Stars that fall across the sky and burst where they meet the mountains. */
@@ -182,26 +198,25 @@ export function Ascii() {
         let end = 0.6;
         for (let pass = 0; pass < 3; pass++) end = horizon(x0 - (0.42 * (end + 0.05)) / 0.9); // where its path meets the peaks
         const flight = (end + 0.05) / (0.9 * speed);
+        box = [Infinity, Infinity, -Infinity, -Infinity];
         if (u < flight) {
           const hx = x0 - 0.42 * speed * u, hy = -0.05 + 0.9 * speed * u;
           const len = 0.2 + 0.16 * hash(n, k + 9);
-          for (let j = 0; j <= 44; j++) {
-            const f = j / 44;
-            const [c, r] = cellOf(hx + 0.42 * len * f, hy - 0.9 * len * f);
-            const i = Math.max(1, Math.round((N - 1) * Math.pow(1 - f, 1.25)));
-            put(c, r, i);
-            if (j < 6) put(c + 1, r, i - 3);
+          const steps = Math.max(6, Math.round((len * h) / 15)); // about one symbol apart
+          for (let j = steps; j >= 0; j--) {
+            const f = j / steps;
+            free(hx + 0.42 * len * f, hy - 0.9 * len * f, Math.max(1, Math.round((N - 1) * Math.pow(1 - f, 1.25))));
           }
         } else if (u < flight + 0.55) {
-          const e = (u - flight) / 0.55;
+          const e = (u - flight) / 0.55, out = 1 - (1 - e) * (1 - e); // quick at first, then settling
           const ex = x0 - 0.42 * speed * flight, ey = end;
           const i = Math.round((N - 1) * (1 - e) * 0.85);
           for (let a = 0; a < 12; a++) {
-            const reach = (0.01 + 0.05 * e) * (0.7 + 0.6 * hash(a, n + k));
-            const [c, r] = cellOf(ex + Math.cos(a * 0.5236) * reach, ey + Math.sin(a * 0.5236) * reach * 0.8);
-            put(c, r, i);
+            const reach = (0.01 + 0.05 * out) * (0.7 + 0.6 * hash(a, n + k));
+            free(ex + Math.cos(a * 0.5236) * reach, ey + Math.sin(a * 0.5236) * reach * 0.8, i);
           }
         }
+        if (box[2] > box[0]) dirty.push(box[0], box[1], box[2], box[3]);
       }
     };
 
@@ -214,16 +229,17 @@ export function Ascii() {
         const glow = 0.5 + 0.5 * Math.sin(t * 1.4 + key * 0.37);
         put(key % cols, Math.floor(key / cols), Math.round((twinklers[k + 1] + 0.35) * glow * (N - 1)));
       }
-      meteors(t, halfW < 0.5 ? 3 : 7);
 
-      const bw = sw, bh = sh;
-      for (const key of drawn.keys()) { // put back what was under the moving parts
+      // Put back what was under the moving parts, then draw them where they are now.
+      for (let k = 0; k < dirty.length; k += 4) restore(dirty[k], dirty[k + 1], dirty[k + 2], dirty[k + 3]);
+      dirty = [];
+      for (const key of drawn.keys()) {
         const x = X(key % cols), y = Y(Math.floor(key / cols));
-        ctx.clearRect(x, y, bw, bh);
-        ctx.drawImage(still, x, y, bw, bh, x, y, bw, bh);
+        restore(x, y, x + sw, y + sh);
       }
       for (const [key, i] of next) stamp(ctx, i, key % cols, Math.floor(key / cols));
       drawn = next;
+      meteors(t, halfW < 0.5 ? 3 : 7);
     };
 
     const size = () => {
@@ -240,9 +256,7 @@ export function Ascii() {
     };
     const loop = (time: number) => {
       raf = requestAnimationFrame(loop);
-      if (!visible || time - last < 32) return; // about 30 frames a second
-      last = time;
-      tick(time);
+      if (visible) tick(time);
     };
 
     const ro = new ResizeObserver(size);
