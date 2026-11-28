@@ -5,7 +5,7 @@ export const SHOTS = {
   home: { src: 'pupil-home', alt: 'Ahmed’s home screen: At-Tariq, ayahs 1 to 17, a Read button, two words to go over and his next lesson.' },
   callTeacher: { src: 'call-teacher', alt: 'The teacher’s screen during a call, with a word she has just marked.' },
   callPupil: { src: 'call-pupil', alt: 'Ahmed’s screen during the same call, showing the same page and the same marked word.' },
-  update: { src: 'parent-update', alt: 'The teacher reviewing a drafted update for Ahmed’s parent, with an Approve button.' },
+  update: { src: 'parent-update', alt: 'The teacher checking an update she wrote for Ahmed’s parent, with an Approve button.' },
   record: { src: 'record', alt: 'Ahmed’s learning record: today’s task, last lesson, a word repeated in three lessons and recurring mistakes.' },
 } as const;
 export type ShotKey = keyof typeof SHOTS;

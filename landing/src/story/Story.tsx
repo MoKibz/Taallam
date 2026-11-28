@@ -31,8 +31,8 @@ export const CHAPTERS: Chapter[] = [
   {
     id: 'after',
     when: 'Wednesday, after the call',
-    headline: 'The update is drafted. She reads it and sends it.',
-    text: 'Ahmed is marked present and a short note for his mum is ready. Nothing reaches a parent until the teacher approves it.',
+    headline: 'She writes the update, checks it and sends it.',
+    text: 'Ahmed is marked present and she writes a short note for his mum. Nothing reaches a parent until the teacher approves it.',
     shots: ['update'],
   },
   {

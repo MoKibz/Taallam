@@ -6,6 +6,7 @@ import { Ascii } from './Ascii';
 import { Story } from './story/Story';
 import { IPhone } from './story/shots';
 import { Week } from './Week';
+import { Pricing } from './Pricing';
 import { ArrowRightIcon } from './icons/arrow-right';
 
 type IconHandle = { startAnimation: () => void; stopAnimation: () => void };
@@ -67,6 +68,7 @@ function Nav() {
         <nav className="top-links" aria-label="Sections">
           <a href="#demo">How it works</a>
           <a href="#safety">Safety</a>
+          <a href="#pricing">Pricing</a>
           <a href="#pilot">Pilot</a>
         </nav>
         <div className="top-actions">
@@ -131,8 +133,9 @@ function Pilot() {
     <section className="pilot band" id="pilot" aria-labelledby="pilot-title">
       <Ascii />
       <Reveal className="pilot-copy">
-        <h2 id="pilot-title">Try it with ten pupils for four weeks.</h2>
-        <p className="lede">One madrasa, two teachers, ten pupils. We would count the lessons held on days without mosque, the time teachers spend on admin, and the updates parents read.</p>
+        <h2 id="pilot-title">We are looking for one madrasa to try it with one class for four weeks.</h2>
+        <p className="lede">First we agree safeguarding and access with the school, and time how the teacher does the register and parent updates today. Then the class does the same with {NAME}, and we ask parents whether they knew what to practise.</p>
+        <p className="pilot-note">No pilot has run yet. An introduction to a headteacher who can decide is what we are asking for.</p>
         <div className="ctas">
           <Cta href={pilotHref} kind="primary">Pilot with your madrasa</Cta>
           <Cta href={DEMO_URL} kind="quiet">Try the demo</Cta>
@@ -190,6 +193,7 @@ export function App() {
         <Week />
         <Story pinned={wide && !reduced} />
         <Safety />
+        <Pricing />
         <Pilot />
       </main>
       <Footer />
