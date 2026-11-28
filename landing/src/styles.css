@@ -140,10 +140,10 @@ html { scroll-padding-top: var(--bar-h); }
 /* ------------------------------------------------------------ full-bleed bands (hero and pilot) */
 
 .band { position: relative; overflow: hidden; background: var(--band-bg); color: var(--band-ink); isolation: isolate; }
-.band[data-hero='indigo'] { --band-bg: #1b2444; --band-ink: #fcfaf6; --band-ink-2: #c5cbe0; --band-ascii: #8e9bd0; --band-btn: #fcfaf6; --band-on-btn: #1b2444; --band-line: rgba(252, 250, 246, .32); }
+.band[data-hero='indigo'] { --band-bg: #1b2444; --band-ink: #fcfaf6; --band-ink-2: #c5cbe0; --band-ascii: #a9b4e2; --band-btn: #fcfaf6; --band-on-btn: #1b2444; --band-line: rgba(252, 250, 246, .32); }
 .band[data-hero='paper'] { --band-bg: #f5f2ec; --band-ink: #1c2233; --band-ink-2: #4a5062; --band-ascii: #2b3a67; --band-btn: #2b3a67; --band-on-btn: #fcfaf6; --band-line: rgba(28, 34, 51, .26); }
 .band[data-hero='night'] { --band-bg: #1b1916; --band-ink: #ede6d6; --band-ink-2: #b9b1a0; --band-ascii: #8fc2a5; --band-btn: #8fc2a5; --band-on-btn: #12241b; --band-line: rgba(237, 230, 214, .3); }
-.ascii { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; color: var(--band-ascii); opacity: .75; }
+.ascii { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; color: var(--band-ascii); opacity: .95; }
 .band .lede { color: var(--band-ink-2); }
 .band .btn-primary { background: var(--band-btn); color: var(--band-on-btn); }
 .band .btn-primary:hover { background: color-mix(in srgb, var(--band-btn) 90%, var(--band-on-btn)); }
