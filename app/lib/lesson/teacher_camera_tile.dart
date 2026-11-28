@@ -39,7 +39,7 @@ class TeacherCameraTile extends StatelessWidget {
                 phase: video == null ? 1 - progress : progress,
                 color: context.colors.callForeground,
               ),
-        child: surface,
+        child: Opacity(opacity: 0.15 + 0.85 * progress, child: surface),
       ),
       child: child,
     );
