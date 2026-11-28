@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
+import '../../quran/reader_screen.dart';
 import '../theme.dart';
 import 'session_stub.dart' if (dart.library.io) 'session_io.dart';
 export 'session_stub.dart'
@@ -89,6 +90,15 @@ class _NativeDemoGateState extends State<NativeDemoGate> {
                         FilledButton(
                           onPressed: busy ? null : enter,
                           child: Text(l.continueAction),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => Navigator.of(c).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const ReaderScreen(),
+                            ),
+                          ),
+                          icon: const Icon(Icons.menu_book_outlined),
+                          label: Text(l.readOnly),
                         ),
                       ],
                     ),
