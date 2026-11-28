@@ -1,8 +1,49 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'invitation_expired.dart';
+export 'invitation_expired.dart';
 
 bool get nativeInvitationSupported => true;
 _InviteTransport? _transport;
+
+const _invitationKey = 'madrasa-demo-invitation-v1';
+
+Future<Duration?> restoreInvitation(Uri origin) async {
+  if (origin.scheme != 'https' || origin.userInfo.isNotEmpty) return null;
+  try {
+    final preferences = SharedPreferencesAsync();
+    final saved = await preferences.getString(_invitationKey);
+    if (saved == null) return null;
+    final entry = jsonDecode(saved);
+    if (entry is Map && entry['origin'] == origin.origin) {
+      final value = entry['cookie'];
+      final until = entry['expires'];
+      if (value is String &&
+          until is int &&
+          RegExp(r'^[0-9]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$').hasMatch(value)) {
+        final expires = DateTime.fromMillisecondsSinceEpoch(until);
+        final ttl = expires.difference(DateTime.now());
+        if (ttl > Duration.zero) {
+          _activateInvitation(origin, value, expires);
+          return ttl;
+        }
+      }
+    }
+    await preferences.remove(_invitationKey);
+  } catch (_) {
+    // An unreadable or unsupported preferences store falls back to code entry.
+  }
+  return null;
+}
+
+void _activateInvitation(Uri origin, String value, DateTime expires) {
+  final gate = _transport ??= _InviteTransport();
+  gate.origin = origin;
+  gate.value = value;
+  gate.expires = expires;
+  HttpOverrides.global = gate;
+}
 
 Future<Duration> redeemInvitation(Uri origin, String code) async {
   if (origin.scheme != 'https') throw StateError('HTTPS required');
@@ -30,11 +71,20 @@ Future<Duration> redeemInvitation(Uri origin, String code) async {
     );
     final ttl = Duration(seconds: cookie.maxAge ?? 28800);
     if (ttl <= Duration.zero) throw StateError('Expired invitation');
-    final gate = _transport ??= _InviteTransport();
-    gate.origin = origin;
-    gate.value = cookie.value;
-    gate.expires = DateTime.now().add(ttl);
-    HttpOverrides.global = gate;
+    final expires = DateTime.now().add(ttl);
+    _activateInvitation(origin, cookie.value, expires);
+    try {
+      await SharedPreferencesAsync().setString(
+        _invitationKey,
+        jsonEncode({
+          'origin': origin.origin,
+          'cookie': cookie.value,
+          'expires': expires.millisecondsSinceEpoch,
+        }),
+      );
+    } catch (_) {
+      // The current invitation is usable even if it cannot be saved locally.
+    }
     return ttl;
   } finally {
     client.close(force: true);
@@ -50,7 +100,7 @@ Future<String> redeemDemoRole(Uri origin, String role) async {
       origin.userInfo.isNotEmpty ||
       origin.origin != gate.origin.origin ||
       !DateTime.now().isBefore(gate.expires)) {
-    throw StateError('Invitation required');
+    throw const DemoInvitationExpired();
   }
 
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 12);
@@ -65,6 +115,14 @@ Future<String> redeemDemoRole(Uri origin, String role) async {
     );
     request.add(utf8.encode(Uri(queryParameters: {'demo_role': role}).query));
     final response = await request.close().timeout(const Duration(seconds: 15));
+    if (response.statusCode == HttpStatus.unauthorized) {
+      gate.expires = DateTime.now();
+      try {
+        await SharedPreferencesAsync().remove(_invitationKey);
+      } finally {
+        throw const DemoInvitationExpired();
+      }
+    }
     if (response.statusCode != HttpStatus.ok) {
       throw StateError('Demo sign-in declined');
     }
