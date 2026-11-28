@@ -6,6 +6,9 @@
 	<key>com.apple.security.device.audio-input</key><true/>
 	<key>com.apple.security.network.client</key>
 	<true/>
+	<!-- WebRTC needs to receive UDP as well as send it. -->
+	<key>com.apple.security.network.server</key>
+	<true/>
 	<key>com.apple.security.app-sandbox</key>
 	<true/>
 </dict>
