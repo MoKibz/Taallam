@@ -618,6 +618,7 @@ class _ProfileState extends State<ProfileScreen> {
               showPagePicker: true,
               page: page > 0 ? page : 1,
               wordId: word,
+              rangeEnd: endWord,
               initialVerse: word?.split(':').take(2).join(':'),
               layout: layout,
               onLayoutChanged:

@@ -1,3 +1,4 @@
+import '../../quran/reader_marker_colors.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -138,6 +139,7 @@ class _NativeDemoGateState extends State<NativeDemoGate> {
           darkTheme: madrasaTheme(Brightness.dark),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
+          builder: (_, child) => ReaderMarkerColors(child: child!),
           home: Builder(
             builder: (c) {
               final l = AppLocalizations.of(c)!;

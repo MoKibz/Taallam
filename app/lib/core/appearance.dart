@@ -1,3 +1,5 @@
+import '../quran/reader_marker_colors.dart';
+import '../l10n/reader_display_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_localizations.dart';
@@ -11,6 +13,7 @@ Future<void> loadAppearance() async {
   try {
     final store = await SharedPreferences.getInstance();
     beigeAppearance.value = store.getBool(_key) ?? true;
+    await ReaderMarkerColors.load();
   } on Exception {
     // The default palette is available when the device store is unavailable.
   }
@@ -35,6 +38,11 @@ Future<void> chooseAppearance(BuildContext context) async {
                   : null,
               onTap: () => Navigator.pop(sheet, beige),
             ),
+          ListTile(
+            leading: const Icon(Icons.brush_outlined),
+            title: Text(ReaderDisplayStrings.of(sheet).markers),
+            onTap: () => chooseReaderMarkers(sheet),
+          ),
         ],
       ),
     ),
