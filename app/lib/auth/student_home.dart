@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/avatars.dart';
+import 'family_feature_card.dart';
 import '../core/reading_timer.dart';
 import '../core/shell/empty_state.dart';
 import '../core/theme.dart';
@@ -209,45 +210,41 @@ class StudentTaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final passage = task == null ? null : taskPassage(l, task!);
-    return Card(
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: context.colors.line),
-        borderRadius: BorderRadius.circular(MadrasaRadius.sheet),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(MadrasaSpace.xl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              passage?.$1 ?? l.noTask,
-              style: Theme.of(context).textTheme.headlineMedium,
+    final colors = context.colors;
+    return FamilyFeatureCard(
+      icon: LucideIcons.bookOpen,
+      label: l.today,
+      title: passage?.$1 ?? l.noTask,
+      detail: passage?.$2,
+      actions: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              shape: const StadiumBorder(),
+              minimumSize: const Size(100, 48),
+              backgroundColor: colors.accent,
+              foregroundColor: colors.onAccent,
             ),
-            if (passage != null)
-              Text(passage.$2, style: TextStyle(color: context.colors.ink2)),
-            const SizedBox(height: MadrasaSpace.lg),
-            FilledButton(
+            onPressed: onRead,
+            icon: const Icon(LucideIcons.bookOpen, size: 17),
+            label: Text(l.homeRead),
+          ),
+          if (task != null)
+            FilledButton.tonalIcon(
               style: FilledButton.styleFrom(
-                minimumSize: const Size(MadrasaSpace.tap, 54),
+                backgroundColor: colors.surface.withValues(alpha: .8),
+                shape: const StadiumBorder(),
+                minimumSize: const Size(80, 48),
+                foregroundColor: colors.ink,
+                side: BorderSide(color: colors.accent.withValues(alpha: .35)),
               ),
-              onPressed: onRead,
-              child: Text(l.homeRead),
+              onPressed: completed ? null : onDone,
+              icon: const Icon(LucideIcons.check, size: 17),
+              label: Text(completed ? l.homeReadAlready : l.done),
             ),
-            if (task != null) ...[
-              const SizedBox(height: MadrasaSpace.sm),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: context.colors.surface2,
-                  foregroundColor: context.colors.ink,
-                ),
-                onPressed: completed ? null : onDone,
-                icon: const Icon(LucideIcons.check),
-                label: Text(completed ? l.homeReadAlready : l.done),
-              ),
-            ],
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -279,7 +276,7 @@ class PracticeWords extends StatelessWidget {
             l.homeGoOver,
             style: Theme.of(
               context,
-            ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: MadrasaSpace.sm),
           LayoutBuilder(
@@ -306,6 +303,11 @@ class PracticeWords extends StatelessWidget {
                             height: 72,
                             child: Card(
                               margin: EdgeInsets.zero,
+                              color: context.colors.surface,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(23),
+                                side: BorderSide(color: context.colors.line),
+                              ),
                               clipBehavior: Clip.antiAlias,
                               child: Semantics(
                                 label: word == null
@@ -350,9 +352,11 @@ class IdleLesson extends ConsumerWidget {
     super.key,
     required this.studentId,
     this.teachers = const [],
+    this.featured = false,
   });
   final String studentId;
   final List<String> teachers;
+  final bool featured;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context)!;
@@ -362,6 +366,19 @@ class IdleLesson extends ConsumerWidget {
       AsyncData() => l.homeNoLessonTime,
       _ => null,
     };
+    if (featured) {
+      if (next.hasError) return Text(l.unavailable);
+      if (when == null) return const LinearProgressIndicator();
+      return FamilyFeatureCard(
+        icon: LucideIcons.calendarClock,
+        label: l.homeNextLesson,
+        title: when,
+        detail: next is AsyncData && next.value == null
+            ? l.shellNoLessonHint
+            : null,
+        warm: true,
+      );
+    }
     if (next case AsyncData(value: null)) {
       return EmptyState(
         icon: LucideIcons.calendarClock,

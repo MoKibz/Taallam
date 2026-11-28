@@ -50,31 +50,51 @@ class _ParentHomeState extends State<ParentHome> {
     final l = AppLocalizations.of(context)!;
     final label = Theme.of(
       context,
-    ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500);
+    ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         IncomingLessonBanner(
           studentId: widget.student.id,
           role: UserRole.parent,
-          idle: IdleLesson(studentId: widget.student.id),
+          idle: IdleLesson(studentId: widget.student.id, featured: true),
         ),
         const SizedBox(height: MadrasaSpace.xl),
-        Text(l.homeLastSix, style: label),
-        const SizedBox(height: MadrasaSpace.md),
-        StreamBuilder<List<LessonSession>>(
-          stream: sessions,
-          builder: (context, snap) {
-            if (snap.hasError) return Text(l.unavailable);
-            if (!snap.hasData) return const LinearProgressIndicator();
-            return LessonDays(lessons: snap.requireData);
-          },
+        Card(
+          margin: EdgeInsets.zero,
+          color: context.colors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(color: context.colors.line),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.homeLastSix, style: label),
+                const SizedBox(height: MadrasaSpace.lg),
+                StreamBuilder<List<LessonSession>>(
+                  stream: sessions,
+                  builder: (context, snap) {
+                    if (snap.hasError) return Text(l.unavailable);
+                    if (!snap.hasData) return const LinearProgressIndicator();
+                    return LessonDays(lessons: snap.requireData);
+                  },
+                ),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: MadrasaSpace.xl),
         Text(l.familyLatest, style: label),
         const SizedBox(height: MadrasaSpace.sm),
         Card(
           margin: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(color: context.colors.line),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(MadrasaSpace.lg),
             child: StreamBuilder<ParentMessage?>(
@@ -154,7 +174,7 @@ class LessonDays extends StatelessWidget {
                                     ? context.colors.secondSoft
                                     : context.colors.accentSoft,
                                 borderRadius: BorderRadius.circular(
-                                  MadrasaRadius.button,
+                                  inPerson ? 14 : 22,
                                 ),
                               ),
                               child: Icon(
