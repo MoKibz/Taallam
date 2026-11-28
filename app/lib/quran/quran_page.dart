@@ -10,6 +10,7 @@ import '../core/theme.dart';
 import '../l10n/meaning_strings.dart';
 import '../l10n/word_letter_strings.dart';
 import 'word_letters.dart';
+import 'word_overlay.dart';
 import 'printed_art.dart';
 import 'foundation_page.dart';
 import '../l10n/app_localizations.dart';
@@ -19,7 +20,7 @@ import 'references.dart';
 export '../models/models.dart' show MushafLayout;
 export 'quran_data.dart' show QuranData, QuranSurah, QuranWord, PrintedPage;
 
-enum WordHighlight { start, end, mistake, repeated }
+export 'word_overlay.dart' show WordHighlight, QuranWordOverlay;
 
 class QuranPage extends StatefulWidget {
   const QuranPage({
@@ -27,6 +28,9 @@ class QuranPage extends StatefulWidget {
     required this.page,
     required this.layout,
     this.highlights = const {},
+    this.rangeStart,
+    this.rangeEnd,
+    this.markCounts = const {},
     this.hidden = false,
     this.onWordTap,
     this.onWordLongPress,
@@ -43,6 +47,8 @@ class QuranPage extends StatefulWidget {
   final int page;
   final MushafLayout layout;
   final Map<String, WordHighlight> highlights;
+  final String? rangeStart, rangeEnd;
+  final Map<String, int> markCounts;
   final bool hidden;
   final ValueChanged<String>? onWordTap, onWordLongPress;
   final ValueChanged<List<String>>? onMarkSelection;
@@ -122,6 +128,44 @@ class _QuranPageState extends State<QuranPage> {
     _scroll?.removeListener(_dismissMeaning);
     _transform.dispose();
     super.dispose();
+  }
+
+  // Mouse wheels pan the currently magnified paper. InteractiveViewer handles
+  // native trackpad scrolling and pinch gestures itself.
+  void _wheel(PointerSignalEvent event, Size viewport, Size content) {
+    _dismissMeaning();
+    if (widget.readerArtWidth != null ||
+        event is! PointerScrollEvent ||
+        event.kind != PointerDeviceKind.mouse) {
+      return;
+    }
+    final matrix = _transform.value;
+    final scale = matrix.getMaxScaleOnAxis();
+    final origin = matrix.getTranslation();
+    final keys = HardwareKeyboard.instance;
+    var nextScale = scale;
+    var x = origin.x - event.scrollDelta.dx;
+    var y = origin.y - event.scrollDelta.dy;
+    if (keys.isControlPressed || keys.isMetaPressed) {
+      nextScale = (scale * math.exp(-event.scrollDelta.dy / 240)).clamp(
+        1.0,
+        5.0,
+      );
+      final at = event.localPosition;
+      x = at.dx - (at.dx - origin.x) * nextScale / scale;
+      y = at.dy - (at.dy - origin.y) * nextScale / scale;
+    }
+    _transform.value = Matrix4.identity()
+      ..translateByDouble(
+        x.clamp(math.min(0.0, viewport.width - content.width * nextScale), 0.0),
+        y.clamp(
+          math.min(0.0, viewport.height - content.height * nextScale),
+          0.0,
+        ),
+        0,
+        1,
+      )
+      ..scaleByDouble(nextScale, nextScale, 1, 1);
   }
 
   void _select(
@@ -302,7 +346,9 @@ class _QuranPageState extends State<QuranPage> {
                     ),
                   ),
                 for (final word in page.words)
-                  if (widget.highlights.containsKey(word.id) ||
+                  if (word.id == widget.rangeStart ||
+                      word.id == widget.rangeEnd ||
+                      widget.highlights.containsKey(word.id) ||
                       widget.highlightedVerse == word.verse)
                     Positioned.fromRect(
                       rect: scaled(word.box).inflate(1),
@@ -314,11 +360,12 @@ class _QuranPageState extends State<QuranPage> {
                           curve: MadrasaMotion.enterCurve,
                           builder: (context, value, child) =>
                               Opacity(opacity: value, child: child),
-                          child: DecoratedBox(
-                            decoration: quranHighlightDecoration(
-                              context,
-                              widget.highlights[word.id],
-                            ),
+                          child: QuranWordOverlay(
+                            style: widget.highlights[word.id],
+                            start: word.id == widget.rangeStart,
+                            end: word.id == widget.rangeEnd,
+                            selected: widget.highlightedVerse == word.verse,
+                            count: widget.markCounts[word.id] ?? 0,
                           ),
                         ),
                       ),
@@ -371,7 +418,11 @@ class _QuranPageState extends State<QuranPage> {
               ],
             );
             return Listener(
-              onPointerSignal: (_) => _dismissMeaning(),
+              onPointerSignal: (e) => _wheel(
+                e,
+                Size(width, height),
+                Size(width, math.max(height, artHeight)),
+              ),
               onPointerCancel: (_) {
                 if (_dragging) _dismissMeaning();
               },
@@ -393,6 +444,7 @@ class _QuranPageState extends State<QuranPage> {
                       Positioned.fill(
                         child: InteractiveViewer(
                           transformationController: _transform,
+                          scaleFactor: double.infinity,
                           minScale: 1,
                           maxScale: 5,
                           constrained: false,
@@ -756,37 +808,6 @@ class _QuranWordMeaningState extends State<QuranWordMeaning> {
       ),
     );
   }
-}
-
-BoxDecoration quranHighlightDecoration(
-  BuildContext context,
-  WordHighlight? style,
-) {
-  final c = context.colors;
-  // Range edges are thin bars, so only mistakes are boxed. The printed page
-  // is always right-to-left: the range starts on the right edge of its first
-  // word and ends on the left edge of its last word.
-  if (style == WordHighlight.start) {
-    return BoxDecoration(
-      border: Border(right: BorderSide(color: c.accent, width: 2.5)),
-    );
-  }
-  if (style == WordHighlight.end) {
-    return BoxDecoration(
-      border: Border(left: BorderSide(color: c.second, width: 2.5)),
-    );
-  }
-  final isMark =
-      style == WordHighlight.mistake || style == WordHighlight.repeated;
-  final color = isMark ? c.mark : c.accent;
-  return BoxDecoration(
-    color: isMark ? null : color.withValues(alpha: .08),
-    border: Border.all(
-      color: color,
-      width: style == WordHighlight.repeated ? 3 : 1.8,
-    ),
-    borderRadius: BorderRadius.circular(MadrasaRadius.small),
-  );
 }
 
 /// Accents and flourishes can overlap a neighbouring word. Divide each printed
