@@ -64,6 +64,10 @@ void main() {
       await tester.tap(translate);
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text(QuranData.translationForVerse('1:1')), findsOneWidget);
+      expect(find.text('Verse 1:1'), findsOneWidget);
+      await tester.tap(find.text('Word by word'));
+      await tester.pumpAndSettle();
       expect(
         find.textContaining('unavailable in this edition'),
         findsOneWidget,
