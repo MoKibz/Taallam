@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import '../core/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import 'update_templates.dart';
@@ -80,17 +81,32 @@ class _SentUpdateState extends State<SentUpdate> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (stamp != null)
-          Text(MaterialLocalizations.of(context).formatMediumDate(stamp)),
+          Text(
+            MaterialLocalizations.of(context).formatMediumDate(stamp),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         if (message.bodySimple?.trim().isNotEmpty == true)
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l.familySimple),
-            value: simple,
-            onChanged: (v) => setState(() {
-              stop();
-              simple = v;
-              unavailable = false;
-            }),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: MadrasaSpace.sm),
+              child: SegmentedButton<bool>(
+                showSelectedIcon: false,
+                style: SegmentedButton.styleFrom(
+                  minimumSize: const Size(64, MadrasaSpace.tap),
+                ),
+                segments: [
+                  ButtonSegment(value: false, label: Text(l.homeFull)),
+                  ButtonSegment(value: true, label: Text(l.homeSimple)),
+                ],
+                selected: {simple},
+                onSelectionChanged: (v) => setState(() {
+                  stop();
+                  simple = v.single;
+                  unavailable = false;
+                }),
+              ),
+            ),
           ),
         Directionality(
           textDirection: messageDirection(message.language),
@@ -105,7 +121,7 @@ class _SentUpdateState extends State<SentUpdate> {
             icon: Icon(
               speaking ? Icons.stop_circle_outlined : Icons.volume_up_outlined,
             ),
-            label: Text(speaking ? l.familyStop : l.familyVoice),
+            label: Text(speaking ? l.familyStop : l.homeListen),
           ),
         ),
         if (unavailable) Text(l.familyVoiceUnavailable),
@@ -143,12 +159,21 @@ class _SimpleBody extends StatelessWidget {
       children: [
         for (final line in text.split('\n'))
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(bottom: MadrasaSpace.sm),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (icon(line) case final IconData symbol) ...[
-                  Icon(symbol),
+                  Container(
+                    width: 48,
+                    height: 48,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: context.colors.accentSoft,
+                      borderRadius: BorderRadius.circular(MadrasaRadius.button),
+                    ),
+                    child: Icon(symbol, color: context.colors.accent),
+                  ),
                   const SizedBox(width: 8),
                 ],
                 Expanded(

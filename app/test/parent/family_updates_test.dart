@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:madrasa_platform/l10n/app_localizations.dart';
 import 'package:madrasa_platform/models/models.dart';
 import 'package:madrasa_platform/parent/review_update.dart';
+import 'package:madrasa_platform/parent/parent_home.dart';
 import 'package:madrasa_platform/parent/sent_update.dart';
 import 'package:madrasa_platform/parent/update_templates.dart';
 import 'package:madrasa_platform/quran/quran_data.dart';
@@ -110,7 +111,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('The family prefers Urdu'), findsOneWidget);
       final approve = find.ancestor(
-        of: find.text('Approve and send'),
+        of: find.text('Approve'),
         matching: find.byType(FilledButton),
       );
       FilledButton button() => tester.widget<FilledButton>(approve);
@@ -166,14 +167,14 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text(body), findsOneWidget);
-      await tester.tap(find.byType(SwitchListTile));
+      await tester.tap(find.text('Simple'));
       await tester.pumpAndSettle();
       expect(find.text(simple), findsOneWidget);
       expect(
         Directionality.of(tester.element(find.text(simple))),
         TextDirection.rtl,
       );
-      await tester.tap(find.text('Read aloud'));
+      await tester.tap(find.text('Listen'));
       await tester.pumpAndSettle();
       expect(
         calls.where((c) => c.method == 'setLanguage').single.arguments,
@@ -183,6 +184,45 @@ void main() {
     },
   );
 
+  testWidgets(
+    'last six lessons show their session modes, dates and attendance in a phone row',
+    (tester) async {
+      final sessions = [
+        for (var i = 0; i < 6; i++)
+          LessonSession.fromJson({
+            'id': 'lesson-$i',
+            'student_id': 'child',
+            'teacher_id': 'teacher',
+            'org_id': 'org',
+            'mode': i.isEven ? 'in_person' : 'online',
+            'track': 'reading',
+            'current_page': 1,
+            'text_hidden': false,
+            'attendance': i.isEven ? 'present' : 'late',
+            'created_at': '2026-11-21T12:00:00Z',
+            'started_at': DateTime.utc(2026, 11, 21 + i).toIso8601String(),
+          }),
+      ];
+      await tester.pumpWidget(
+        app(
+          Scaffold(
+            body: SizedBox(width: 312, child: LessonDays(lessons: sessions)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.mosque_outlined), findsNWidgets(3));
+      expect(find.byIcon(Icons.phone_outlined), findsNWidgets(3));
+      final days = tester
+          .widgetList<Tooltip>(find.byType(Tooltip))
+          .map((t) => t.message!)
+          .toList();
+      expect(days.first, contains('In person'));
+      expect(days.last, contains('Late'));
+      final y = tester.getCenter(find.byIcon(Icons.mosque_outlined).first).dy;
+      expect(tester.getCenter(find.byIcon(Icons.phone_outlined).last).dy, y);
+    },
+  );
   testWidgets('the parent widget never displays an unsent message', (
     tester,
   ) async {
@@ -201,7 +241,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Private draft'), findsNothing);
-      expect(find.text('Read aloud'), findsNothing);
+      expect(find.text('Listen'), findsNothing);
     }
   });
 }

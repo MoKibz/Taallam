@@ -15,6 +15,7 @@ import '../register/register_screen.dart';
 import '../register/needs_help_section.dart';
 import 'onboarding.dart';
 import 'parent_lock.dart';
+import 'family_home.dart';
 import 'directory_screen.dart';
 
 final _homeProvider = FutureProvider.autoDispose
@@ -87,6 +88,9 @@ class _HomeState extends ConsumerState<RoleHome> {
         final familyRole =
             profile.role == UserRole.parent || profile.role == UserRole.student;
         final allowed = familyRole == widget.family;
+        if (allowed && familyRole) {
+          return FamilyHome(profile: profile, pupils: pupils, onRefresh: refresh);
+        }
         final current =
             pupils.where((p) => p.id == selection).firstOrNull ??
             pupils.firstOrNull;

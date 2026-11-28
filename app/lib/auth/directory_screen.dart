@@ -114,7 +114,10 @@ class _DirectoryState extends State<DirectoryScreen> {
           ).showSnackBar(SnackBar(content: Text(l.requestedPlace)));
         }
       }
-      if (mounted) setState(() => rows = load());
+      if (mounted)
+        setState(() {
+          rows = load();
+        });
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -135,7 +138,9 @@ class _DirectoryState extends State<DirectoryScreen> {
           if (s.hasError) {
             return Center(
               child: TextButton(
-                onPressed: () => setState(() => rows = load()),
+                onPressed: () => setState(() {
+                  rows = load();
+                }),
                 child: Text(l.retry),
               ),
             );
