@@ -307,24 +307,30 @@ class _LessonScreenState extends State<LessonScreen> {
         .eq('status', 'set')
         .order('created_at');
     if (!mounted) return;
-    final ended = await showMadrasaSheet<bool>(
+    final ended = await showDialog<bool>(
       context: context,
-      isScrollControlled: true,
-      dismissOnOutsideOrDrag: false,
-      showDragHandle: false,
-      builder: (_) => WrapUpSheet(
-        onSubmit: channel.end,
-        tasks: rows
-            .map(StudentTask.fromJson)
-            .where(
-              (task) => s.track == LessonTrack.hifz
-                  ? task.kind != TaskKind.reading
-                  : task.kind == TaskKind.reading,
-            )
-            .toList(),
-        first: channel.page.from,
-        last: channel.page.to,
-        hifz: s.track == LessonTrack.hifz,
+      barrierDismissible: false,
+      builder: (_) => Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: WrapUpSheet(
+            page: channel.page.page,
+            layout: s.mushafLayout,
+            onSubmit: channel.end,
+            tasks: rows
+                .map(StudentTask.fromJson)
+                .where(
+                  (task) => s.track == LessonTrack.hifz
+                      ? task.kind != TaskKind.reading
+                      : task.kind == TaskKind.reading,
+                )
+                .toList(),
+            first: channel.page.from,
+            last: channel.page.to,
+            hifz: s.track == LessonTrack.hifz,
+          ),
+        ),
       ),
     );
     if (ended == true && mounted && !exiting) {

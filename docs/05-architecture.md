@@ -176,3 +176,5 @@ A draft response contains `status: draft`, `draft_id`, `version`, `student_name`
 The [marketplace backend contract](marketplace.md) defines the pupil-scoped listing, join and leave calls. Clients should use those calls for discovery and enrolment. Support confirmation runs on a trusted server.
 
 Lesson annotation broadcasts keep the existing per-word add/remove event names so older clients can follow a lesson. Current add payloads also include `annotation_id` and `annotation_word_index`. The database commits the full set before the teacher broadcasts. After reconnect the client reconstructs each annotation from the stored rows, including multiple annotations on one word.
+
+Updated wrap-up clients include `homework_instruction` (text or null) in the authenticated end-session request. The edge function calls `end_lesson_with_homework`, which locks the lesson, runs existing grading and closure, and stores the instruction and private teaching note in one transaction. Retrying a completed lesson leaves its original entries intact. Clients omitting the field retain the legacy RPC. Only the pupil can call `complete_lesson_homework(p_session)`.

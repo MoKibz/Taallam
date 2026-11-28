@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:madrasa_platform/l10n/app_localizations.dart';
 import 'package:madrasa_platform/lesson/wrap_up_sheet.dart';
 import 'package:madrasa_platform/models/models.dart';
-import 'package:madrasa_platform/quran/quran_data.dart';
+import 'package:madrasa_platform/quran/quran_page.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -61,16 +61,20 @@ void main() {
         await tester.tap(chip);
         await tester.pumpAndSettle();
       }
-      final fields = find.byType(TextFormField);
-      expect(fields, findsNWidgets(6));
-      for (final (index, value) in [
-        (2, '113:1:1'),
-        (3, '113:3:4'),
-        (4, '1:1:1'),
-        (5, '1:3:2'),
+      for (final (kind, first, last) in [
+        ('sabqi', '113:1:1', '113:3:4'),
+        ('manzil', '1:1:1', '1:3:2'),
       ]) {
-        await tester.ensureVisible(fields.at(index));
-        await tester.enterText(fields.at(index), value);
+        final choose = find.byKey(ValueKey('pick-$kind'));
+        await tester.ensureVisible(choose);
+        await tester.tap(choose);
+        await tester.pumpAndSettle();
+        tester.widget<QuranPage>(find.byType(QuranPage)).onWordTap!(first);
+        await tester.pump();
+        tester.widget<QuranPage>(find.byType(QuranPage)).onWordTap!(last);
+        await tester.pump();
+        await tester.tap(find.text('Use this passage'));
+        await tester.pumpAndSettle();
       }
       final finish = find.byKey(const ValueKey('wrap-end-for-everyone'));
       await tester.ensureVisible(finish);
@@ -108,7 +112,18 @@ void main() {
                     showDragHandle: false,
                     dismissOnOutsideOrDrag: false,
                     builder: (_) => WrapUpSheet(
-                      tasks: const [],
+                      tasks: [
+                        StudentTask.fromJson({
+                          'id': 'open-task',
+                          'student_id': 'pupil',
+                          'kind': 'reading',
+                          'from_word': '1:1:1',
+                          'to_word': '1:1:2',
+                          'status': 'set',
+                          'set_by': 'teacher',
+                          'created_at': '2026-11-27',
+                        }),
+                      ],
                       first: null,
                       last: null,
                       hifz: false,
@@ -140,7 +155,14 @@ void main() {
       expect(results, [null]);
       expect(attempts, isEmpty);
       await tap(find.text('Finish'));
-      await t.enterText(find.byType(TextField), 'Fictional lesson note');
+      await t.enterText(
+        find.byKey(const ValueKey('wrap-private-note')),
+        'Fictional lesson note',
+      );
+      await t.enterText(
+        find.byKey(const ValueKey('wrap-homework')),
+        'Practise together',
+      );
       final button = find.byKey(const ValueKey('wrap-end-for-everyone'));
       expect(find.text('End lesson for everyone'), findsOneWidget);
       await tap(button);
@@ -148,18 +170,16 @@ void main() {
         find.textContaining('Your entries are still here'),
         findsOneWidget,
       );
-      expect(
-        t.widget<TextField>(find.byType(TextField)).controller?.text ??
-            t.widget<EditableText>(find.byType(EditableText)).controller.text,
-        'Fictional lesson note',
-      );
+      expect(find.text('Fictional lesson note'), findsOneWidget);
       final submit = t.widget<FilledButton>(button).onPressed!;
       submit();
       submit();
       await t.pumpAndSettle();
       expect(attempts.length, 2);
       expect(attempts[0], attempts[1]);
+      expect(attempts.last['grades'], isEmpty);
       expect(attempts.last['note'], 'Fictional lesson note');
+      expect(attempts.last['homework_instruction'], 'Practise together');
       expect(t.widget<FilledButton>(button).onPressed, isNull);
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();

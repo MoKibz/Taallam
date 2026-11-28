@@ -12,6 +12,7 @@ import '../data/schedule.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../quran/recap.dart';
+import '../lesson/pupil_lesson_homework.dart';
 import '../l10n/recap_strings.dart';
 import '../quran/quran_page.dart';
 import '../quran/reader_screen.dart';
@@ -135,6 +136,7 @@ class _StudentHomeState extends State<StudentHome> {
             },
           ),
         ),
+        PupilLessonHomework(studentId: widget.student.id),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: Card(

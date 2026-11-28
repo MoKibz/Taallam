@@ -1,5 +1,6 @@
 import '../core/side_notice.dart';
 import '../l10n/teacher_tools_strings.dart';
+import '../l10n/wrap_strings.dart';
 import '../core/reading_timer.dart';
 import '../core/avatars.dart';
 import '../core/profile_card.dart';
@@ -467,6 +468,11 @@ class _ProfileState extends State<ProfileScreen> {
               ].join(' · '),
             ),
             children: [
+              if (lesson.homeworkInstruction != null)
+                ListTile(
+                  title: Text(WrapStrings.of(context).instruction),
+                  subtitle: Text(lesson.homeworkInstruction!),
+                ),
               if (widget.role == UserRole.teacher)
                 AttendanceSelector(
                   key: ValueKey('history-attendance-${lesson.id}'),

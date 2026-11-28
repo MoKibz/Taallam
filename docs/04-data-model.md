@@ -252,3 +252,7 @@ A pupil or consenting guardian can save the pupil’s preferred edition using `s
 ### Lesson annotation groups
 
 Each mark still belongs to a pupil, lesson and canonical word. A multi-word annotation shares one UUID in `marks.annotation_id` and numbers its rows from zero with `annotation_word_index`. Later annotations may cover the same words. Rows from older clients have a null group and display as individual corrections. `created_at` orders newly saved actions. Each group insert and each group undo is one database statement subject to the existing lesson access policies.
+
+### Homework instructions and private wrap-up notes
+
+A finished lesson can store a pupil-facing `sessions.homework_instruction` of up to 2,000 characters independently of any word-range task. `homework_completed_at` records the pupil’s acknowledgement. Home shows the latest instruction until the pupil completes it or a later instruction replaces it. Earlier instructions stay in lesson history. Wrap-up notes use `notes.teacher_only` and are visible solely to the author while assigned to the pupil. Existing shared notes keep their original access.

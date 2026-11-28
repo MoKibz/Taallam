@@ -14,8 +14,10 @@ Deno.serve(async (request: Request) => {
   if (!input || typeof input.session_id !== "string") {
     return Response.json({ error: "Missing lesson" }, { status: 400 });
   }
+  const wrapWithInstruction = Object.hasOwn(input, "homework_instruction");
+  const procedure = wrapWithInstruction ? "end_lesson_with_homework" : "end_lesson";
   const result = await fetch(
-    Deno.env.get("SUPABASE_URL") + "/rest/v1/rpc/end_lesson",
+    Deno.env.get("SUPABASE_URL") + "/rest/v1/rpc/" + procedure,
     {
       method: "POST",
       headers: {
@@ -28,6 +30,7 @@ Deno.serve(async (request: Request) => {
         p_grades: input.grades ?? [],
         p_next_tasks: input.next_tasks ?? [],
         p_note: input.note ?? null,
+        ...(wrapWithInstruction ? { p_instruction: input.homework_instruction } : {}),
       }),
     },
   );
