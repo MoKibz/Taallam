@@ -11,8 +11,8 @@ import { ArrowRightIcon } from './icons/arrow-right';
 
 type IconHandle = { startAnimation: () => void; stopAnimation: () => void };
 
-const HEROES = ['indigo', 'paper', 'beige', 'night'] as const;
-type HeroTone = (typeof HEROES)[number];
+const ACCENTS = ['red', 'blue'] as const;
+type Accent = (typeof ACCENTS)[number];
 
 function useMediaQuery(q: string) {
   const [on, setOn] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
@@ -63,9 +63,9 @@ function Nav() {
   );
 }
 
-function Hero({ scene, tone }: { scene: Scene; tone: HeroTone }) {
+function Hero({ scene }: { scene: Scene }) {
   return (
-    <section className="hero band" data-hero={tone} aria-labelledby="hero-title">
+    <section className="hero band" aria-labelledby="hero-title">
       <Ascii scene={scene} />
       <div className="hero-copy">
         <p className="pill">Built at the Mosque &amp; Madrassah Hackathon 2026</p>
@@ -110,9 +110,9 @@ function Safety() {
   );
 }
 
-function Pilot({ scene, tone }: { scene: Scene; tone: HeroTone }) {
+function Pilot({ scene }: { scene: Scene }) {
   return (
-    <section className="pilot band" id="pilot" data-hero={tone} aria-labelledby="pilot-title">
+    <section className="pilot band" id="pilot" aria-labelledby="pilot-title">
       <Ascii scene={scene} />
       <div className="pilot-copy">
         <h2 id="pilot-title">Try it with ten pupils for four weeks.</h2>
@@ -156,18 +156,18 @@ function Footer() {
   );
 }
 
-/** Review only: compare the background scenes and hero colours. Remove once one is chosen. */
-function Switcher({ scene, tone, set }: { scene: Scene; tone: HeroTone; set: (s: Scene, t: HeroTone) => void }) {
+/** Review only: compare the background scenes and the accent colour. Remove once one is chosen. */
+function Switcher({ scene, accent, set }: { scene: Scene; accent: Accent; set: (s: Scene, a: Accent) => void }) {
   return (
     <aside className="switcher" aria-label="Prototype options">
       <div role="group" aria-label="Background">
         {SCENES.map((s) => (
-          <button key={s} type="button" aria-pressed={s === scene} onClick={() => set(s, tone)}>{s}</button>
+          <button key={s} type="button" aria-pressed={s === scene} onClick={() => set(s, accent)}>{s}</button>
         ))}
       </div>
-      <div role="group" aria-label="Hero colour">
-        {HEROES.map((t) => (
-          <button key={t} type="button" aria-pressed={t === tone} onClick={() => set(scene, t)}>{t}</button>
+      <div role="group" aria-label="Accent colour">
+        {ACCENTS.map((a) => (
+          <button key={a} type="button" aria-pressed={a === accent} onClick={() => set(scene, a)}>{a}</button>
         ))}
       </div>
     </aside>
@@ -177,18 +177,24 @@ function Switcher({ scene, tone, set }: { scene: Scene; tone: HeroTone; set: (s:
 export function App() {
   const reduced = usePrefersReducedMotion();
   const wide = useMediaQuery('(min-width: 1000px)');
-  const [{ scene, tone }, setLook] = useState(() => {
+  const [{ scene, accent }, setLook] = useState(() => {
     const q = new URLSearchParams(location.search);
-    const s = q.get('bg') as Scene, t = q.get('hero') as HeroTone;
-    return { scene: SCENES.includes(s) ? s : 'mosque', tone: HEROES.includes(t) ? t : 'indigo' } as { scene: Scene; tone: HeroTone };
+    const s = q.get('bg') as Scene, a = q.get('accent') as Accent;
+    const look = { scene: SCENES.includes(s) ? s : 'stars', accent: ACCENTS.includes(a) ? a : 'red' } as { scene: Scene; accent: Accent };
+    document.documentElement.dataset.accent = look.accent; // before first paint, so nothing fades from the old colour
+    return look;
   });
-  const set = (s: Scene, t: HeroTone) => {
-    setLook({ scene: s, tone: t });
+  const set = (s: Scene, a: Accent) => {
+    setLook({ scene: s, accent: a });
     const q = new URLSearchParams(location.search);
+    q.delete('hero');
     q.set('bg', s);
-    q.set('hero', t);
+    q.set('accent', a);
     history.replaceState(null, '', `?${q}${location.hash}`);
   };
+  useEffect(() => {
+    document.documentElement.dataset.accent = accent;
+  }, [accent]);
 
   // A link to a section (#safety) should land there even though the page renders after load.
   useEffect(() => {
@@ -201,14 +207,14 @@ export function App() {
       <a className="skip" href="#content">Skip to content</a>
       <Nav />
       <main id="content" tabIndex={-1}>
-        <Hero scene={scene} tone={tone} />
+        <Hero scene={scene} />
         <Week />
         <Story pinned={wide && !reduced} />
         <Safety />
-        <Pilot scene={scene} tone={tone} />
+        <Pilot scene={scene} />
       </main>
       <Footer />
-      <Switcher scene={scene} tone={tone} set={set} />
+      <Switcher scene={scene} accent={accent} set={set} />
     </LazyMotion>
   );
 }
