@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { usePrefersReducedMotion } from './bits';
 
-export type Scene = 'mosque' | 'stars' | 'clouds';
-export const SCENES: Scene[] = ['mosque', 'stars', 'clouds'];
+export type Scene = 'stars' | 'mountains' | 'mosque';
+export const SCENES: Scene[] = ['stars', 'mountains', 'mosque'];
 
 // Plain symbols only, lightest to heaviest. Never letters, so nothing here can read as text.
 const RAMP = ' .,:;~!+*=#%@';
@@ -103,7 +103,6 @@ const BIRDS = [
 ] as const;
 
 function birds(px: number, py: number, halfW: number, t: number): number {
-  if (halfW < 0.5) return 0; // no room beside the words on a phone
   for (let i = 0; i < BIRDS.length; i++) {
     const [bx, by, bs] = BIRDS[i];
     if (Math.abs(bx) < 0.52) continue; // keep the air behind the headline clear
@@ -117,55 +116,65 @@ function birds(px: number, py: number, halfW: number, t: number): number {
   return 0;
 }
 
-/** The parts of a scene that never move (-1 where the cell is animated instead). Drawn once. */
-function fixedValue(scene: Scene, px: number, py: number, halfW: number): number {
-  if (scene !== 'mosque') return -1;
-  const S = Math.min(0.31, halfW * 0.38);
-  const cx = halfW - S * 1.05; // stands at the right, clear of the phones
-  const ground = 0.9;
-  const solid = shrine((px - cx) / S, (ground - py) / S);
-  if (solid >= 0) return solid;
-  if (py > ground) return hash(Math.floor(px * 90), Math.floor(py * 160)) > 0.72 ? 0.2 : 0.05; // the paved square
+const CW = 7.2, CH = 12.5; // cell size in CSS pixels
+const N = RAMP.length;
+const frac = (x: number) => x - Math.floor(x);
+const tri = (x: number) => Math.abs(2 * frac(x) - 1);
+
+/** A scatter of small stars: how dense the symbol in this cell is, or 0 for empty sky. */
+function starAt(c: number, r: number): number {
+  if (hash(c, r) <= 0.986) return 0;
+  const kind = hash(r + 31, c + 17);
+  return kind > 0.72 ? 0.67 : kind > 0.4 ? 0.58 : 0.12; // a star, a small cross, or a far point
+}
+const twinkles = (c: number, r: number) => hash(c + 3, r + 5) > 0.6;
+
+// Three mountain ridges, far to near: where the skyline sits, how tall the peaks are, how dark the rock is.
+const RIDGES = [
+  { base: 0.74, amp: 0.3, f: 0.62, shift: 0.3, ink: 0.2 },
+  { base: 0.86, amp: 0.24, f: 0.9, shift: 2.15, ink: 0.4 },
+  { base: 0.97, amp: 0.2, f: 1.3, shift: 4.4, ink: 0.62 },
+] as const;
+function peaks(k: number, px: number): number {
+  const x = px * RIDGES[k].f + RIDGES[k].shift;
+  return 0.62 * tri(x) + 0.24 * tri(x * 2.3 + 0.4) + 0.1 * tri(x * 5.9 + 1.7) + 0.04 * tri(x * 13.1);
+}
+const skyline = (k: number, px: number) => RIDGES[k].base - RIDGES[k].amp * peaks(k, px);
+function mountains(px: number, py: number, c: number, r: number): number {
+  for (let k = RIDGES.length - 1; k >= 0; k--) {
+    const top = skyline(k, px);
+    if (py < top) continue;
+    const d = py - top, ink = RIDGES[k].ink;
+    if (d < 0.017) return clamp(ink + 0.36); // the skyline itself, drawn firmly
+    const height = peaks(k, px);
+    if (k < 2 && height > 0.62 && d < (height - 0.62) * 0.16 * (0.7 + 0.6 * tri(px * 23))) return 0.04; // snow
+    const away = skyline(k, px + 0.006) > top; // slopes facing away from the light
+    const hatch = away && (c + r) % 3 === 0 ? 0.2 : 0;
+    return clamp(ink * (0.12 + 0.88 * Math.exp(-d * 12)) + hatch);
+  }
   return -1;
 }
 
-/** The parts that drift: haze, stars, birds. */
-function movingValue(scene: Scene, px: number, py: number, t: number, halfW: number): number {
-  if (scene === 'clouds') {
-    const fade = smooth(0.22, 0.85, py);
-    return fade ? haze(px, py, t) * fade * 0.95 : 0;
+/** Everything that never moves. Drawn once. */
+function stillValue(scene: Scene, px: number, py: number, halfW: number, c: number, r: number): number {
+  if (scene === 'stars') return twinkles(c, r) ? 0 : starAt(c, r);
+  if (scene === 'mountains') {
+    const m = mountains(px, py, c, r);
+    return m >= 0 ? m : twinkles(c, r) ? 0 : starAt(c, r);
   }
-
-  if (scene === 'stars') {
-    if (py <= 0.12) return 0;
-    const n = 3.6;
-    const gx = px * n + 0.5, gy = py * n;
-    const ix = Math.floor(gx), iy = Math.floor(gy);
-    const x = gx - ix - 0.5, y = gy - iy - 0.5;
-    const d1 = Math.max(Math.abs(x), Math.abs(y));
-    const d2 = (Math.abs(x) + Math.abs(y)) * Math.SQRT1_2;
-    const star = Math.min(d1, d2); // union of a square and the same square turned 45 degrees
-    const line = 1 - smooth(0.03, 0.11, Math.abs(star - 0.31));
-    const inner = 1 - smooth(0.015, 0.05, Math.abs(Math.max(d1, d2) - 0.2));
-    const pulse = 0.55 + 0.45 * Math.sin(t * 0.5 + hash(ix, iy) * 6.283);
-    return clamp(Math.max(line, inner * 0.6) * pulse) * smooth(0.12, 0.7, py);
-  }
-
-  const bird = birds(px, py, halfW, t);
-  if (bird > 0) return bird;
-  const fade = smooth(0.3, 1.0, py);
-  return fade ? haze(px, py, t) * fade * 0.36 : 0;
+  const S = Math.min(0.31, halfW * 0.38);
+  const ground = 0.9;
+  const solid = shrine((px - (halfW - S * 1.05)) / S, (ground - py) / S);
+  if (solid >= 0) return solid;
+  if (py > ground) return hash(Math.floor(px * 90), Math.floor(py * 160)) > 0.72 ? 0.2 : 0.05; // the paved square
+  return haze(px, py, 0) * smooth(0.3, 1.0, py) * 0.36;
 }
-
-const CW = 4.25, CH = 7.6; // cell size in CSS pixels
-const N = RAMP.length;
 
 /**
  * A field of plain symbols that draws a scene. Decorative: hidden from assistive technology.
  *
- * Kept cheap on purpose: each symbol is stamped from a small pre-drawn sheet instead of being set as
- * text, the still parts of the scene are drawn once, and the slow haze is refreshed a few rows at a
- * time (every sixth row per tick) so no single frame does much work. Only the birds redraw every tick.
+ * Kept cheap on purpose. The scene itself is drawn once. Only the few things that move (falling stars,
+ * twinkles, birds) are redrawn, and only in the handful of cells they touch.
  */
 export function Ascii({ scene }: { scene: Scene }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -175,85 +184,129 @@ export function Ascii({ scene }: { scene: Scene }) {
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
-    let raf = 0, last = 0, visible = true, w = 0, h = 0, dpr = 1, cols = 0, rows = 0, colour = '';
+    let raf = 0, last = 0, visible = true, w = 0, h = 0, dpr = 1, cols = 0, rows = 0, sw = 0, sh = 0;
     const sheet = document.createElement('canvas'); // one stamp per symbol, opacity baked in
     const still = document.createElement('canvas'); // the parts that never move
-    let moving = new Uint8Array(0); // 1 where a cell is animated
-    let sw = 0, sh = 0;
+    let twinklers: number[] = []; // cell, then brightness, for each star that twinkles
+    let drawn = new Map<number, number>(); // cells the moving parts covered last time
+    let next = new Map<number, number>();
 
-    const buildSheet = () => {
-      sw = Math.ceil(CW * dpr);
-      sh = Math.floor(CH * dpr); // never taller than a row, so rows can be refreshed on their own
-      sheet.width = sw * N;
-      sheet.height = sh;
-      const s = sheet.getContext('2d')!;
-      s.fillStyle = colour;
-      s.font = `${7 * dpr}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-      s.textBaseline = 'top';
-      for (let i = 1; i < N; i++) {
-        s.globalAlpha = 0.35 + 0.65 * (i / (N - 1));
-        s.fillText(RAMP[i], i * sw, 0);
-      }
-    };
     const X = (c: number) => Math.round(c * CW * dpr);
     const Y = (r: number) => Math.round(r * CH * dpr);
     const stamp = (target: CanvasRenderingContext2D, i: number, c: number, r: number) =>
       target.drawImage(sheet, i * sw, 0, sw, sh, X(c), Y(r), sw, sh);
+    const put = (c: number, r: number, i: number) => {
+      if (i < 1 || c < 0 || r < 0 || c >= cols || r >= rows) return;
+      const key = r * cols + c;
+      if ((next.get(key) ?? 0) < i) next.set(key, Math.min(N - 1, i));
+    };
+    const cellOf = (px: number, py: number): [number, number] => [Math.floor((px * h + w / 2) / CW), Math.floor((py * h) / CH)];
 
-    const buildStill = () => {
+    const build = () => {
+      sw = Math.ceil(CW * dpr);
+      sh = Math.floor(CH * dpr);
+      sheet.width = sw * N;
+      sheet.height = sh;
+      const g = sheet.getContext('2d')!;
+      g.fillStyle = getComputedStyle(canvas).color;
+      g.font = `${12 * dpr}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+      g.textBaseline = 'top';
+      for (let i = 1; i < N; i++) {
+        g.globalAlpha = 0.45 + 0.55 * (i / (N - 1));
+        g.fillText(RAMP[i], i * sw, 0);
+      }
+
       still.width = canvas.width;
       still.height = canvas.height;
       const s = still.getContext('2d')!;
-      moving = new Uint8Array(cols * rows);
       const halfW = w / 2 / h;
+      twinklers = [];
       for (let r = 0; r < rows; r++) {
         const py = (r + 0.5) / rows;
         for (let c = 0; c < cols; c++) {
-          const v = fixedValue(scene, ((c + 0.5) * CW - w / 2) / h, py, halfW);
-          if (v < 0) { moving[r * cols + c] = 1; continue; }
-          const i = Math.round(v * (N - 1));
+          const px = ((c + 0.5) * CW - w / 2) / h;
+          const i = Math.round(stillValue(scene, px, py, halfW, c, r) * (N - 1));
           if (i > 0) stamp(s, i, c, r);
+          if (scene !== 'mosque' && twinkles(c, r) && starAt(c, r) && (scene === 'stars' || mountains(px, py, c, r) < 0)) {
+            twinklers.push(r * cols + c, starAt(c, r));
+          }
         }
       }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(still, 0, 0);
+      drawn.clear();
     };
 
-    /** Redraw one block of cells: rows r0..r1 and columns c0..c1 (end not included). */
-    const region = (t: number, r0: number, r1: number, c0: number, c1: number) => {
-      r0 = Math.max(0, r0); r1 = Math.min(rows, r1); c0 = Math.max(0, c0); c1 = Math.min(cols, c1);
-      if (r0 >= r1 || c0 >= c1) return;
-      const x = X(c0), y = Y(r0), bw = Math.min(canvas.width, X(c1)) - x, bh = Math.min(canvas.height, Y(r1)) - y;
-      if (bw <= 0 || bh <= 0) return;
-      ctx.clearRect(x, y, bw, bh);
-      ctx.drawImage(still, x, y, bw, bh, x, y, bw, bh);
+    /** Stars that fall across the sky, each ending in a small burst. */
+    const meteors = (t: number, count: number, lowest: number) => {
       const halfW = w / 2 / h;
-      for (let r = r0; r < r1; r++) {
-        const py = (r + 0.5) / rows;
-        const row = r * cols;
-        for (let c = c0; c < c1; c++) {
-          if (!moving[row + c]) continue;
-          const v = movingValue(scene, ((c + 0.5) * CW - w / 2) / h, py, t, halfW);
-          const i = Math.round(v * (N - 1));
-          if (i > 0) stamp(ctx, i, c, r);
+      for (let k = 0; k < count; k++) {
+        const period = 3.2 + 4.2 * hash(k, 1);
+        const at = t + period * hash(k, 2);
+        const n = Math.floor(at / period), u = at - n * period;
+        const speed = 0.6 + 0.5 * hash(k + 5, n);
+        const x0 = (hash(k * 7 + n, 3) * 2.5 - 1.0) * halfW;
+        const end = lowest * (0.45 + 0.55 * hash(k + n * 3, 4));
+        const flight = (end + 0.05) / (0.9 * speed);
+        if (u < flight) {
+          const hx = x0 - 0.42 * speed * u, hy = -0.05 + 0.9 * speed * u;
+          const len = 0.2 + 0.16 * hash(n, k + 9);
+          for (let j = 0; j <= 44; j++) {
+            const f = j / 44;
+            const [c, r] = cellOf(hx + 0.42 * len * f, hy - 0.9 * len * f);
+            const i = Math.max(1, Math.round((N - 1) * Math.pow(1 - f, 1.25)));
+            put(c, r, i);
+            if (j < 6) put(c + 1, r, i - 3);
+          }
+        } else if (u < flight + 0.55) {
+          const e = (u - flight) / 0.55;
+          const ex = x0 - 0.42 * speed * flight, ey = end;
+          const i = Math.round((N - 1) * (1 - e) * 0.85);
+          for (let a = 0; a < 12; a++) {
+            const reach = (0.01 + 0.05 * e) * (0.7 + 0.6 * hash(a, n + k));
+            const [c, r] = cellOf(ex + Math.cos(a * 0.5236) * reach, ey + Math.sin(a * 0.5236) * reach * 0.8);
+            put(c, r, i);
+          }
         }
       }
     };
-    const drawAll = (time: number) => region(time / 1000, 0, rows, 0, cols);
 
-    const EVERY = 6;
-    let phase = 0;
     const tick = (time: number) => {
       const t = time / 1000;
-      for (let r = phase; r < rows; r += EVERY) region(t, r, r + 1, 0, cols);
-      phase = (phase + 1) % EVERY;
       const halfW = w / 2 / h;
-      if (scene !== 'mosque' || halfW < 0.5) return;
-      for (const [bx, by, bs] of BIRDS) { // the birds flap, so their small patches are redrawn whole
-        if (Math.abs(bx) < 0.52) continue;
-        const reach = 0.02 * bs + 0.014;
-        const c = (bx * halfW * h + w / 2) / CW, r = by * rows;
-        const dc = (reach * h) / CW + 1, dr = reach * rows + 1;
-        region(t, Math.floor(r - dr), Math.ceil(r + dr), Math.floor(c - dc), Math.ceil(c + dc));
+      next = new Map();
+      if (scene === 'mosque') {
+        if (halfW >= 0.5) {
+          for (const [bx, by, bs] of BIRDS) {
+            if (Math.abs(bx) < 0.52) continue; // keep the air behind the headline clear
+            const reach = 0.02 * bs + 0.014;
+            const [c0, r0] = cellOf(bx * halfW - reach, by - reach);
+            const [c1, r1] = cellOf(bx * halfW + reach, by + reach);
+            for (let r = r0; r <= r1; r++) {
+              for (let c = c0; c <= c1; c++) {
+                const v = birds(((c + 0.5) * CW - w / 2) / h, (r + 0.5) / rows, halfW, t);
+                if (v > 0) put(c, r, Math.round(v * (N - 1)));
+              }
+            }
+          }
+        }
+      } else {
+        for (let k = 0; k < twinklers.length; k += 2) {
+          const key = twinklers[k];
+          const glow = 0.5 + 0.5 * Math.sin(t * 1.4 + key * 0.37);
+          put(key % cols, Math.floor(key / cols), Math.round((twinklers[k + 1] + 0.35) * glow * (N - 1)));
+        }
+        meteors(t, scene === 'stars' ? 7 : 3, scene === 'stars' ? 1 : 0.6);
       }
+
+      const bw = sw, bh = sh;
+      for (const key of drawn.keys()) { // put back what was under the moving parts
+        const x = X(key % cols), y = Y(Math.floor(key / cols));
+        ctx.clearRect(x, y, bw, bh);
+        ctx.drawImage(still, x, y, bw, bh, x, y, bw, bh);
+      }
+      for (const [key, i] of next) stamp(ctx, i, key % cols, Math.floor(key / cols));
+      drawn = next;
     };
 
     const size = () => {
@@ -265,14 +318,12 @@ export function Ascii({ scene }: { scene: Scene }) {
       canvas.height = Math.round(h * dpr);
       cols = Math.ceil(w / CW);
       rows = Math.ceil(h / CH);
-      colour = getComputedStyle(canvas).color;
-      buildSheet();
-      buildStill();
-      drawAll(performance.now());
+      build();
+      tick(reduced ? 2400 : performance.now());
     };
     const loop = (time: number) => {
       raf = requestAnimationFrame(loop);
-      if (!visible || time - last < 100) return;
+      if (!visible || time - last < 32) return; // about 30 frames a second
       last = time;
       tick(time);
     };
