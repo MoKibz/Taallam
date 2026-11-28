@@ -6,15 +6,6 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import 'theme.dart';
 
-const _symbols = {
-  'car': LucideIcons.car,
-  'rocket': LucideIcons.rocket,
-  'boat': LucideIcons.sailboat,
-  'ball': LucideIcons.volleyball,
-  'plane': LucideIcons.plane,
-  'bike': LucideIcons.bike,
-};
-
 String _name(AppLocalizations l, String picture) => switch (picture) {
   'rocket' => l.pictureRocket,
   'kite' => l.pictureKite,
@@ -40,52 +31,15 @@ class _Picture extends StatelessWidget {
   final double size;
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: pictureColors[picture] ?? pictureColors['car'],
+    child: ClipOval(
+      child: Image.asset(
+        'assets/pupil_photos/${pictureColors.containsKey(picture) ? picture : 'car'}.jpg',
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
       ),
-      child: picture == 'kite'
-          ? CustomPaint(size: Size.square(size * .62), painter: const _Kite())
-          : Icon(
-              _symbols[picture] ?? _symbols['car'],
-              size: size * .60,
-              color: pictureStroke,
-            ),
     ),
   );
-}
-
-class _Kite extends CustomPainter {
-  const _Kite();
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 24, size.height / 24);
-    final pen = Paint()
-      ..color = pictureStroke
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..strokeJoin = StrokeJoin.round
-      ..strokeCap = StrokeCap.round;
-    final kite = Path()
-      ..moveTo(12, 2)
-      ..lineTo(19, 9)
-      ..lineTo(12, 17)
-      ..lineTo(5, 9)
-      ..close()
-      ..moveTo(5, 9)
-      ..lineTo(19, 9)
-      ..moveTo(12, 2)
-      ..lineTo(12, 17)
-      ..cubicTo(12, 20, 17, 18, 15, 22);
-    canvas.drawPath(kite, pen);
-  }
-
-  @override
-  bool shouldRepaint(_Kite oldDelegate) => false;
 }
 
 class TeacherAvatar extends StatelessWidget {
