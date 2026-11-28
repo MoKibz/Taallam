@@ -11,7 +11,8 @@ import '../core/theme.dart';
 import '../data/schedule.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
-import '../quran/printed_art.dart';
+import '../quran/recap.dart';
+import '../l10n/recap_strings.dart';
 import '../quran/quran_page.dart';
 import '../quran/reader_screen.dart';
 import '../quran/reading_preference.dart';
@@ -75,21 +76,6 @@ class _StudentHomeState extends State<StudentHome> {
         );
         return open;
       });
-  late final lessons = db
-      .from('sessions')
-      .stream(primaryKey: ['id'])
-      .eq('student_id', widget.student.id)
-      .map((rows) {
-        final completed =
-            rows
-                .map(LessonSession.fromJson)
-                .where((s) => s.endedAt != null)
-                .toList()
-              ..sort((a, b) => b.endedAt!.compareTo(a.endedAt!));
-        return completed.firstOrNull?.id;
-      })
-      .distinct()
-      .asyncMap(loadWords);
   late final contacts = db.rpc<List<Map<String, dynamic>>>(
     'student_contacts',
     params: {'p_student': widget.student.id},
@@ -97,36 +83,6 @@ class _StudentHomeState extends State<StudentHome> {
   late final edition = QuranData.load();
   bool saving = false;
   String? justRead;
-
-  Future<List<String>> loadWords(String? lesson) async {
-    final (repeat, marks, _) = await (
-      db
-          .from('repeated_words')
-          .select('word_id')
-          .eq('student_id', widget.student.id)
-          .order('session_count', ascending: false)
-          .order('word_id'),
-      lesson == null
-          ? Future.value(<Map<String, dynamic>>[])
-          : db
-                .from('marks')
-                .select('word_id')
-                .eq('student_id', widget.student.id)
-                .eq('session_id', lesson)
-                .order('created_at'),
-      edition,
-    ).wait;
-    return {
-          for (final row in [...repeat, ...marks]) row['word_id'] as String,
-        }
-        .where(
-          (id) => QuranData.availablePagesFor(
-            widget.student.mushafLayout,
-          ).contains(QuranData.pageOf(id, widget.student.mushafLayout)),
-        )
-        .take(3)
-        .toList();
-  }
 
   Future<void> markRead(StudentTask task) async {
     setState(() => saving = true);
@@ -179,19 +135,25 @@ class _StudentHomeState extends State<StudentHome> {
             },
           ),
         ),
-        StreamBuilder<List<String>>(
-          stream: lessons,
-          builder: (context, snap) {
-            if (snap.hasError) return Text(l.unavailable);
-            if (!snap.hasData) return const SizedBox.shrink();
-            return PracticeWords(
-              words: snap.requireData,
-              layout: layout,
-              studentId: widget.student.id,
-            );
-          },
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Card(
+            child: ListTile(
+              leading: const Icon(LucideIcons.rotateCcw),
+              title: Text(RecapStrings.of(context).title),
+              subtitle: Text(RecapStrings.of(context).homeHint),
+              trailing: const Icon(LucideIcons.chevronRight),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => PupilRecap(
+                    load: () => loadPupilRecap(widget.student.id, layout),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
-        const SizedBox(height: MadrasaSpace.xl),
         FutureBuilder<List<Map<String, dynamic>>>(
           future: contacts,
           builder: (context, snap) {
@@ -257,116 +219,6 @@ class StudentTaskCard extends StatelessWidget {
               icon: const Icon(LucideIcons.check, size: 17),
               label: Text(completed ? l.homeReadAlready : l.done),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class PracticeWords extends StatelessWidget {
-  const PracticeWords({
-    super.key,
-    required this.words,
-    required this.layout,
-    this.studentId,
-  });
-  final String? studentId;
-  final List<String> words;
-  final MushafLayout layout;
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    if (words.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.only(top: MadrasaSpace.sm),
-        child: EmptyState(
-          icon: LucideIcons.sparkles,
-          title: l.shellNothingToGoOver,
-          message: l.shellGoOverHint,
-        ),
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.only(top: MadrasaSpace.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l.homeGoOver,
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: MadrasaSpace.sm),
-          LayoutBuilder(
-            builder: (context, box) {
-              // Three tiles share a narrow phone; one or two keep this width.
-              final tile = ((box.maxWidth - 2 * MadrasaSpace.sm) / 3).clamp(
-                MadrasaSpace.tap,
-                132.0,
-              );
-              return Row(
-                children: [
-                  for (final (i, id) in words.take(3).indexed) ...[
-                    if (i > 0) const SizedBox(width: MadrasaSpace.sm),
-                    SizedBox(
-                      width: tile,
-                      child: FutureBuilder<PrintedPage>(
-                        future: QuranData.page(
-                          QuranData.pageOf(id, layout),
-                          layout,
-                        ),
-                        builder: (context, snap) {
-                          final page = snap.data;
-                          final word = page?.words
-                              .where((w) => w.id == id)
-                              .firstOrNull;
-                          return SizedBox(
-                            height: 72,
-                            child: Card(
-                              margin: EdgeInsets.zero,
-                              color: context.colors.surface,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(23),
-                                side: BorderSide(color: context.colors.line),
-                              ),
-                              clipBehavior: Clip.antiAlias,
-                              child: Semantics(
-                                label: word == null
-                                    ? verseReference(l, id)
-                                    : l.quranWordLabel(
-                                        word.text,
-                                        verseReference(l, id),
-                                      ),
-                                button: true,
-                                child: InkWell(
-                                  onTap: () => openReading(
-                                    context,
-                                    layout,
-                                    wordId: id,
-                                    studentId: studentId,
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: MadrasaSpace.md,
-                                      vertical: MadrasaSpace.md,
-                                    ),
-                                    child: word == null
-                                        ? const SizedBox.shrink()
-                                        : PrintedWord(page: page!, word: word),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ],
-              );
-            },
-          ),
         ],
       ),
     );
