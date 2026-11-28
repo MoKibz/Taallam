@@ -1,14 +1,14 @@
-import '../core/side_notice.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../l10n/app_localizations.dart';
 import '../core/theme.dart';
+import 'call_status_card.dart';
+import 'call_issue.dart';
 import '../core/avatars.dart';
 import '../models/models.dart';
 
@@ -66,6 +66,66 @@ class _CallPanelState extends State<CallPanel> {
   lk.Room? room;
   bool connecting = true, failed = false, roomEnded = false;
   int generation = 0;
+  final setup = CallMediaSetup();
+  CallIssue? terminalIssue;
+  CallIssue? get issue => terminalIssue ?? setup.pending.firstOrNull;
+  bool get busyMedia => connecting || operating;
+
+  void report(CallIssue issue, Object error) {
+    debugPrint('Lesson media: ${issue.name} (${error.runtimeType})');
+  }
+
+  Future<void> retryIssue() async {
+    if (busyMedia || roomEnded) return;
+    final current = issue;
+    if (current == null) return;
+    if (terminalIssue != null || room == null) {
+      await connect();
+      return;
+    }
+    operating = true;
+    changed();
+    try {
+      await enable(room!, current);
+    } finally {
+      operating = false;
+      changed();
+    }
+  }
+
+  Future<void> enable(lk.Room current, CallIssue stage) async {
+    await setup.run(
+      stage,
+      () async {
+        switch (stage) {
+          case CallIssue.microphone:
+            final override = widget.role == UserRole.student
+                ? CallPanel.testStudentMicrophone
+                : null;
+            final local = current.localParticipant!;
+            if (override == null) {
+              await local.setMicrophoneEnabled(true);
+            } else {
+              await override(local);
+            }
+          case CallIssue.camera:
+            await current.localParticipant!.setCameraEnabled(true);
+          case CallIssue.lessonJoin:
+            await client.rpc(
+              'join_lesson',
+              params: {'p_session': widget.session.id},
+            );
+          default:
+            throw StateError('Unsupported media stage');
+        }
+      },
+      active: () =>
+          mounted &&
+          room == current &&
+          current.connectionState == lk.ConnectionState.connected,
+      onError: report,
+    );
+  }
 
   @override
   void initState() {
@@ -79,17 +139,24 @@ class _CallPanelState extends State<CallPanel> {
     setState(() {
       connecting = true;
       failed = false;
+      terminalIssue = null;
+      setup.pending.clear();
       roomEnded = false;
     });
     final old = room;
     room = null;
+    var stage = CallIssue.token;
     await release(old);
+    if (!mounted || generation != attempt) return;
     try {
       final response = await client.functions.invoke(
         'livekit-token',
         body: {'session_id': widget.session.id},
       );
       if (!mounted || generation != attempt) return;
+      final url = response.data['url'] as String;
+      final token = response.data['token'] as String;
+      stage = CallIssue.network;
       final next = lk.Room();
       room = next;
       next.addListener(changed);
@@ -112,40 +179,29 @@ class _CallPanelState extends State<CallPanel> {
         setState(() {
           roomEnded = deleted || ended;
           failed = !roomEnded;
+          terminalIssue = roomEnded ? null : CallIssue.disconnected;
           connecting = false;
         });
       });
-      await next.connect(
-        response.data['url'] as String,
-        response.data['token'] as String,
-      );
+      await next.connect(url, token);
       if (!mounted || generation != attempt) return;
-      if (widget.role == UserRole.student) {
-        final student = next.localParticipant!;
-        final testPublisher = CallPanel.testStudentMicrophone;
-        if (testPublisher == null) {
-          await student.setMicrophoneEnabled(true);
-        } else {
-          await testPublisher(student);
-        }
-        if (!mounted || generation != attempt) return;
-        await client.rpc(
-          'join_lesson',
-          params: {'p_session': widget.session.id},
-        );
-      } else if (widget.role == UserRole.teacher) {
-        await next.localParticipant!.setMicrophoneEnabled(true);
-        if (!mounted || generation != attempt) return;
-        if (supportsTeacherCamera) {
-          await next.localParticipant!.setCameraEnabled(true);
-        }
+      for (final step in lessonMediaSteps(
+        widget.role,
+        teacherCamera: supportsTeacherCamera,
+      )) {
+        await enable(next, step);
       }
     } catch (error) {
       if (!mounted || generation != attempt) return;
       final bad = room;
       room = null;
       await release(bad);
-      if (mounted) setState(() => failed = true);
+      if (!mounted || generation != attempt) return;
+      report(stage, error);
+      setState(() {
+        failed = true;
+        terminalIssue = stage;
+      });
     } finally {
       if (mounted && generation == attempt) {
         connecting = false;
@@ -182,9 +238,14 @@ class _CallPanelState extends State<CallPanel> {
       } else {
         await local.setMicrophoneEnabled(!local.isMicrophoneEnabled());
       }
-    } catch (_) {
-      if (mounted) {
-        showSideNotice(context, AppLocalizations.of(context)!.lessonMediaError);
+      if (mounted && local == room?.localParticipant) {
+        setup.pending.remove(camera ? CallIssue.camera : CallIssue.microphone);
+      }
+    } catch (error) {
+      if (mounted && local == room?.localParticipant) {
+        final stage = camera ? CallIssue.camera : CallIssue.microphone;
+        setup.pending.add(stage);
+        report(stage, error);
       }
     } finally {
       operating = false;
@@ -221,12 +282,16 @@ class _CallPanelState extends State<CallPanel> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     if (roomEnded) return Text(l.lessonEnded);
-    if (failed) {
-      return ListTile(
-        leading: const Icon(LucideIcons.phoneOff),
-        title: Text(l.lessonMediaError),
-        trailing: TextButton(onPressed: connect, child: Text(l.retry)),
-      );
+    final currentIssue = issue;
+    final problem = currentIssue == null
+        ? null
+        : CallStatusCard(
+            issue: currentIssue,
+            onRetry: busyMedia ? null : retryIssue,
+          );
+    if (problem != null &&
+        room?.connectionState != lk.ConnectionState.connected) {
+      return problem;
     }
     final track = widget.role == UserRole.teacher
         ? room?.localParticipant?.videoTrackPublications.firstOrNull?.track
@@ -281,7 +346,7 @@ class _CallPanelState extends State<CallPanel> {
           ),
       ],
     );
-    return widget.wide
+    final details = widget.wide
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [tile, const SizedBox(height: 8), info],
@@ -293,5 +358,11 @@ class _CallPanelState extends State<CallPanel> {
               Expanded(child: info),
             ],
           );
+    if (problem == null) return details;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [details, const SizedBox(height: 8), problem],
+    );
   }
 }
