@@ -55,6 +55,14 @@ void main() {
         invitationLink(code, staff: true, webPage: base),
         'https://demo.example/app/?view=teacher#/invite/$code',
       );
+      final showcase = Uri.https('madrasa.khubaib.me', '/app/');
+      final shared = invitationLink(code, staff: false, webPage: showcase);
+      expect(shared, 'https://madrasa.khubaib.me/family/#/invite/$code');
+      expect(initialInvitationRoute(shared), '/invite/$code');
+      expect(
+        invitationLink(code, staff: true, webPage: showcase),
+        contains('/app/?view=teacher'),
+      );
       for (final url in [
         family,
         invitationLink(code, staff: false),
