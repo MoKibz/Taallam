@@ -37,6 +37,6 @@ flutter run -d macos --dart-define-from-file=.env
 
 Run `scripts/serve_calls_local.sh` in a second terminal for online calls and device-code exchange. In-person lessons use the same marking tools.
 
-For Family, use an iOS simulator in place of macos. Android emulators reach the development machine at 10.0.2.2 instead of 127.0.0.1. Physical devices need a reachable backend. Keep all demonstrator accounts on an isolated demo backend. Accounts include amina@madrasa.test, ahmed@madrasa.test and ahmed.parent@madrasa.test. Demo password: `Madrasa-Demo-2026!`. The seed reset replaces the local project's demo data.
+For Family, use an iOS simulator in place of macos. Android emulators reach the development machine at 10.0.2.2 instead of 127.0.0.1. The local call script advertises Mac loopback for the Mac and iOS Simulator. Use the invited OVH build for calls from Android or separate devices. Physical devices need a reachable backend. Keep all demonstrator accounts on an isolated demo backend. Accounts include amina@madrasa.test, ahmed@madrasa.test and ahmed.parent@madrasa.test. Demo password: `Madrasa-Demo-2026!`. The seed reset replaces the local project's demo data.
 
 From app, run `flutter test` and `flutter analyze`. Use `flutter test integration_test/foundation_test.dart -d macos --dart-define-from-file=.env` to exercise the desktop login journey. For the iOS simulator also pass `--dart-define=TEST_FAMILY=true`.

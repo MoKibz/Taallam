@@ -3,7 +3,7 @@
 
 | Acceptance check | Evidence |
 |---|---|
-| Clean checkout and demo data | Native iOS builds exercised the seeded family and staff sign-in journeys. The Mac teacher workspace and Android family workspace were also exercised. |
+| Clean checkout and demo data | Native iOS builds exercised the seeded family and staff sign-in journeys. The bundled native reader can be opened directly on the invitation screen without contacting the account service. The Mac teacher workspace and Android family workspace were also exercised. |
 | Each account reaches its own home | All ten seeded accounts authenticated. Role tests checked which pupils each account could see. The Android test opened six family accounts on a clean installation. |
 | Teacher calls a pupil | Three independent Chrome profiles entered the invited OVH website and used Call student, Answer and Listen in. RTP counters showed actual delivery of the teacher’s video and voice, the pupil’s voice, and both voices plus video to the silent parent. The test used synthetic camera and microphone devices. |
 | Live marking and recovery | A teacher marked word 1:1:2 in the hosted app. The pupil’s corresponding on-screen word gained a red outline and the saved record included its word ID and mistake type. A local native measurement captured a red-box frame in under one second. A separate reconnect test verified the stored mark. |
