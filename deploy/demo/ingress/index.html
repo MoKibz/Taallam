@@ -12,7 +12,7 @@
     button { display:block; width:100%; text-align:left; font:600 1.2rem system-ui,sans-serif; padding:1rem 1.25rem; margin:.6rem 0; border:1px solid #bbb8ae; border-radius:.75rem; background:#fffdf8; color:inherit; cursor:pointer }
     button:hover,button:focus-visible { background:#e3ebdf; border-color:#376444 }
     button:disabled { cursor:wait }
-    button::after { content:"→"; float:right; color:#376444 }
+    button span { float:right; color:#376444 }
   </style>
 </head>
 <body>
@@ -20,9 +20,9 @@
     <h1>Choose a demo account</h1>
     <p>Open a fictional account to explore Madrasa.</p>
     <div id="roles">
-      <button type="button" data-role="teacher">Teacher</button>
-      <button type="button" data-role="student">Student</button>
-      <button type="button" data-role="parent">Parent</button>
+      <button type="button" data-role="teacher">Teacher<span aria-hidden="true">→</span></button>
+      <button type="button" data-role="student">Student<span aria-hidden="true">→</span></button>
+      <button type="button" data-role="parent">Parent<span aria-hidden="true">→</span></button>
     </div>
     <p role="status" id="status"></p>
   </main>
