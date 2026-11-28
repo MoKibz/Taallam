@@ -64,7 +64,7 @@ $cmd$), 'student cannot grade their own work');
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000108","role":"authenticated"}';
 select pg_temp.check_access((select array_agg(id) = array[pg_temp.demo_id(201)] from public.students),
   'Ahmed’s parent sees only Ahmed');
-select pg_temp.check_access((select array_agg(id) = array[pg_temp.demo_id(702)] from public.parent_messages),
+select pg_temp.check_access((select array_agg(id order by id) = array[pg_temp.demo_id(702), pg_temp.demo_id(712)] from public.parent_messages),
   'guardian sees the sent update only');
 select pg_temp.check_access(pg_temp.write_denied($cmd$
   update public.marks set type = 'stop' where id = pg_temp.demo_id(501)
@@ -89,14 +89,14 @@ select pg_temp.check_access(not exists(select from public.students where id = pg
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000104","role":"authenticated"}';
 select pg_temp.check_access((select array_agg(id) = array[pg_temp.demo_id(201)] from public.students),
   'new teacher sees the same pupil ID');
-select pg_temp.check_access((select count(*) = 4 and count(distinct mode) = 2 from public.sessions)
+select pg_temp.check_access((select count(*) = 5 and count(distinct mode) = 2 from public.sessions)
   and (select count(*) = 8 from public.marks), 'new teacher sees historical online and in-person lessons and marks');
 select pg_temp.check_access((select self_read_at is not null from public.tasks where id = pg_temp.demo_id(601)),
   'new teacher sees the original task and read receipt');
 
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000108","role":"authenticated"}';
 select pg_temp.check_access((select count(*) = 8 from public.marks) and
-  (select array_agg(id) = array[pg_temp.demo_id(702)] from public.parent_messages),
+  (select array_agg(id order by id) = array[pg_temp.demo_id(702), pg_temp.demo_id(712)] from public.parent_messages),
   'guardian retains access to marks and the sent message after the transfer');
 
 rollback;

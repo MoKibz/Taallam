@@ -210,3 +210,8 @@ Each teacher–student pair may have one open session per lesson mode. The clien
 A consenting guardian can call `stop_teaching_assignment(p_assignment)` with no replacement. It ends open lessons for that teacher and pupil, closes the assignment, and preserves the pupil’s record. New lessons take a lock on the active assignment. A later `accept_transfer_invite` can set `p_previous` to null when the pupil has no teacher.
 
 An online session changing from an open lesson to an ended lesson inserts a durable row in `private.media_closures` in the same transaction. Only the service role can reserve or finish a room opening, claim pending closures, or acknowledge a confirmed deletion. Short-lived rows in `private.media_openers` let a closing worker wait for an in-flight creation or recover after an interrupted request. Ending an assignment must first end its active sessions in the same transaction. Assignment closure is serialized with session creation and rejected while an open session remains.
+
+
+### scheduled_lessons
+
+A scheduled appointment is separate from a live session. It has `id`, `student_id`, `teacher_id`, `org_id`, `scheduled_at`, nullable `session_id` and `created_at`. Student access follows the same current assignment and family rules as other pupil records. When the assigned teacher starts an online lesson, the database links the earliest unlinked appointment for that teacher and pupil that is due today; otherwise the call proceeds normally. Creating an appointment does not start a call or ring the pupil. The current app does not yet offer appointment management or display.
