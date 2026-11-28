@@ -37,3 +37,9 @@ Rehearse with an adult teacher and guardian on physical phones and a laptop, usi
 | Deployment | Teacher and Family share a Flutter codebase with separate entry points. Native and web invited clients use the same OVH Supabase and LiveKit services. The browser gate and native invitation protect the HTTP and WebSocket routes. |
 
 The [data contract](04-data-model.md), [service and event contract](05-architecture.md) and [numbered migrations](../supabase/migrations/) give the concrete fields, functions and permissions.
+
+## Hosted acceptance after the room-management update
+
+The Apple Silicon Mac release launched from its installed app bundle. A macOS UI test entered the invitation, signed in to OVH and displayed Amina’s three pupils. An authenticated native Realtime connection received the server’s replication acknowledgement. A normal Android 15 installation passed invitation and pupil sign-in and showed Ahmed’s task. The updated guardian screen on Android and web displayed the stop warning; cancelling kept the assignment intact. A separate local integration account completed actual withdrawal during a lesson and later re-enrolled with its record intact.
+
+Three browser roles completed a call on the public Cloudflare route. Each remote participant received media packets from its authorised sources. The parent had no local tracks. A separate public run measured 91 milliseconds between the teacher’s end request and the pupil receiving LiveKit’s room-deleted event. The previous ticket could no longer enter the room, and the former session could not issue a fresh ticket. The hosted closure worker reported healthy and its queue drained.
