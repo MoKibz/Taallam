@@ -58,11 +58,8 @@ Future<void> media(
   }
 }
 
-Finder get redMark => find.descendant(
-  of: find.byKey(
-    const ValueKey<(String, WordHighlight?)>(('86:4:6', WordHighlight.mistake)),
-  ),
-  matching: find.byWidgetPredicate((w) => w is Opacity && w.opacity > 0),
+Finder get redMark => find.byKey(
+  const ValueKey<(String, WordHighlight?)>(('86:4:6', WordHighlight.mistake)),
 );
 Finder practiceWord(String id) =>
     find.byWidgetPredicate((w) => w is PrintedWord && w.word.id == id);
@@ -308,7 +305,7 @@ void main() {
       expect(
         t.getRect(target).contains(t.getCenter(redMark.first)),
         true,
-        reason: 'red box surrounds the selected word',
+        reason: 'the correction wash aligns with its selected word',
       );
       latency.stop();
       debugPrint('NATIVE_PAINT_MS=${latency.elapsedMilliseconds}');

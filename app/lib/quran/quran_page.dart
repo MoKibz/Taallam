@@ -77,6 +77,7 @@ class _QuranPageState extends State<QuranPage> {
   bool _dragging = false, _actions = false;
   Offset _anchor = Offset.zero;
   bool _zoomed = false;
+  Set<String> _newMarks = const {};
 
   @override
   void initState() {
@@ -94,6 +95,22 @@ class _QuranPageState extends State<QuranPage> {
   @override
   void didUpdateWidget(QuranPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _newMarks =
+        oldWidget.page == widget.page &&
+            oldWidget.layout == widget.layout &&
+            !oldWidget.hidden &&
+            !widget.hidden
+        ? {
+            if (widget.rangeStart != null &&
+                widget.rangeStart != oldWidget.rangeStart)
+              widget.rangeStart!,
+            if (widget.rangeEnd != null &&
+                widget.rangeEnd != oldWidget.rangeEnd)
+              widget.rangeEnd!,
+            for (final entry in widget.highlights.entries)
+              if (entry.value != oldWidget.highlights[entry.key]) entry.key,
+          }
+        : const {};
     if (oldWidget.page != widget.page ||
         oldWidget.layout != widget.layout ||
         oldWidget.hidden != widget.hidden) {
@@ -331,45 +348,41 @@ class _QuranPageState extends State<QuranPage> {
               key: _printedArea,
               children: [
                 Positioned.fill(
-                  child: PrintedArt(page: page.number, layout: widget.layout),
+                  child: ColoredBox(color: context.colors.quranPage),
                 ),
-                for (final word in selection)
-                  Positioned.fromRect(
-                    rect: scaled(word.box).inflate(1),
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: context.colors.accent.withValues(alpha: .16),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                    ),
-                  ),
                 for (final word in page.words)
-                  if (word.id == widget.rangeStart ||
+                  if (selectedIds.contains(word.id) ||
+                      word.id == widget.rangeStart ||
                       word.id == widget.rangeEnd ||
                       widget.highlights.containsKey(word.id) ||
                       widget.highlightedVerse == word.verse)
                     Positioned.fromRect(
+                      key: ValueKey(('paint', word.id)),
                       rect: scaled(word.box).inflate(1),
                       child: IgnorePointer(
-                        child: TweenAnimationBuilder<double>(
+                        child: QuranWordOverlay(
                           key: ValueKey((word.id, widget.highlights[word.id])),
-                          tween: Tween(begin: 0, end: 1),
-                          duration: MadrasaMotion.mark,
-                          curve: MadrasaMotion.enterCurve,
-                          builder: (context, value, child) =>
-                              Opacity(opacity: value, child: child),
-                          child: QuranWordOverlay(
-                            style: widget.highlights[word.id],
-                            start: word.id == widget.rangeStart,
-                            end: word.id == widget.rangeEnd,
-                            selected: widget.highlightedVerse == word.verse,
-                            count: widget.markCounts[word.id] ?? 0,
-                          ),
+                          style: widget.highlights[word.id],
+                          start: word.id == widget.rangeStart,
+                          end: word.id == widget.rangeEnd,
+                          selected:
+                              widget.highlightedVerse == word.verse ||
+                              selectedIds.contains(word.id),
+                          animateOnMount: _newMarks.contains(word.id),
+                          count: widget.markCounts[word.id] ?? 0,
                         ),
                       ),
                     ),
+                // Keep every consonant and vowel sign above the marker pigment.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: PrintedArt(
+                      page: page.number,
+                      layout: widget.layout,
+                      inkOnly: true,
+                    ),
+                  ),
+                ),
                 for (final word in page.words)
                   Positioned.fromRect(
                     key: ValueKey(('word', word.id)),
