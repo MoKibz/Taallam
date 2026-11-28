@@ -9,8 +9,24 @@ import '../l10n/app_localizations.dart';
 import '../core/theme.dart';
 import 'call_status_card.dart';
 import 'call_issue.dart';
-import '../core/avatars.dart';
+import 'teacher_camera_tile.dart';
 import '../models/models.dart';
+
+lk.VideoTrack? visibleTeacherCamera(
+  lk.TrackPublication? camera, {
+  required bool connected,
+  required bool hiding,
+}) {
+  if (!connected ||
+      hiding ||
+      camera == null ||
+      camera.muted ||
+      !camera.subscribed) {
+    return null;
+  }
+  final track = camera.track;
+  return track is lk.VideoTrack && !track.muted ? track : null;
+}
 
 /// Commands act on the currently connected local participant. A parent can
 /// subscribe to media but is never given a publishing command.
@@ -159,6 +175,8 @@ class _CallPanelState extends State<CallPanel> {
       stage = CallIssue.network;
       final next = lk.Room();
       room = next;
+      // Room notifies on local and remote publication, subscription, mute,
+      // participant and reconnect events. Resolve the camera afresh each time.
       next.addListener(changed);
       next.events.on<lk.RoomDisconnectedEvent>((event) async {
         if (!mounted || room != next || generation != attempt) return;
@@ -218,6 +236,7 @@ class _CallPanelState extends State<CallPanel> {
               defaultTargetPlatform != TargetPlatform.android));
 
   bool operating = false;
+  bool hidingLocalCamera = false;
   bool get mayPublish =>
       !operating &&
       !connecting &&
@@ -231,10 +250,12 @@ class _CallPanelState extends State<CallPanel> {
       return;
     }
     operating = true;
+    final disablingCamera = camera && local.isCameraEnabled();
+    hidingLocalCamera = disablingCamera;
     changed();
     try {
       if (camera) {
-        await local.setCameraEnabled(!local.isCameraEnabled());
+        await local.setCameraEnabled(!disablingCamera);
       } else {
         await local.setMicrophoneEnabled(!local.isMicrophoneEnabled());
       }
@@ -248,6 +269,7 @@ class _CallPanelState extends State<CallPanel> {
         report(stage, error);
       }
     } finally {
+      hidingLocalCamera = false;
       operating = false;
       changed();
     }
@@ -293,13 +315,16 @@ class _CallPanelState extends State<CallPanel> {
         room?.connectionState != lk.ConnectionState.connected) {
       return problem;
     }
-    final track = widget.role == UserRole.teacher
-        ? room?.localParticipant?.videoTrackPublications.firstOrNull?.track
-        : room
-              ?.remoteParticipants[widget.session.teacherId]
-              ?.videoTrackPublications
-              .firstOrNull
-              ?.track;
+    const camera = lk.TrackSource.camera;
+    final lk.TrackPublication? publication = widget.role == UserRole.teacher
+        ? room?.localParticipant?.getTrackPublicationBySource(camera)
+        : room?.remoteParticipants[widget.session.teacherId]
+              ?.getTrackPublicationBySource(camera);
+    final track = visibleTeacherCamera(
+      publication,
+      connected: room?.connectionState == lk.ConnectionState.connected,
+      hiding: hidingLocalCamera,
+    );
     final parentHere =
         room?.remoteParticipants.values.any((p) => p.metadata == 'parent') ??
         false;
@@ -322,14 +347,12 @@ class _CallPanelState extends State<CallPanel> {
         child: SizedBox(
           width: widget.wide ? double.infinity : 72,
           height: widget.wide ? 150 : 48,
-          child: track is lk.VideoTrack
-              ? lk.VideoTrackRenderer(track)
-              : Center(
-                  child: TeacherAvatar(
-                    name: widget.teacherName,
-                    size: widget.wide ? 48 : 32,
-                  ),
-                ),
+          child: TeacherCameraTile(
+            wide: widget.wide,
+            video: track != null
+                ? lk.VideoTrackRenderer(track, key: ObjectKey(track))
+                : null,
+          ),
         ),
       ),
     );
