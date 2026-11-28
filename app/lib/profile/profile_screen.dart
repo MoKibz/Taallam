@@ -619,7 +619,9 @@ class _ProfileState extends State<ProfileScreen> {
               page: page > 0 ? page : 1,
               wordId: word,
               rangeEnd: endWord,
-              initialVerse: word?.split(':').take(2).join(':'),
+              initialVerse: endWord == null
+                  ? word?.split(':').take(2).join(':')
+                  : null,
               layout: layout,
               onLayoutChanged:
                   widget.role == UserRole.student ||
