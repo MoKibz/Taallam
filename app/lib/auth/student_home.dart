@@ -10,7 +10,6 @@ import '../core/shell/empty_state.dart';
 import '../core/theme.dart';
 import '../data/schedule.dart';
 import '../l10n/app_localizations.dart';
-import '../lesson/lesson_launcher.dart';
 import '../models/models.dart';
 import '../quran/printed_art.dart';
 import '../quran/quran_page.dart';
@@ -193,19 +192,15 @@ class _StudentHomeState extends State<StudentHome> {
           },
         ),
         const SizedBox(height: MadrasaSpace.xl),
-        IncomingLessonBanner(
-          studentId: widget.student.id,
-          role: UserRole.student,
-          idle: FutureBuilder<List<Map<String, dynamic>>>(
-            future: contacts,
-            builder: (context, snap) {
-              final names = (snap.data ?? [])
-                  .where((row) => row['role'] == 'teacher')
-                  .map((row) => row['full_name'] as String)
-                  .toList();
-              return IdleLesson(studentId: widget.student.id, teachers: names);
-            },
-          ),
+        FutureBuilder<List<Map<String, dynamic>>>(
+          future: contacts,
+          builder: (context, snap) {
+            final names = (snap.data ?? [])
+                .where((row) => row['role'] == 'teacher')
+                .map((row) => row['full_name'] as String)
+                .toList();
+            return IdleLesson(studentId: widget.student.id, teachers: names);
+          },
         ),
       ],
     );

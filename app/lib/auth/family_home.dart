@@ -17,6 +17,11 @@ import '../profile/profile_screen.dart';
 import 'directory_screen.dart';
 import 'onboarding.dart';
 import 'student_home.dart';
+import 'student_navigation.dart';
+import '../lesson/lesson_launcher.dart';
+import '../core/reading_timer.dart';
+import '../quran/reader_screen.dart';
+import '../quran/reading_preference.dart';
 
 class FamilyHome extends StatefulWidget {
   const FamilyHome({
@@ -34,6 +39,7 @@ class FamilyHome extends StatefulWidget {
 
 class _FamilyHomeState extends State<FamilyHome> {
   String? chosen;
+  final editions = <String, Future<MushafLayout>>{};
   int revision = 0;
   final db = Supabase.instance.client;
   final schools = <String, Future<String?>>{};
@@ -73,10 +79,10 @@ class _FamilyHomeState extends State<FamilyHome> {
             )
           : null,
       items: [
-        MoreItem('reader', LucideIcons.bookOpen, l.reader),
+        if (parent) MoreItem('reader', LucideIcons.bookOpen, l.reader),
         if (s != null) ...[
-          MoreItem('record', LucideIcons.history, l.progressTab),
-          if (s.track != StudentTrack.reading)
+          if (parent) MoreItem('record', LucideIcons.history, l.progressTab),
+          if (parent && s.track != StudentTrack.reading)
             MoreItem('hifz', LucideIcons.bookmark, l.hifz),
           if (!parent)
             MoreItem('picture', LucideIcons.palette, l.choosePicture),
@@ -215,6 +221,76 @@ class _FamilyHomeState extends State<FamilyHome> {
       titleChoicesTooltip: l.children,
       onTitleChoice: (id) => setState(() => chosen = id),
     );
+    if (!parent && s != null) {
+      final pupil = s;
+      return StudentNavigation(
+        key: ValueKey(pupil.id),
+        calls: IncomingLessonBanner(
+          studentId: pupil.id,
+          role: UserRole.student,
+        ),
+        home: (openProfile) => Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(
+              children: [
+                ScreenHeader(
+                  title: title,
+                  avatar: PupilAvatar(student: pupil, size: 40),
+                  onAvatar: openProfile,
+                  avatarTooltip: l.profileDetails,
+                ),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: () async {
+                      setState(() => revision++);
+                      widget.onRefresh();
+                    },
+                    child: ListView(
+                      key: PageStorageKey('home-${pupil.id}'),
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                      children: [
+                        StudentHome(key: ValueKey(revision), student: pupil),
+                        if (pupil.track != StudentTrack.reading)
+                          ListTile(
+                            leading: const Icon(LucideIcons.bookmark),
+                            title: Text(l.hifz),
+                            onTap: () => open(HifzToday(student: pupil)),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        reader: (visible) => FutureBuilder<MushafLayout>(
+          future: editions.putIfAbsent(
+            pupil.id,
+            () => preferredReadingEdition(pupil.id, pupil.mushafLayout),
+          ),
+          builder: (context, snap) => !snap.hasData
+              ? const Center(child: CircularProgressIndicator())
+              : ReadingTimer(
+                  visible: visible,
+                  child: ReaderScreen(
+                    layout: snap.requireData,
+                    showPagePicker: true,
+                    onLayoutChanged: (layout) =>
+                        saveReadingEdition(pupil.id, layout),
+                  ),
+                ),
+        ),
+        profile: (visits) => ProfileScreen(
+          student: pupil,
+          role: UserRole.student,
+          revision: visits,
+          onSettings: () => options(pupil),
+        ),
+      );
+    }
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -251,13 +327,8 @@ class _FamilyHomeState extends State<FamilyHome> {
                             icon: LucideIcons.usersRound,
                             title: l.empty,
                           )
-                        else if (parent)
-                          ParentHome(
-                            key: ValueKey((s.id, revision)),
-                            student: s,
-                          )
                         else
-                          StudentHome(
+                          ParentHome(
                             key: ValueKey((s.id, revision)),
                             student: s,
                           ),
