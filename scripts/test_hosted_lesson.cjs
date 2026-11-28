@@ -423,6 +423,47 @@ async function finish() {
     console.log(
       "PASS three-role SDK connections and received RTP; pupil audio only and parent silent",
     );
+    stage = "sample receive quality";
+    // Scope each report to a subscribed track. Different peer connections
+    // can reuse the same browser stats ID.
+    const sample = (page) => page.evaluate(async () => {
+      const streams = {};
+      for (const peer of window.qaRoom.remoteParticipants.values()) {
+        for (const pub of peer.trackPublications.values()) {
+          const report = await pub.track?.getRTCStatsReport();
+          for (const item of report?.values() ?? []) {
+            if (item.type === "inbound-rtp" && item.packetsReceived > 0) {
+              streams[peer.metadata + "/" + pub.kind] = {
+                packets: item.packetsReceived, lost: item.packetsLost ?? 0,
+                jitterMs: (item.jitter ?? 0) * 1000, ssrc: item.ssrc };
+            }
+          }
+        }
+      }
+      return streams;
+    });
+    let before;
+    for (let attempt = 0; attempt < 30; attempt++) {
+      before = await Promise.all(pages.map(sample));
+      if (expected.every((tracks, i) => tracks.every((t) => before[i][t.join("/")]))) break;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+    await new Promise((resolve) => setTimeout(resolve, 10000));
+    const after = await Promise.all(pages.map(sample));
+    for (const [i, tracks] of expected.entries()) {
+      const role = ["teacher", "student", "parent"][i];
+      for (const track of tracks) {
+        const id = track.join("/");
+        const start = before[i][id], end = after[i][id];
+        need(start && end && end.ssrc === start.ssrc && end.packets > start.packets,
+          role + " missing continuous media from " + id);
+        const lost = Math.max(0, end.lost - start.lost);
+        const total = end.packets - start.packets + lost;
+        console.log(role, "receiving", id, total, "packets in 10s;",
+          (lost * 100 / total).toFixed(2) + "% lost;",
+          end.jitterMs.toFixed(1) + "ms final jitter");
+      }
+    }
     stage = "finish lesson";
     await finish();
     for (const page of pages)
