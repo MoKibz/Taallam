@@ -45,7 +45,7 @@ export function usePrefersReducedMotion() {
 
 /** True once (or while, if `once` is false) the element is on screen. */
 export function useInView<T extends Element>(opts: { once?: boolean; margin?: string; threshold?: number } = {}): [RefObject<T | null>, boolean] {
-  const { once = true, margin = '0px 0px -12% 0px', threshold = 0.15 } = opts;
+  const { once = true, margin = '0px', threshold = 0.1 } = opts;
   const ref = useRef<T>(null);
   const [inView, setInView] = useState(false);
   useEffect(() => {
@@ -67,14 +67,4 @@ export function useInView<T extends Element>(opts: { once?: boolean; margin?: st
     return () => io.disconnect();
   }, [once, margin, threshold]);
   return [ref, inView];
-}
-
-/** Wraps a block that fades and rises a little when it first scrolls into view. */
-export function Reveal({ children, className = '', delay = 0, as: Tag = 'div' }: { children: React.ReactNode; className?: string; delay?: number; as?: 'div' | 'li' | 'section' }) {
-  const [ref, inView] = useInView<HTMLDivElement>();
-  return (
-    <Tag ref={ref as never} className={`reveal${inView ? ' in' : ''} ${className}`} style={{ transitionDelay: `${delay}ms` }}>
-      {children}
-    </Tag>
-  );
 }

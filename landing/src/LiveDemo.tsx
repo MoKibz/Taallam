@@ -63,14 +63,14 @@ function buildSteps(): Step[] {
   return steps;
 }
 
-export function LiveDemo() {
+export function LiveDemo({ active = true }: { active?: boolean }) {
   const reduced = usePrefersReducedMotion();
   const [ref, inView] = useInView<HTMLDivElement>({ once: false, margin: '0px', threshold: 0.25 });
   const [paused, setPaused] = useState(false);
   const steps = useMemo(buildSteps, []);
   const [i, setI] = useState(0);
   const [st, setSt] = useState<State>(initial);
-  const running = !reduced && !paused && inView;
+  const running = active && !reduced && !paused && inView;
 
   useEffect(() => {
     if (!running) return;
@@ -96,17 +96,13 @@ export function LiveDemo() {
         <figure className="phone phone-teacher" aria-hidden="true">
           <div className="screen">
             <div className="p-status"><span>16:30</span><i /></div>
-            <div className="p-head">
+            {/* Lesson screens keep the page clean: one slim line above it. */}
+            <div className="p-line">
               <Avatar kind="car" size="s" />
-              <div className="p-head-text">
-                <b>Ahmed</b>
-                <span>At-Tariq · ayah 1–17</span>
-              </div>
+              <b>Ahmed</b>
+              <span className="p-icon gold" title="Mum is listening"><Headphones size={11} /></span>
+              <span className="p-icon" title="Your camera is on"><Video size={11} /></span>
               <span className="p-live"><span className="dot" />Live</span>
-            </div>
-            <div className="p-flags">
-              <span className="p-flag gold"><Headphones size={10} />Parent listening</span>
-              <span className="p-flag"><Video size={10} />Your camera</span>
             </div>
             <div className="p-page">
               <QuranSheet label="" marks={SCRIPT.map((w) => ({ id: w.id, on: view.teacher.has(w.id) }))}>
@@ -134,22 +130,15 @@ export function LiveDemo() {
         <figure className="phone phone-pupil" aria-hidden="true">
           <div className="screen">
             <div className="p-status"><span>16:30</span><i /></div>
-            <div className="p-head">
-              <span className="p-video">
-                <span className="face">A</span>
-              </span>
-              <div className="p-head-text">
-                <b>{TEACHER}</b>
-                <span>On camera</span>
-              </div>
-            </div>
-            <div className="p-flags">
-              <span className="p-flag"><Mic size={10} />Audio only</span>
+            <div className="p-line">
+              <span className="p-video"><span className="face">A</span></span>
+              <b>{TEACHER}</b>
+              <span className="p-audio"><Mic size={11} />Audio only</span>
             </div>
             <div className="p-page">
               <QuranSheet label="" marks={SCRIPT.map((w) => ({ id: w.id, on: view.pupil.has(w.id) }))} />
             </div>
-            <div className="p-foot">
+            <div className="p-foot p-foot-quiet">
               <span className="p-count">{view.pupil.size === 0 ? 'Read when ready' : `${view.pupil.size} to go over`}</span>
             </div>
           </div>
