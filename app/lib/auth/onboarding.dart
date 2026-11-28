@@ -1,8 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
+import 'family_signup.dart';
+import 'invitation_link.dart';
 
 enum SetupMode { provider, invitation, pupil, staff, device }
 
@@ -15,7 +18,7 @@ Future<void> showShareCode(
   final l = AppLocalizations.of(c)!;
   final share = device
       ? code
-      : "${staff ? 'madrasateacher' : 'madrasafamily'}:///invite/$code";
+      : invitationLink(code, staff: staff, webPage: kIsWeb ? Uri.base : null);
   await showDialog<void>(
     context: c,
     builder: (ctx) => AlertDialog(
@@ -73,7 +76,6 @@ class _FormState extends State<OnboardingForm> {
   bool createFamily = false,
       individual = false,
       invite = false,
-      consent = false,
       busy = false,
       failed = false;
   String language = 'en', track = 'reading';
@@ -121,10 +123,11 @@ class _FormState extends State<OnboardingForm> {
           await db.rpc(
             'accept_invitation',
             params: {
-              'p_code': code.text.trim(),
+              'p_code': invitationCode(code.text),
               'p_name': name.text.trim(),
               'p_language': language,
-              'p_consent': consent,
+              'p_consent':
+                  false, // The legacy form now accepts only staff links.
             },
           );
         case SetupMode.staff:
@@ -179,6 +182,18 @@ class _FormState extends State<OnboardingForm> {
     final mode = widget.mode == SetupMode.provider && invite
         ? SetupMode.invitation
         : widget.mode;
+    if (mode == SetupMode.invitation && widget.family && !createFamily) {
+      return FamilySignup(
+        key: ValueKey((widget.initialCode, db.auth.currentUser?.id)),
+        initialCode: widget.initialCode,
+        rpc: (name, params) => db.rpc(name, params: params),
+        onComplete: widget.onComplete ?? () => Navigator.maybePop(context),
+        onSignOut: () => db.auth.signOut(),
+        onRegister: widget.onComplete != null && widget.initialCode.isEmpty
+            ? () => setState(() => createFamily = true)
+            : null,
+      );
+    }
     Widget field(TextEditingController ctl, String label) => Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: TextField(
@@ -290,35 +305,11 @@ class _FormState extends State<OnboardingForm> {
                   onChanged: (v) => setState(() => language = v!),
                 ),
                 const SizedBox(height: 12),
-                if (!createFamily)
-                  Text(
-                    lookupAppLocalizations(Locale(language)).consentBody,
-                    textDirection: language == "en"
-                        ? TextDirection.ltr
-                        : TextDirection.rtl,
-                  ),
-                if (!createFamily)
-                  CheckboxListTile(
-                    title: Text(
-                      lookupAppLocalizations(Locale(language)).consentAccept,
-                      textDirection: language == "en"
-                          ? TextDirection.ltr
-                          : TextDirection.rtl,
-                    ),
-                    value: consent,
-                    onChanged: (v) => setState(() => consent = v ?? false),
-                  ),
               ],
               if (failed) Text(l.failedAction),
               const SizedBox(height: 16),
               FilledButton(
-                onPressed:
-                    busy ||
-                        (mode == SetupMode.pupil && teacher == null) ||
-                        (mode == SetupMode.invitation &&
-                            widget.family &&
-                            !createFamily &&
-                            !consent)
+                onPressed: busy || (mode == SetupMode.pupil && teacher == null)
                     ? null
                     : submit,
                 child: Text(l.continueAction),

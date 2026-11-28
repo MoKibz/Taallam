@@ -9,12 +9,21 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
 import '../auth/parent_lock.dart';
+import '../auth/invitation_link.dart';
 import 'package:go_router/go_router.dart';
 import '../lesson/teacher_lesson_host.dart';
 import 'theme.dart';
 
 Future<void> launchMadrasa({required bool family, String? demoTicket}) async {
-  WidgetsFlutterBinding.ensureInitialized();
+  final launchBinding = WidgetsFlutterBinding.ensureInitialized();
+  // The demo account chooser mounts its own Navigator before the real router.
+  // Capture the inbound link before that temporary navigator resets the URL.
+  var pendingInvite = initialInvitationRoute(
+    kIsWeb
+        ? Uri.base.toString()
+        : launchBinding.platformDispatcher.defaultRouteName,
+  );
+  final familyEntry = family;
   const url = String.fromEnvironment('SUPABASE_URL');
   const key = String.fromEnvironment('SUPABASE_ANON_KEY');
   if (url.isEmpty || key.isEmpty) {
@@ -39,8 +48,21 @@ Future<void> launchMadrasa({required bool family, String? demoTicket}) async {
     isolateReviewAuth('sb-${origin.host.split('.').first}-auth-token');
   }
   final routers = <bool, GoRouter>{};
-  Widget buildHome(bool family, String? freshlyAuthenticatedUser) {
-    final router = routers.putIfAbsent(family, () => makeRouter(family));
+  Widget buildHome(
+    bool family,
+    String? freshlyAuthenticatedUser, {
+    String? selectedRole,
+  }) {
+    final acceptsLink = family == familyEntry && selectedRole != 'student';
+    final initialRoute = acceptsLink ? pendingInvite : null;
+    final router = routers.putIfAbsent(
+      family,
+      () => makeRouter(family, initialRoute: initialRoute),
+    );
+    if (initialRoute != null) {
+      pendingInvite = null;
+      router.go(initialRoute);
+    }
     return ProviderScope(
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,
@@ -74,7 +96,11 @@ Future<void> launchMadrasa({required bool family, String? demoTicket}) async {
         throw error;
       });
 
-  Future<Widget> open(bool family, String? ticket) async {
+  Future<Widget> open(
+    bool family,
+    String? ticket, {
+    String? selectedRole,
+  }) async {
     if (ticket != null && connection == null) {
       // Drop the previous role before the SDK tries to restore it on startup.
       final storage = SharedPreferencesLocalStorage(
@@ -92,7 +118,11 @@ Future<void> launchMadrasa({required bool family, String? demoTicket}) async {
         throw StateError('Missing demo session');
       }
     }
-    return buildHome(family, freshlyAuthenticatedUser);
+    return buildHome(
+      family,
+      freshlyAuthenticatedUser,
+      selectedRole: selectedRole,
+    );
   }
 
   if (localReview ||
@@ -114,10 +144,10 @@ Future<void> launchMadrasa({required bool family, String? demoTicket}) async {
                 .signInWithPassword(email: email, password: password);
             final user = response.user;
             if (user == null) throw StateError('Missing review session');
-            return buildHome(role != 'teacher', user.id);
+            return buildHome(role != 'teacher', user.id, selectedRole: role);
           }
           final ticket = await redeemDemoRole(origin, role);
-          return open(role != 'teacher', ticket);
+          return open(role != 'teacher', ticket, selectedRole: role);
         },
         signedOut: () => Supabase.instance.client.auth.onAuthStateChange
             .where((event) => event.event == AuthChangeEvent.signedOut)
