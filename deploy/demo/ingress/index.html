@@ -55,7 +55,8 @@
     buttons.forEach(button => button.addEventListener('click', () => openAccount(button)));
     window.addEventListener('pageshow', () => {
       buttons.forEach(button => button.disabled = false);
-      status.textContent = '';
+      status.textContent = new URLSearchParams(location.search).get('signin') === 'failed'
+        ? 'Sign-in expired. Choose your account to try again.' : '';
     });
   </script>
 </body>
