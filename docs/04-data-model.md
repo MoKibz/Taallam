@@ -260,3 +260,9 @@ Each mark still belongs to a pupil, lesson and canonical word. A multi-word anno
 ### Homework instructions and private wrap-up notes
 
 A finished lesson can store a pupil-facing `sessions.homework_instruction` of up to 2,000 characters independently of any word-range task. `homework_completed_at` records the pupil’s acknowledgement. Home shows the latest instruction until the pupil completes it or a later instruction replaces it. Earlier instructions stay in lesson history. Wrap-up notes use `notes.teacher_only` and are visible solely to the author while assigned to the pupil. Existing shared notes keep their original access.
+
+### Provider profiles
+
+Each marketplace provider uses its existing organisation ID, for both madrasas and individual teachers. The monthly price remains an integer in the currency's minor units. A listing also holds lesson details, qualifications and an optional teaching video. Video sources support a direct HTTPS file or the bundled fictional examples `demo:reading` and `demo:revision`.
+
+`private.provider_approvals` binds an individual teacher and their exact approved qualification wording to their organisation. Editing that wording requires a new check before publication. `private.provider_profile_views` records one entry per viewer and organisation. The editor receives only an aggregate count.
