@@ -60,6 +60,8 @@ final class MistakeMark {
       studentId = row['student_id'] as String,
       sessionId = row['session_id'] as String,
       wordId = row['word_id'] as String,
+      annotationId = (row['annotation_id'] ?? row['id']) as String,
+      wordIndex = (row['annotation_word_index'] ?? 0) as int,
       type = _enum(MistakeType.values, row['type'] as String),
       note = row['note'] as String?,
       createdBy = row['created_by'] as String,
@@ -69,6 +71,8 @@ final class MistakeMark {
   final String studentId;
   final String sessionId;
   final String wordId;
+  final String annotationId;
+  final int wordIndex;
   final MistakeType type;
   final String? note;
   final String createdBy;

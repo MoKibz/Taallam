@@ -276,7 +276,11 @@ class _ProfileState extends State<ProfileScreen> {
             [
               if (from != null) rangeReference(l, from, lesson.toWord ?? from),
               l.markCount(
-                data.marks.where((m) => m.sessionId == lesson.id).length,
+                data.marks
+                    .where((m) => m.sessionId == lesson.id)
+                    .map((m) => m.annotationId)
+                    .toSet()
+                    .length,
               ),
               if (note != null) note.body,
             ].join('\n'),
@@ -355,14 +359,15 @@ class _ProfileState extends State<ProfileScreen> {
     String wordId, {
     String? detail,
     String? note,
+    String? endWord,
   }) => ListTile(
     contentPadding: const EdgeInsets.symmetric(horizontal: MadrasaSpace.md),
     leading: RecordWord(wordId: wordId, layout: widget.student.mushafLayout),
-    title: Text(verseReference(l, wordId)),
+    title: Text(rangeReference(l, wordId, endWord ?? wordId)),
     subtitle: detail == null && note == null
         ? null
         : Text([?detail, ?note].join('\n')),
-    onTap: () => openPage(data, wordId),
+    onTap: () => openPage(data, wordId, endWord: endWord),
   );
 
   List<Widget> words(StudentProgress data) => [
@@ -410,9 +415,15 @@ class _ProfileState extends State<ProfileScreen> {
     for (final lesson in data.sessions)
       Builder(
         builder: (context) {
-          final marks = data.marks
-              .where((m) => m.sessionId == lesson.id)
-              .toList();
+          final marks = <String, List<MistakeMark>>{};
+          for (final mark in data.marks.where(
+            (m) => m.sessionId == lesson.id,
+          )) {
+            (marks[mark.annotationId] ??= []).add(mark);
+          }
+          for (final group in marks.values) {
+            group.sort((a, b) => a.wordIndex.compareTo(b.wordIndex));
+          }
           final from = lesson.fromWord;
           return ExpansionTile(
             key: PageStorageKey('profile-history-${lesson.id}'),
@@ -453,12 +464,17 @@ class _ProfileState extends State<ProfileScreen> {
                   onTap: () => openPage(data, from, endWord: lesson.toWord),
                 ),
               if (marks.isEmpty) ListTile(title: Text(l.noMarks)),
-              for (final mark in marks)
+              for (final group in marks.values)
                 wordTile(
                   data,
-                  mark.wordId,
-                  detail: mistakeLabel(l, mark.type),
-                  note: mark.note,
+                  group.first.wordId,
+                  endWord: group.last.wordId,
+                  detail: [
+                    mistakeLabel(l, group.first.type),
+                    if (group.length > 1)
+                      '${group.first.wordId} – ${group.last.wordId}',
+                  ].join(' · '),
+                  note: group.first.note,
                 ),
             ],
           );
