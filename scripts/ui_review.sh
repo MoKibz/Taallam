@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 case "${1:-}" in
-  web) device=web-server; entry=main_demo; args=(--web-hostname localhost --web-port "${MADRASA_REVIEW_PORT:-5180}" --no-web-resources-cdn) ;;
+  web) device=web-server; entry=main_demo; args=() ;;
   ios)
     device=$(xcrun simctl list devices available -j | python3 -c '
 import json,sys
@@ -46,4 +46,13 @@ if [[ "$device" != web-server && "$(uname -m)" == arm64 ]]; then
   export XCODE_XCCONFIG_FILE="$review_dir/arch.xcconfig"
 fi
 cd app
+if [[ "$device" == web-server ]]; then
+  port=${MADRASA_REVIEW_PORT:-5180}
+  flutter build web --debug --no-web-resources-cdn --no-wasm-dry-run \
+    -t "lib/$entry.dart" --dart-define-from-file="$review_dir/defines.json" \
+    --output="$review_dir/site"
+  echo "Open http://localhost:$port"
+  python3 -m http.server "$port" --bind 127.0.0.1 --directory "$review_dir/site"
+  exit
+fi
 flutter run --debug -d "$device" -t "lib/$entry.dart" --dart-define-from-file="$review_dir/defines.json" ${args[@]+"${args[@]}"}
