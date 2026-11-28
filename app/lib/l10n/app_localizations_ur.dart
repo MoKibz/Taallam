@@ -9,6 +9,60 @@ class AppLocalizationsUr extends AppLocalizations {
   AppLocalizationsUr([String locale = 'ur']) : super(locale);
 
   @override
+  String get leaveTitle => 'داخلہ';
+
+  @override
+  String get leaveQueue => 'داخلہ ختم کرنے کی درخواستیں';
+
+  @override
+  String get leaveNoRequests => 'تصدیق کے لیے کوئی درخواست موجود نہیں۔';
+
+  @override
+  String get leaveNone => 'اس طالب علم کا کوئی جاری داخلہ نہیں ہے۔';
+
+  @override
+  String get leaveActive => 'داخلہ جاری ہے';
+
+  @override
+  String get leaveRequest => 'داخلہ ختم کرنے کی درخواست دیں';
+
+  @override
+  String get leaveRequestDetail => 'داخلہ ختم کرنے کی درخواست دیں۔ تصدیق تک اسباق جاری رہ سکتے ہیں۔ بچے کا تعلیمی ریکارڈ محفوظ رہے گا۔';
+
+  @override
+  String get leavePending => 'داخلہ ختم ہونے کی تصدیق کا انتظار ہے';
+
+  @override
+  String get leavePendingDetail => 'مزید مدارس دیکھنے سے پہلے استاد یا مجاز معاون عملے کو درخواست کی تصدیق کرنی ہوگی۔';
+
+  @override
+  String get leaveClosed => 'داخلہ ختم ہونے کی تصدیق ہوگئی';
+
+  @override
+  String get leaveClosedDetail => 'بچے کا تعلیمی ریکارڈ محفوظ ہے۔ نئی جگہ تلاش کرنے کے لیے مدرسہ تلاش کریں۔';
+
+  @override
+  String get leaveStop => 'اسباق ابھی روکیں';
+
+  @override
+  String get leaveStopDetail => 'جاری اسباق فوراً ختم ہوں گے اور اس بچے کے ریکارڈ تک اساتذہ کی رسائی ختم ہو گی۔ خاندان کی رسائی برقرار رہے گی۔ داخلہ ختم کرنے کے لیے درخواست اور تصدیق درکار ہے۔';
+
+  @override
+  String get leaveStopped => 'اسباق روک دیے گئے ہیں اور اساتذہ کی رسائی ختم ہو گئی ہے۔';
+
+  @override
+  String get leaveHelp => 'مدد کے لیے یہ داخلہ حوالہ اپنے مدرسے یا پلیٹ فارم کی معاونت کے معمول کے رابطے کو دیں۔';
+
+  @override
+  String get leaveReference => 'داخلہ حوالہ';
+
+  @override
+  String get leaveConfirm => 'داخلہ ختم کرنے کی تصدیق کریں';
+
+  @override
+  String get leaveConfirmDetail => 'داخلہ، باقی اسباق اور تدریسی رسائی ختم ہو جائیں گے۔ خاندان کے پاس طالب علم کا ریکارڈ رہے گا اور وہ نئی جگہ تلاش کر سکے گا۔';
+
+  @override
   String get demoChooseAccount => 'ڈیمو اکاؤنٹ منتخب کریں';
 
   @override

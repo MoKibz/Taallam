@@ -14,6 +14,7 @@ import '../lesson/lesson_launcher.dart';
 import '../lesson/teacher_lesson_host.dart';
 import '../models/models.dart';
 import '../parent/review_update.dart';
+import '../parent/leave_screen.dart';
 import '../parent/sent_update.dart';
 import '../parent/update_store.dart';
 import '../parent/update_templates.dart';
@@ -25,6 +26,7 @@ import '../quran/quran_data.dart';
 import '../quran/references.dart';
 import '../register/register_screen.dart';
 import 'onboarding.dart';
+import 'directory_screen.dart';
 
 part 'teacher_workspace_phone.dart';
 part 'teacher_workspace_wide.dart';
@@ -320,6 +322,8 @@ class _TeacherState extends State<TeacherWorkspace> {
         if (!wide)
           for (final t in [_Section.register, _Section.classes, _Section.calls])
             MoreItem(t.name, t.icon, t.nameFor(l)),
+        MoreItem('joinRequests', LucideIcons.userPlus, l.joinRequests),
+        MoreItem('departures', LucideIcons.logOut, l.leaveQueue),
         MoreItem('reader', LucideIcons.bookOpen, l.reader),
         MoreItem('invite', LucideIcons.userPlus, l.invitePupil),
         if (!wide) MoreItem('refresh', LucideIcons.refreshCw, l.refresh),
@@ -328,6 +332,10 @@ class _TeacherState extends State<TeacherWorkspace> {
     );
     if (!mounted || choice == null) return;
     switch (choice) {
+      case 'joinRequests':
+        await open(const DirectoryScreen(role: UserRole.teacher));
+      case 'departures':
+        await open(const PendingLeavesScreen());
       case 'reader':
         await open(const ReaderScreen());
       case 'invite':

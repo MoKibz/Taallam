@@ -8,6 +8,7 @@ import '../hifz/hifz_lesson_parts.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../parent/parent_home.dart';
+import '../parent/leave_screen.dart';
 import '../parent/update_store.dart';
 import '../profile/profile_labels.dart';
 import '../profile/profile_screen.dart';
@@ -80,6 +81,7 @@ class _FamilyHomeState extends State<FamilyHome> {
           if (parent) ...[
             MoreItem('activity', LucideIcons.timer, l.familyWeekly),
             MoreItem('teacher', LucideIcons.users, l.manageTeachers),
+            MoreItem('enrolment', LucideIcons.graduationCap, l.leaveTitle),
             MoreItem('device', LucideIcons.monitorSmartphone, l.deviceCode),
           ],
         ],
@@ -106,13 +108,26 @@ class _FamilyHomeState extends State<FamilyHome> {
         case 'teacher':
           await open(TransferScreen(student: s!));
         case 'directory':
-          await open(const DirectoryScreen(role: UserRole.parent));
+          await open(
+            DirectoryScreen(role: UserRole.parent, initialStudentId: s?.id),
+          );
         case 'invite':
           await open(
             const OnboardingForm(mode: SetupMode.invitation, family: true),
           );
         case 'signout':
           await db.auth.signOut();
+        case 'enrolment':
+          await open(
+            ParentLeaveScreen(
+              studentId: s!.id,
+              studentName: s.fullName,
+              browsePage: (_) => DirectoryScreen(
+                role: UserRole.parent,
+                initialStudentId: s.id,
+              ),
+            ),
+          );
         case 'device':
           final code = await db.rpc(
             'child_device_code',

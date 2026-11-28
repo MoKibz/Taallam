@@ -60,6 +60,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('This pupil is enrolled'), findsOneWidget);
     expect(calls, isNot(contains('/rest/v1/rpc/browse_madrasas')));
+    await tester.tap(find.text('Enrolment'));
+    await tester.pumpAndSettle();
+    expect(find.text('Currently enrolled'), findsOneWidget);
+    expect(find.text('Stop lessons now'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(calls, isNot(contains('/rest/v1/rpc/browse_madrasas')));
     await tester.tap(find.text('Add a pupil'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Fictional pupil two');

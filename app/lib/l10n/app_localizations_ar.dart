@@ -9,6 +9,60 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get leaveTitle => 'الالتحاق';
+
+  @override
+  String get leaveQueue => 'طلبات المغادرة';
+
+  @override
+  String get leaveNoRequests => 'لا توجد طلبات مغادرة تنتظر التأكيد.';
+
+  @override
+  String get leaveNone => 'لا يوجد التحاق قائم لهذا الطالب.';
+
+  @override
+  String get leaveActive => 'الالتحاق قائم';
+
+  @override
+  String get leaveRequest => 'طلب المغادرة';
+
+  @override
+  String get leaveRequestDetail => 'اطلب إنهاء هذا الالتحاق. قد تستمر الدروس حتى تأكيد المغادرة. يحتفظ طفلك بسجله التعليمي.';
+
+  @override
+  String get leavePending => 'بانتظار تأكيد المغادرة';
+
+  @override
+  String get leavePendingDetail => 'يجب أن يؤكد المعلم أو فريق الدعم المخوّل المغادرة قبل أن يتمكن الطالب من استعراض مدارس أخرى.';
+
+  @override
+  String get leaveClosed => 'تم تأكيد المغادرة';
+
+  @override
+  String get leaveClosedDetail => 'يحتفظ طفلك بسجله التعليمي. استخدم خيار البحث عن مدرسة للعثور على مكان جديد.';
+
+  @override
+  String get leaveStop => 'إيقاف الدروس الآن';
+
+  @override
+  String get leaveStopDetail => 'ستتوقف الدروس الجارية الآن ويُلغى وصول المعلمين إلى سجل الطالب. تحتفظ الأسرة بحق الوصول. يبقى الالتحاق قائماً حتى تقديم طلب المغادرة وتأكيده.';
+
+  @override
+  String get leaveStopped => 'توقفت الدروس وانتهى وصول المعلمين.';
+
+  @override
+  String get leaveHelp => 'للمساعدة، شارك رقم الالتحاق هذا مع مدرستك أو جهة دعم المنصة التي تتواصل معها عادةً.';
+
+  @override
+  String get leaveReference => 'رقم الالتحاق';
+
+  @override
+  String get leaveConfirm => 'تأكيد المغادرة';
+
+  @override
+  String get leaveConfirmDetail => 'سيُغلق الالتحاق وتنتهي أي دروس متبقية وصلاحية التدريس. تحتفظ الأسرة بسجل الطالب ويمكنها البحث عن مكان جديد.';
+
+  @override
   String get demoChooseAccount => 'اختر حسابًا تجريبيًا';
 
   @override
