@@ -76,3 +76,12 @@ The app routes are `/signin`, `/` (the signed-in home), and `/invite/:code` (fam
 - English parent updates can be reviewed and approved directly. Urdu and Arabic require a fluent teacher to edit both versions and confirm their wording before approval.
 
 To replay from the original data, end the active lesson, close the review clients, run `scripts/reset_seed.sh` and reopen the clients. For the broader device and media test record, see the [verification report](verification.md).
+
+## Try parent signup and enrolment
+
+To run alongside another review build, use `MADRASA_REVIEW_PORT=5182 scripts/ui_review.sh web` and open http://localhost:5182. Apply pending local migrations with `supabase migration up --local` before starting. A fresh seed includes one fictional published monthly listing.
+
+1. In the Teacher tab, use **More → Invite a family** and enter a fictional name, track and the guardian email for the Parent role card from the seed. Copy the family invitation link. Open it in another tab and select **Parent**.
+2. Change a field and tap **Save progress**. Close the tab and reopen the link, or sign in as the same guardian and choose **Options → Accept invitation** to resume. Check the details, give consent and tap **Complete signup**. Reopen the same link to see the receipt.
+3. From the Parent home, **Options → Find a madrasa** starts with the selected child. Use **Add a pupil** to try an unenrolled sibling. Open **Al-Noor Madrasa**, read its monthly rate and reviews and request a place. As Teacher, **More → Joining requests** lets you assign a teacher and accept, or decline. The organiser manages the listing in the requests workspace.
+4. For an enrolled pupil, open **Enrolment**. **Request to leave** starts the administrative process. **Stop lessons now** immediately ends teaching access and can be used independently. For support, the screen provides a reference to share with the family's usual contact. The responsible teacher can use **More → Departure requests** to confirm. Open the marketplace again for the same child to see listings.
