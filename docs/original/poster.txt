@@ -1,0 +1,99 @@
+Madrasa App — Project Overview
+Madrasa App
+(working name) · what we're building
+A Quran-only classroom app
+for madrasas, teachers, students and parents, like Zoom or Teams but focused only on the Quran.
+    The teacher
+calls
+the student (audio only), they share
+one mushaf
+, and the teacher marks it as the child reads.
+    Everything is logged, so
+attendance, progress and parent updates take no extra work
+.
+Who uses it
+Madrasa
+Owns all accounts. Adds teachers, sees every class, holds the plan.
+Teacher
+Adds students (name → send link), calls them, marks the mushaf, sets
+sabak
+, keeps notes on each child.
+Student
+Joins the call, reads, sees the teacher's marks live, does sabak and practice.
+Parent
+Can
+listen in
+to any call. Sees mistakes, time read and attendance, in their own language.
+Each
+teacher + student pair
+has its own mushaf copy, and every mark, sabak and note stays on it.
+How a lesson works
+1
+Teacher taps Call
+Rings the student like WhatsApp.
+2
+Student joins
+A parent can drop in to listen.
+3
+Mushaf opens
+Teacher marks the
+start
+and
+end
+point.
+4
+Child reads
+Wrong words get a
+red box
+. Correct ones stay clean.
+5
+Wrap up
+Set sabak, add notes, end call.
+ٱلْحَمْدُ
+لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ۝
+            ٱلرَّحْمَٰنِ
+ٱلرَّحِيمِ
+۝
+            مَٰلِكِ
+يَوْمِ
+ٱلدِّينِ
+۝
+start
+end
+mistake
+The mushaf
+Real Quran text that looks exactly like the printed mushaf (King Fahd fonts), but every word can be tapped and marked. Madani and IndoPak layouts.
+After the call, automatically
+📋 Register
+Who attended
+🧾 Lesson log
+What was read, every mistake
+📈 Patterns
+Repeated mistakes flagged
+🎯 Practice
+Built from this child's mistakes
+✉️ Parent update
+In their language, teacher-approved
+🛡️
+Safe by design
+Audio only:
+no camera, no screen sharing. The madrasa controls accounts, parents can always listen, and recordings are deleted after 48 hours.
+🤲
+Pricing
+Free as sadaqah:
+about 3 teaching hours a month, 1 class, 5 students.
+Paid:
+more hours and seats, priced for each region.
+🏆
+Hackathon
+Mosque & Madrassah Hackathon, 27–29 Nov, track
+Madrassah Next
+. It covers all 3 challenges: per-child practice, a quick register with parent updates, and messages in other languages.
+📱
+Built with
+Flutter
+apps for phone and desktop, on one server. Later: an
+AI coach
+that learns each child's patterns, and an
+open-source
+release.

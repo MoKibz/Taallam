@@ -1,0 +1,55 @@
+Madrasa Platform — Flow
+Madrasa Platform
+· how it works
+Connects madrasas and teachers with students online, in the UK and abroad. Two things to learn:
+reading the Quran
+and
+hifz
+.
+Who teaches
+Who learns
+🕌 Madrasa
+Signs up and adds its own teachers and pupils.
+👤 Individual teacher
+Signs up alone and takes their own students.
+🧒 Madrasa pupil
+At the mosque 2 days a week. The other days, learns with the teacher on the app.
+🌍 New family
+Finds a madrasa or teacher on the platform, in the UK or abroad.
+1
+The platform links each student to a teacher
+Madrasa pupils get a link from their madrasa. New families choose a madrasa or teacher.
+2
+Student profile
+Every student gets one: progress, mistakes, notes, what they know.
+It belongs to the student.
+If the teacher changes, the progress stays.
+3
+· Pick what to learn
+📖 Reading the Quran
+Arabic text with the English translation, and the meaning of each word when you tap it.
+🧠 Hifz (memorising)
+Sabak
+(new lesson) →
+Sabqi
+(recent revision) →
+Manzil
+(old revision).
+5
+After the lesson
+Attendance and mistakes are saved.
+The next lesson or homework is set.
+The parent gets a short update.
+4
+Live lesson
+📹 teacher on camera · 🎙️ student audio only
+Teacher calls
+Student sees the teacher.
+Same Quran
+Both see the same page.
+Student reads
+Or recites from memory.
+Teacher marks
+Mistakes show up live.
+The loop repeats every lesson, whether it happens at the mosque or on the app.
+saved to profile

@@ -1,0 +1,31 @@
+Madrasa App (working name) · what we're building
+ A Quran-only classroom app for madrasas, teachers, students and parents, like Zoom or Teams but focused only on the Quran. The teacher calls the student (audio only),
+ they share one mushaf, and the teacher marks it as the child reads. Everything is logged, so attendance, progress and parent updates take no extra work.
+
+ Who uses it                                                                       How a lesson works
+    MADRASA                              TEACHER                                     1                             2                             3                         4                           5
+  Owns all accounts. Adds               Adds students (name → send                   Teacher taps Call             Student joins                 Mushaf opens              Child reads                 Wrap up
+  teachers, sees every class, holds     link), calls them, marks the                 Rings the student        ➜    A parent can drop in     ➜    Teacher marks the ➜ Wrong words get a             ➜   Set sabak, add
+  the plan.                             mushaf, sets sabak, keeps notes              like WhatsApp.                to listen.                    start and end point. red box. Correct                 notes, end call.
+                                        on each child.                                                                                                                ones stay clean.
+
+
+                                                                                     ‫ٱْلَح ْم ُد ِهَّلِل َرِّب ٱْلَٰع َلِم َني ۝ ٱلَّرْح َٰم ِن ٱلَّرِح يِم‬     The mushaf
+    STUDENT                              PARENT                                                                                                                 Real Quran text that looks exactly like the printed mushaf
+  Joins the call, reads, sees the       Can listen in to any call. Sees                                 ‫۝ َٰم ِلِك َيْوِم ٱلِّديِن ۝‬                            (King Fahd fonts), but every word can be tapped and
+  teacher's marks live, does sabak      mistakes, time read and                                                                                                 marked. Madani and IndoPak layouts.
+  and practice.                         attendance, in their own                     start     end      mistake
+                                        language.
+                                                                                     After the call, automatically
+                                                                                         📋 Register                🧾 Lesson log                 📈 Patterns               🎯 Practice                ✉️ Parent update
+                                                                                         Who attended              What was read, every         Repeated mistakes        Built from this child's   In their language,
+ Each teacher + student pair has its own mushaf copy, and every mark,                                              mistake                      flagged                  mistakes                  teacher-approved
+ sabak and note stays on it.
+
+ 🛡️ Safe by design                                      🤲 Pricing                                                 🏆 Hackathon                                               📱 Built with
+ Audio only: no camera, no screen sharing. The          Free as sadaqah: about 3 teaching hours a                 Mosque & Madrassah Hackathon, 27–29 Nov,                  Flutter apps for phone and desktop, on one
+ madrasa controls accounts, parents can always          month, 1 class, 5 students. Paid: more hours              track Madrassah Next. It covers all 3                     server. Later: an AI coach that learns each
+ listen, and recordings are deleted after 48            and seats, priced for each region.                        challenges: per-child practice, a quick register          child's patterns, and an open-source release.
+ hours.                                                                                                           with parent updates, and messages in other
+                                                                                                                  languages.
+

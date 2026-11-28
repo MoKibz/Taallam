@@ -1,0 +1,212 @@
+# 04 · Data model
+
+**This file is the source of truth for table and column names.** If you change the schema, change this file in the same commit.
+
+Database: Postgres (Supabase). All ids are `uuid` unless stated. All tables have `created_at timestamptz default now()`.
+
+## Word IDs
+
+A word is identified by the text `surah:ayah:word`, all 1-based, for example `2:255:4`.
+
+- Stored as `text` in the database.
+- Ranges are a pair `from_word`, `to_word`, inclusive, in reading order.
+- To compare or sort, parse into three integers; do not sort as text.
+- The app's Quran data provides, for each word ID: its page, line and position in each layout, its glyph, and its English meaning.
+
+## Tables
+
+### organisations
+A madrasa, or an individual teacher treated as an organisation of one.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | |
+| name | text | |
+| kind | text | `madrasa` or `individual` |
+| country | text | ISO code, e.g. `GB` |
+| languages | text[] | Languages lessons are offered in |
+| tracks | text[] | Any of `reading`, `hifz` |
+| plan | text | `free` or `paid` |
+| minutes_per_month | int | Call allowance. Free default: 180 |
+| seats | int | Student limit. Free default: 5 |
+
+### profiles
+One row per signed-in person. `id` equals the Supabase auth user id.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | = auth.users.id |
+| full_name | text | |
+| role | text | `admin`, `teacher`, `student`, `parent` |
+| language | text | UI and message language, e.g. `en`, `ur`, `ar` |
+| org_id | uuid null | For admins and teachers |
+
+### students
+The student profile. **Everything about progress hangs off this row, not off a teacher.**
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | |
+| picture | text | Pupil-selected icon. One of car (default), rocket, kite, boat, ball, plane or bike. Only the pupil can change it. |
+| profile_id | uuid null | The student's own login, once they have one |
+| full_name | text | |
+| track | text | `reading`, `hifz` or `both` |
+| mushaf_layout | text | `madani15` (default), `indopak15`, `indopak13` |
+| home_org_id | uuid null | The madrasa they attend in person, if any |
+
+### guardians
+| Column | Type | Notes |
+|---|---|---|
+| student_id | uuid fk | |
+| parent_id | uuid fk profiles | |
+| consent_at | timestamptz null | Set when the parent accepts the invite |
+
+### assignments
+Which teacher currently teaches which student. Changing teacher = close one row, open another.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | |
+| student_id | uuid fk | |
+| teacher_id | uuid fk profiles | |
+| org_id | uuid fk | |
+| started_at | timestamptz | |
+| ended_at | timestamptz null | Null means active |
+
+### sessions
+One lesson, online or in person.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | |
+| student_id | uuid fk | |
+| teacher_id | uuid fk profiles | |
+| org_id | uuid fk | |
+| mode | text | `online` or `in_person` |
+| track | text | `reading` or `hifz` |
+| started_at | timestamptz | |
+| ended_at | timestamptz null | |
+| from_word | text null | Range start |
+| to_word | text null | Range end |
+| attendance | text | `present`, `late`, `absent`. Default `present` when the student joins |
+| attendance_edited_by | uuid null | Set when a teacher corrects it |
+| attendance_edited_at | timestamptz null | |
+| recording_path | text null | |
+| recording_expires_at | timestamptz null | Always `ended_at + 48 hours` when a recording exists |
+
+Minutes used by an organisation in a month = sum of `ended_at - started_at` over its `online` sessions.
+
+### marks
+One mistake on one word.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | Generated on the teacher's device so it can be sent in realtime first |
+| student_id | uuid fk | **The owner.** Marks follow the student. |
+| session_id | uuid fk | |
+| word_id | text | `surah:ayah:word` |
+| type | text | `tajweed`, `pronunciation`, `forgot`, `wrong_word`, `stop` |
+| note | text null | |
+| created_by | uuid fk profiles | The teacher |
+
+Index on `(student_id, word_id)` and `(session_id)`.
+
+### tasks
+Work set for a student: a reading range, or a hifz part.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | |
+| student_id | uuid fk | |
+| kind | text | `reading`, `sabak`, `sabqi`, `manzil` |
+| from_word | text | |
+| to_word | text | |
+| due_date | date null | |
+| status | text | `set`, `done`, `needs_repeat` |
+| set_by | uuid fk profiles | |
+| set_in_session | uuid null fk sessions | |
+| graded_in_session | uuid null fk sessions | |
+| self_read_at | timestamptz null | When the student tapped "I've read this" |
+
+### notes
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | |
+| student_id | uuid fk | |
+| author_id | uuid fk profiles | |
+| kind | text | `strength`, `weakness`, `general` |
+| body | text | |
+
+### know_items
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | |
+| student_id | uuid fk | |
+| label | text | e.g. "Surah Al-Mulk", "Dua before eating", "Ikhfa rule" |
+| status | text | `know` or `dont_know` |
+
+### parent_messages
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | |
+| student_id | uuid fk | |
+| session_id | uuid fk | |
+| language | text | |
+| body | text | The full version |
+| body_simple | text null | The simple-reading version |
+| status | text | `draft`, `approved`, `sent` |
+| approved_by | uuid null fk profiles | |
+| sent_at | timestamptz null | |
+
+### join_requests (SHOULD)
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid pk | |
+| parent_id | uuid fk profiles | |
+| org_id | uuid fk | |
+| student_name | text | |
+| status | text | `pending`, `accepted`, `declined` |
+
+## Access rules (row-level security)
+
+Write these as Postgres RLS policies. In plain words:
+
+- **Teacher:** can read and write a student's data only while they have an active assignment for that student.
+- **Admin:** can read everything for students with an active assignment in their organisation.
+- **Parent:** can read their own children's data (via `guardians`), and only `parent_messages` with status `sent`. Cannot write marks, tasks or notes.
+- **Student:** can read their own profile, marks, tasks and sessions (needed for calls and practice). Can set `self_read_at` on their own tasks. Teacher notes, knowledge assessments and attendance edit logs are visible to authorised adults only.
+- Nobody outside these can read a student's data. Past teachers lose access when their assignment ends.
+
+## Seed data (made-up)
+
+`supabase/seed.sql` must create at least:
+
+- **Organisations:** "Al-Noor Madrasa" (madrasa, GB) and "Ustadh Bilal" (individual, GB).
+- **Teachers:** Ustadha Amina and Ustadh Yusuf at Al-Noor; Ustadh Bilal.
+- **Students of Ustadha Amina:**
+  - **Ahmed**, reading track, with past marks that are mostly `tajweed`, including one word marked in three sessions.
+  - **Maryam**, hifz track, with past marks that are mostly `forgot`, on different ayahs from Ahmed's.
+  - **Zayd**, reading track, clean record (so "Needs help" has contrast).
+- **Parents:** one per student. Ahmed's parent has language `ur`; Maryam's has `ar`; Zayd's has `en`.
+- At least 4 past sessions each for Ahmed and Maryam, spread over the last 3 weeks, mixing `online` and `in_person`.
+- One open task per student.
+
+All names are fictional. Do not use real people.
+
+## Working foundation additions
+
+Sessions persist `current_page` (integer, initially 1), `text_hidden` (boolean, initially false) and `joined_at` (nullable timestamp). Attendance is initially unknown for a ringing call. An in-person session starts present. The append-only `attendance_edits` table stores id, session_id, student_id, edited_by, previous, replacement and created_at. The student uses the narrowly scoped `mark_task_read(task_id)` operation to timestamp their own task.
+
+Single-use invitations are held in private.invites. Store only token digests. A seven-day staff or family invite is bound to the recipient’s verified email. Accepting a family invite creates the guardian consent and teacher assignment together. A consenting parent can issue a ten-minute pupil device code. The child-login function redeems it once for the pupil’s own session.
+
+A teacher approves and sends a parent update through send_parent_update in one transaction. The family sees only sent rows. Private reading_clock and reading_days record a pupil’s foreground reader time, keyed by student_id. weekly_read_seconds returns the last seven calendar days to an authorised viewer. Opening a second reader replaces the active timer for that pupil.
+
+The security-invoker views repeated_words, repeated_types and needs_help derive practice and prioritisation. correct_attendance preserves each transition in attendance_edits. change_teacher closes the old assignment and opens the new one atomically. end_lesson locks the session, grades the tasks, writes the next work, saves the note and creates one message draft. A retry returns the completed session.
+
+parent_messages.requested_language records the first consenting guardian’s language for draft review. The language column identifies the actual saved wording. An English fallback is never labelled as an Urdu or Arabic translation.
+
+Each teacher–student pair may have one open session per lesson mode. The client can resume that session after a retry. The Realtime publication includes `sessions`, `parent_messages` and `tasks`. An invalid, expired or already used staff/family invitation produces the same application error. The private invitation store is never returned to an app.
+
+A consenting guardian can call `stop_teaching_assignment(p_assignment)` with no replacement. It ends open lessons for that teacher and pupil, closes the assignment, and preserves the pupil’s record. New lessons take a lock on the active assignment. A later `accept_transfer_invite` can set `p_previous` to null when the pupil has no teacher.
+
+An online session changing from an open lesson to an ended lesson inserts a durable row in `private.media_closures` in the same transaction. Only the service role can reserve or finish a room opening, claim pending closures, or acknowledge a confirmed deletion. Short-lived rows in `private.media_openers` let a closing worker wait for an in-flight creation or recover after an interrupted request. Ending an assignment must first end its active sessions in the same transaction. Assignment closure is serialized with session creation and rejected while an open session remains.

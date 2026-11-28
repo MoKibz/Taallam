@@ -1,0 +1,34 @@
+Madrasa         Platform           · how it works
+Connects madrasas and teachers with students online, in the UK and abroad. Two things to learn: reading the Quran and hifz.
+                                           WHO TEACHES                                                                                                 WHO LEARNS
+
+  🕌 Madrasa                                           👤 Individual teacher                                 🧒 Madrasa pupil                                       🌍 New family
+  Signs up and adds its own teachers and              Signs up alone and takes their own                   At the mosque 2 days a week. The other                Finds a madrasa or teacher on the
+  pupils.                                             students.                                            days, learns with the teacher on the app.             platform, in the UK or abroad.
+
+
+   1 The platform links each student to a teacher Madrasa pupils get a link from their madrasa. New families choose a madrasa or teacher.
+
+                                                                           3 · PICK WHAT TO LEARN
+   2 Student profile
+  Every student gets one: progress, mistakes, notes, what                  📖 Reading the Quran                                                 🧠 Hifz (memorising)
+  they know.                                                               Arabic text with the English translation, and the meaning           Sabak (new lesson) → Sabqi (recent revision) → Manzil
+  It belongs to the student. If the teacher changes, the                   of each word when you tap it.                                       (old revision).
+  progress stays.
+
+                                 saved to profile
+
+
+
+
+   5 After the lesson                                                     4 Live lesson 📹 teacher on camera · 🎙️ student audio only
+  Attendance and mistakes are saved.
+  The next lesson or homework is set.                                     Teacher calls                     Same Quran                         Student reads                   Teacher marks
+  The parent gets a short update.                                         Student sees the teacher.    ➜
+                                                                                                            Both see the same page.      ➜
+                                                                                                                                               Or recites from memory.    ➜
+                                                                                                                                                                               Mistakes show up live.
+
+
+                                                              The loop repeats every lesson, whether it happens at the mosque or on the app.
+
