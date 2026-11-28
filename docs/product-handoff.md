@@ -30,16 +30,16 @@
 
 Use `family_signup_open` with the code, or without it to resume the latest valid draft. Handle draft, none, completed and unavailable states. Send current field values and the returned version on save. If the version is stale, reopen before changing the saved form. Show consent at finish. A lost response can be retried without creating another enrolment.
 
-**Marketplace.** Select the pupil first. A parent can create an unenrolled pupil with consent. For an eligible pupil, show published madrasa descriptions, monthly rates with currency, reviews and the option to request a place. The organisation reviews the request and assigns a teacher on acceptance. A verified guardian may review a madrasa their pupil attended. Reviews returned to browsers omit family identifiers. Individual providers remain invitation-only. Monthly listing rates describe tuition; platform subscription pricing is still undecided.
+**Marketplace.** Parent and pupil accounts can read published profiles, teaching samples, monthly prices and guardian reviews. Browsing works before enrolment, during lessons and during a departure request. Teachers and madrasa administrators use the staff workspace to manage profiles or incoming requests according to their role.
 
 | Selected pupil | Parent experience |
 |---|---|
-| Unenrolled | Browse, read reviews, request a place and see request status. A sibling’s enrolment does not block this pupil. |
-| Enrolled | Show the current place and a departure request. The backend blocks marketplace browsing, including direct listing/review access. |
-| Leave requested | Show pending confirmation and a support route. The guardian can stop lessons immediately, ending active sessions and teacher access. That safety action alone does not open the marketplace. |
-| Departure confirmed | The responsible teacher or authorised support closes the enrolment. Browsing reopens and the same pupil can join elsewhere with their history. Support credentials belong on the server. |
+| Unenrolled | Browse and request a place for this pupil. An enrolled sibling can stay with their current teacher. |
+| Enrolled | Browse and review the current enrolment. A new application requires a completed departure. |
+| Leave requested | Browse and see the pending confirmation. The guardian can stop lessons immediately, ending teaching access. |
+| Departure confirmed | Request a new place and keep the pupil’s learning history. |
 
-The integrated Flutter app now includes the replacement directory, enrolment and leave screens. Use the pupil-scoped calls in the [marketplace contract](marketplace.md). The legacy name-only join form cannot implement these rules. The [signup contract](05-architecture.md) gives the call signatures and responses.
+The [marketplace contract](marketplace.md) describes provider publication, views, reviews and enrolment. The [local review guide](ui-review-setup.md) gives the demo accounts and walkthrough.
 
 ## Frontend acceptance and release
 

@@ -143,7 +143,7 @@ Future<void> launchMadrasa({required bool family, String? demoTicket}) async {
         localReview: localReview,
         open: (role) async {
           if (localReview) {
-            final email = reviewEmail(role);
+            final email = reviewEmail(role, page: kIsWeb ? Uri.base : null);
             const password = String.fromEnvironment('LOCAL_REVIEW_PASSWORD');
             if (email.isEmpty || password.isEmpty) {
               throw StateError('Local review credentials required');

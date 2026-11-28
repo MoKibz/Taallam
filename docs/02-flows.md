@@ -21,10 +21,11 @@ The picture version is `madrasa-platform-flow.png`. This file is the detailed ve
 3. Final consent creates the guardian link and teacher assignment together. Reopening a completed invitation as the same guardian returns only a completion receipt.
 4. The guardian can issue a separate one-time code for the pupil's device.
 
-**B2. New family (marketplace backend)**
-1. A parent creates a pupil profile with consent, or selects an existing unenrolled pupil.
-2. They browse published madrasa listings and reviews, then request a place for that pupil.
-3. The receiving organisation accepts and assigns a teacher. The same pupil keeps their history. Independent teachers still use direct invitations.
+**B2. Discover a teacher or madrasa**
+
+1. A signed-in pupil or parent opens Marketplace from Home, including while enrolled. They can browse published profiles, watch a teaching sample and read the price and reviews.
+2. A parent chooses a consenting, unenrolled pupil before requesting a place. A family with no pupil can create one with consent. A pupil account has read-only access.
+3. The provider reviews the request. Acceptance assigns the teacher and keeps the pupil’s history. An existing enrolment must end before a new application for that same pupil.
 
 ## C. Live lesson
 

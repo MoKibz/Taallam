@@ -37,7 +37,7 @@ if not password:
     sys.exit('Cannot find the local seed password')
 settings={'SUPABASE_URL':url,'SUPABASE_ANON_KEY':stack['ANON_KEY'],'LOCAL_UI_REVIEW':'true',
           'LOCAL_REVIEW_PASSWORD':password[1]}
-for role,login in [('TEACHER','amina'),('STUDENT','ahmed'),('PARENT','ahmed.parent')]:
+for role,login in [('TEACHER','amina'),('STUDENT','ahmed'),('PARENT','ahmed.parent'),('INDIVIDUAL','bilal'),('MADRASA','admin')]:
     settings['LOCAL_REVIEW_'+role+'_EMAIL']=login+'@madrasa.test'
 (folder/'defines.json').write_text(json.dumps(settings))
 PY

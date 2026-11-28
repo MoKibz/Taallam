@@ -79,12 +79,15 @@ To replay from the original data, end the active lesson, close the review client
 
 ## Try parent signup and enrolment
 
-To run alongside another review build, use `MADRASA_REVIEW_PORT=5182 scripts/ui_review.sh web` and open http://localhost:5182. Apply pending local migrations with `supabase migration up --local` before starting. A fresh seed includes one fictional published monthly listing.
+To run alongside another review build, use `MADRASA_REVIEW_PORT=5182 scripts/ui_review.sh web` and open http://localhost:5182. Apply pending local migrations with `supabase migration up --local` before starting. A fresh seed includes Al-Noor Madrasa, Ustadh Bilal and an unenrolled sibling named Safa. For an existing local demo, run `scripts/seed_marketplace_demo.sh` after the migrations to add the fixtures without a reset.
 
 1. In the Teacher tab, use **Students → Invite a family** and enter a fictional name, track and the guardian email for the Parent role card from the seed. Copy the family invitation link. Open it in another tab and select **Parent**.
 2. Change a field and tap **Save progress**. Close the tab and reopen the link, or sign in as the same guardian and choose **Options → Accept invitation** to resume. Check the details, give consent and tap **Complete signup**. Reopen the same link to see the receipt.
-3. From the Parent home, **Options → Find a madrasa** starts with the selected child. Use **Add a pupil** to try an unenrolled sibling. Open **Al-Noor Madrasa**, read its monthly rate and reviews and request a place. As Teacher, **More → Joining requests** lets you assign a teacher and accept, or decline. The organiser manages the listing in the requests workspace.
-4. For an enrolled pupil, open **Enrolment**. **Request to leave** starts the administrative process. **Stop lessons now** immediately ends teaching access and can be used independently. For support, the screen provides a reference to share with the family's usual contact. The responsible teacher can use **More → Departure requests** to confirm. Open the marketplace again for the same child to see listings.
+3. From **Parent → Marketplace**, pick Ahmed to browse the two published profiles. Open Ustadh Bilal, read the lesson details and tap **Watch teaching sample**. Switch the pupil to Safa to request a place. At Al-Noor Madrasa you can select a named programme with its own price. Ahmed’s existing class stays available for the call demo.
+4. From **Student → Marketplace**, Ahmed can browse the same prices, profiles, samples and reviews. The parent controls applications. A current enrolment or pending departure prevents another application for the same pupil while allowing browsing.
+5. Use **Teacher → More tools → Joining requests** to review requests to Al-Noor Madrasa, assign a teacher and accept or decline. The parent sees the result by reopening the marketplace.
+6. To show editing on the same local web build, open `/?provider=individual` and tap **Teacher → More tools → Marketplace profile**. For the madrasa use `/?provider=madrasa` and tap **Teacher → Marketplace profile**. Each opens the seeded provider’s own workspace. Use the plain URL for the usual classroom teacher. These shortcuts require a loopback debug review build.
+7. For an enrolled pupil, **Enrolment → Request to leave** starts departure. **Stop lessons now** ends teaching access immediately. A teacher can confirm under **More tools → Departure requests**, or support can confirm through its trusted service. Confirmation makes the pupil eligible to join elsewhere.
 
 ### Checking passage selection
 

@@ -4,7 +4,7 @@ Things the team has not decided. **Agents: do not guess. Use the default in the 
 
 | # | Question | Why it matters | Default for now |
 |---|---|---|---|
-| 1 | **Who vets individual teachers?** A madrasa vets its own staff, but an individual teacher has nobody above them. | Child safety and trust. Judges and parents will ask. | Individual teachers can only teach students whose parent invited or accepted them directly. No public listing of individuals until a vetting process exists. |
+| 1 | **Who vets individual teachers?** A madrasa vets its own staff, but an individual teacher has nobody above them. | Child safety and trust. Judges and parents will ask. | Individual teachers can draft a profile. A trusted reviewer must approve the individual and the stated qualifications before publication. The seed uses a fictional approval for the demo. The reviewer and evidence standard for a real pilot remain open. |
 | 2 | **Is the teacher's video included in recordings,** or audio only? | Storage size and privacy. | Audio only. |
 | 3 | **Which English translation?** | It must have a licence that allows use in an app. | Pick one whose licence clearly allows it, record it in `DISCLOSURES.md`, and make it swappable. |
 | 4 | **Which mushaf layout is the default?** Madani 15-line, or IndoPak, which many UK madrasas use. | Children should see the print they learn from. | Madani 15-line for the hackathon; layout is a per-student setting. |

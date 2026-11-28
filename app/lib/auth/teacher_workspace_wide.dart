@@ -61,7 +61,7 @@ extension _TeacherWide on _TeacherState {
                             padding: EdgeInsets.zero,
                             shrinkWrap: true,
                             children: [
-                              for (final tool in classroomTools)
+                              for (final tool in classroomTools(d))
                                 RailItem(
                                   icon: tool.icon,
                                   label: tool.label,
