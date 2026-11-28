@@ -57,6 +57,7 @@ const ids = Object.fromEntries(
     "assignment",
     "lesson",
     "mark",
+    "secondMark",
   ].map((k) => [k, crypto.randomUUID()]),
 );
 const password = crypto.randomBytes(24).toString("hex");
@@ -258,8 +259,20 @@ async function finish() {
         { host, key, token: users[i].access_token, lesson: ids.lesson },
       );
     }
-    stage = "broadcast mark";
-    const mark = { id: ids.mark, word_id: "1:4:2", type: "tajweed" };
+    stage = "save selected phrase";
+    const range = { from_word: "1:4:1", to_word: "1:4:2" };
+    const [saved] = await api(0, "PATCH", "rest/v1/sessions?id=eq." + ids.lesson, range);
+    need(saved.from_word === range.from_word && saved.to_word === range.to_word, "range did not save");
+    const mark = { id: ids.mark, word_id: range.to_word, type: "tajweed" };
+    const rows = [mark, { ...mark, id: ids.secondMark, word_id: range.from_word }].map(
+      (word) => ({ ...word, student_id: ids.pupil, session_id: ids.lesson, created_by: ids.teacher }),
+    );
+    await api(0, "POST", "rest/v1/marks", rows, 201);
+    await api(0, "POST", "rest/v1/marks", [
+      { ...rows[0], id: crypto.randomUUID() },
+      { ...rows[1], id: crypto.randomUUID(), word_id: "invalid" },
+    ], 400);
+    stage = "broadcast persisted mark";
     const sentEvent = await pages[0].evaluate(
       (mark) =>
         window.qaChannel.send({
@@ -278,18 +291,6 @@ async function finish() {
         { timeout: 15000 },
       );
     }
-    await api(
-      0,
-      "POST",
-      "rest/v1/marks",
-      {
-        ...mark,
-        student_id: ids.pupil,
-        session_id: ids.lesson,
-        created_by: ids.teacher,
-      },
-      201,
-    );
     for (let i = 1; i < 3; i++) {
       const marks = await api(
         i,
@@ -297,7 +298,7 @@ async function finish() {
         "rest/v1/marks?select=id,word_id&session_id=eq." + ids.lesson,
       );
       need(
-        marks.length === 1 && marks[0].word_id === "1:4:2",
+        marks.length === 2 && rows.every((row) => marks.some((item) => item.id === row.id && item.word_id === row.word_id)),
         "mark not visible to family",
       );
     }
@@ -326,7 +327,7 @@ async function finish() {
       "rest/v1/marks?select=id,word_id&session_id=eq." + ids.lesson,
     );
     need(
-      recovered.length === 1 && recovered[0].id === ids.mark,
+      recovered.length === 2 && recovered.some((item) => item.id === ids.mark),
       "mark missing after reconnect",
     );
     console.log(
