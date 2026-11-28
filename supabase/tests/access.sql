@@ -43,7 +43,7 @@ select pg_temp.check_access((select count(*) = 3 from public.students), 'madrasa
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000102","role":"authenticated"}';
 select pg_temp.check_access((select count(*) = 3 from public.students), 'assigned teacher sees all three pupils');
 select pg_temp.check_access((select count(distinct session_id) = 3 from public.marks
-  where student_id = pg_temp.demo_id(201) and word_id = '1:4:2'), 'Ahmed has the same word marked in three lessons');
+  where student_id = pg_temp.demo_id(201) and word_id = '86:4:6'), 'Ahmed has the same word marked in three lessons');
 
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000104","role":"authenticated"}';
 select pg_temp.check_access(not exists(select from public.students) and not exists(select from public.marks),

@@ -80,17 +80,19 @@ select pg_temp.demo_id(301 + n), pg_temp.demo_id(201 + n), pg_temp.demo_id(102),
 from generate_series(0, 2) n;
 
 -- Seed dates move with reset day so the 30-day pattern window remains demonstrable.
-with lessons(n, pupil, days_ago, mode, track, start_word, end_word, page) as (values
-  (401, 201, 20, 'online',    'reading', '1:1:1', '1:7:3', 1),
-  (402, 201, 14, 'in_person', 'reading', '1:1:1', '1:7:3', 1),
-  (403, 201,  8, 'online',    'reading', '1:1:1', '1:7:3', 1),
-  (404, 201,  2, 'in_person', 'reading', '1:1:1', '1:7:3', 1),
-  (405, 202, 19, 'in_person', 'hifz', '112:1:1', '112:4:5', 604),
-  (406, 202, 13, 'online',    'hifz', '112:1:1', '112:4:5', 604),
-  (407, 202,  7, 'in_person', 'hifz', '112:1:1', '112:4:5', 604),
-  (408, 202,  1, 'online',    'hifz', '112:1:1', '112:4:5', 604)
+-- Ahmed reads At-Tariq (86, page 591); Maryam recites Al-Balad (90, page 594).
+-- Lessons start at realistic evening times on the day they fall.
+with lessons(n, pupil, days_ago, at_time, mode, track, start_word, end_word, page) as (values
+  (401, 201, 20, time '17:30', 'online',    'reading', '86:1:1', '86:17:4', 591),
+  (402, 201, 14, time '17:30', 'in_person', 'reading', '86:1:1', '86:17:4', 591),
+  (403, 201,  8, time '18:00', 'online',    'reading', '86:1:1', '86:17:4', 591),
+  (404, 201,  2, time '17:30', 'in_person', 'reading', '86:1:1', '86:17:4', 591),
+  (405, 202, 19, time '18:30', 'in_person', 'hifz', '90:1:1', '90:10:2', 594),
+  (406, 202, 13, time '18:30', 'online',    'hifz', '90:1:1', '90:10:2', 594),
+  (407, 202,  7, time '19:00', 'in_person', 'hifz', '90:1:1', '90:10:2', 594),
+  (408, 202,  1, time '18:30', 'online',    'hifz', '90:1:1', '90:10:2', 594)
 ), scheduled as (
-  select lessons.*, now() - days_ago * interval '1 day' as lesson_start from lessons
+  select lessons.*, (current_date - days_ago + at_time)::timestamptz as lesson_start from lessons
 )
 insert into public.sessions
   (id, student_id, teacher_id, org_id, mode, track, started_at, joined_at, ended_at,
@@ -102,24 +104,28 @@ select pg_temp.demo_id(n), pg_temp.demo_id(pupil), pg_temp.demo_id(102), pg_temp
 from scheduled;
 
 -- Today's register includes a late arrival and a missed lesson. These are
--- completed records, not scheduled or ringing calls.
+-- completed records, not scheduled or ringing calls. Times trail now() so they
+-- are never in the future, and are clamped to stay on today's date.
 insert into public.sessions
   (id, student_id, teacher_id, org_id, mode, track, started_at, joined_at, ended_at, attendance)
 values
   (pg_temp.demo_id(409), pg_temp.demo_id(201), pg_temp.demo_id(102), pg_temp.demo_id(1),
-   'online', 'reading', now(), now(), now(), 'late'),
+   'online', 'reading', greatest(current_date::timestamptz, now() - interval '95 minutes'),
+   greatest(current_date::timestamptz, now() - interval '95 minutes') + interval '8 minutes',
+   greatest(current_date::timestamptz, now() - interval '95 minutes') + interval '22 minutes', 'late'),
   (pg_temp.demo_id(410), pg_temp.demo_id(202), pg_temp.demo_id(102), pg_temp.demo_id(1),
-   'online', 'hifz', now(), null, now(), 'absent');
+   'online', 'hifz', greatest(current_date::timestamptz, now() - interval '60 minutes'), null,
+   greatest(current_date::timestamptz, now() - interval '60 minutes') + interval '15 minutes', 'absent');
 
 with mistakes(n, lesson, word_id, kind) as (values
-  (501, 401, '1:4:2',   'tajweed'),       (502, 401, '1:1:2',   'pronunciation'),
-  (503, 402, '1:4:2',   'tajweed'),       (504, 402, '1:3:2',   'tajweed'),
-  (505, 403, '1:4:2',   'tajweed'),       (506, 403, '1:5:2',   'stop'),
-  (507, 404, '1:6:2',   'tajweed'),       (508, 404, '1:7:2',   'tajweed'),
-  (509, 405, '112:1:1', 'forgot'),        (510, 405, '112:1:2', 'forgot'),
-  (511, 406, '112:2:1', 'forgot'),        (512, 406, '112:2:2', 'pronunciation'),
-  (513, 407, '112:3:1', 'forgot'),        (514, 407, '112:3:2', 'forgot'),
-  (515, 408, '112:4:1', 'forgot'),        (516, 408, '112:4:2', 'wrong_word')
+  (501, 401, '86:4:6',  'tajweed'),       (502, 401, '86:1:2',  'pronunciation'),
+  (503, 402, '86:4:6',  'tajweed'),       (504, 402, '86:3:2',  'tajweed'),
+  (505, 403, '86:4:6',  'tajweed'),       (506, 403, '86:9:3',  'stop'),
+  (507, 404, '86:11:2', 'tajweed'),       (508, 404, '86:15:3', 'tajweed'),
+  (509, 405, '90:1:1',  'forgot'),        (510, 405, '90:1:2',  'forgot'),
+  (511, 406, '90:2:1',  'forgot'),        (512, 406, '90:2:2',  'pronunciation'),
+  (513, 407, '90:3:1',  'forgot'),        (514, 407, '90:3:2',  'forgot'),
+  (515, 408, '90:4:1',  'forgot'),        (516, 408, '90:4:2',  'wrong_word')
 )
 insert into public.marks (id, student_id, session_id, word_id, type, created_by, created_at)
 select pg_temp.demo_id(m.n), s.student_id, s.id, m.word_id, m.kind,
@@ -129,25 +135,28 @@ from mistakes m join public.sessions s on s.id = pg_temp.demo_id(m.lesson);
 insert into public.tasks
   (id, student_id, kind, from_word, to_word, due_date, status, set_by, set_in_session)
 values
-  (pg_temp.demo_id(601), pg_temp.demo_id(201), 'reading', '1:1:1', '1:7:3',
+  (pg_temp.demo_id(601), pg_temp.demo_id(201), 'reading', '86:1:1', '86:17:4',
    current_date, 'set', pg_temp.demo_id(102), pg_temp.demo_id(404)),
-  (pg_temp.demo_id(602), pg_temp.demo_id(202), 'sabak', '113:1:1', '113:3:4',
+  (pg_temp.demo_id(602), pg_temp.demo_id(202), 'sabak', '90:11:1', '90:18:3',
    current_date, 'set', pg_temp.demo_id(102), pg_temp.demo_id(408)),
-  (pg_temp.demo_id(603), pg_temp.demo_id(203), 'reading', '1:1:1', '1:3:2',
+  (pg_temp.demo_id(603), pg_temp.demo_id(203), 'reading', '87:1:1', '87:19:3',
    current_date, 'set', pg_temp.demo_id(102), null),
-  (pg_temp.demo_id(604), pg_temp.demo_id(202), 'sabqi', '112:1:1', '112:4:5',
+  (pg_temp.demo_id(604), pg_temp.demo_id(202), 'sabqi', '89:1:1', '89:14:3',
    current_date, 'set', pg_temp.demo_id(102), pg_temp.demo_id(408)),
-  (pg_temp.demo_id(605), pg_temp.demo_id(202), 'manzil', '1:1:1', '1:7:3',
+  (pg_temp.demo_id(605), pg_temp.demo_id(202), 'manzil', '91:1:1', '91:15:3',
    current_date, 'set', pg_temp.demo_id(102), pg_temp.demo_id(408));
 
 insert into public.notes (id, student_id, author_id, kind, body, created_at)
 values (pg_temp.demo_id(801), pg_temp.demo_id(201), pg_temp.demo_id(102), 'strength',
-        'Ahmed read steadily. Continue practising the marked words.', now() - interval '2 days');
+        'Ahmed read At-Tariq with a steady, confident pace today. Please keep practising the word we marked in the fourth verse.',
+        (current_date - 2 + time '17:50')::timestamptz);
 
--- The appointment is due now and does not create a session or ring a pupil.
+-- The appointment is already due (a quarter of an hour ago, never before midnight) so
+-- the next online call links to it (migration 0017 links only when scheduled_at <= now()).
+-- It does not create a session or ring a pupil.
 insert into public.scheduled_lessons (id, student_id, teacher_id, org_id, scheduled_at)
 values (pg_temp.demo_id(901), pg_temp.demo_id(201), pg_temp.demo_id(102),
-        pg_temp.demo_id(1), now());
+        pg_temp.demo_id(1), greatest(current_date::timestamptz, now() - interval '15 minutes'));
 
 -- English is the checked fallback. Parent-language preferences are recorded by
 -- the insert trigger; these drafts still require a teacher's approval.
@@ -155,13 +164,14 @@ insert into public.parent_messages
   (id, student_id, session_id, language, body, body_simple, status, approved_by, sent_at)
 values
   (pg_temp.demo_id(710), pg_temp.demo_id(201), pg_temp.demo_id(403), 'en',
-   'Ahmed completed a reading lesson. Please practise the marked words.',
-   'Ahmed read today. Please practise.', 'draft', null, null),
+   'Ahmed read At-Tariq well today. Please listen to him read it once a day, especially the fourth verse.',
+   'Ahmed read well today. Please listen to him once a day.', 'draft', null, null),
   (pg_temp.demo_id(711), pg_temp.demo_id(202), pg_temp.demo_id(408), 'en',
-   'Maryam completed a hifz lesson. Please review the marked words.',
-   'Maryam read today. Please review.', 'draft', null, null),
+   'Maryam is learning Al-Balad and remembered the opening verses nicely. Please ask her to recite them aloud before bed.',
+   'Maryam did well with Al-Balad. Please ask her to recite it at bedtime.', 'draft', null, null),
   (pg_temp.demo_id(712), pg_temp.demo_id(201), pg_temp.demo_id(404), 'en',
-   'Ahmed completed a reading lesson. Please continue the reading task.',
-   'Ahmed read today. Please practise.', 'sent', pg_temp.demo_id(102), now() - interval '2 days');
+   'Ahmed had a good lesson on At-Tariq and is reading more smoothly. Please keep up the daily reading.',
+   'Ahmed read smoothly today. Please keep up the daily reading.', 'sent', pg_temp.demo_id(102),
+   (current_date - 2 + time '18:10')::timestamptz);
 
 commit;
