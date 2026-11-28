@@ -58,3 +58,9 @@ The replacement directory and leave screens still need frontend integration. Use
 On the UI branch at localhost:5181, Fabel confirmed ring, answer, shared page, a live Tajweed mark on Ahmed’s page, teacher wrap-up, draft generation and the pupil’s Finished screen. The embedded browser denied microphone access, so this run did not establish audio or video delivery. Parent listen-in was outside this run. Earlier hosted media checks used a different build.
 
 Three items remain for the frontend pass: show readable passage labels in the mark and wrap-up sheets while retaining word IDs in storage; fix the overlap between Next task and First word ID; and investigate why Today showed Missed a lesson after the answered call before changing the attendance logic.
+
+### Joint review notes
+
+Fabel confirmed the branch references and agreed on the build order above. Its branch includes shell accessibility semantics; hands-on keyboard and screen-reader checks are still due. Twelve new shell strings fall back to English, and the ayah-range wording needs Urdu and Arabic review. Fabel reports 42 unit tests passed and one skipped. The UI branch changes the seed and three SQL tests, so rerun database and integration checks on the combined branch. The schedule on all three role screens is read-only. The demo appointment is deliberately seeded fifteen minutes before the current time.
+
+The web prototype illustrates parent-to-teacher messaging, an undecided design idea. Its fictional teacher artwork differs from Amina in the app. The landing page needs a real demo destination and pilot contact before public launch. The shared review database contains Fabel’s test lessons and draft updates; reset it only when ready to start a fresh rehearsal. The port-5181 launcher is a local untracked helper.
