@@ -210,11 +210,11 @@ export function Ascii() {
     };
 
     /** Stars that fall across the sky and burst where they meet the mountains. */
-    const SPLASH = 3.2; // seconds from a star landing until the words have closed over again
+    const SPLASH = 2.2; // seconds from a star landing until the words have closed over again
     /** Where falling star `k` is at time `t`: how long it has been going, how long its flight is, and where it lands. */
     const fall = (k: number, t: number) => {
       const halfW = w / 2 / h;
-      const period = 4.8 + 4.2 * hash(k, 1);
+      const period = 3.6 + 4.2 * hash(k, 1);
       const at = t + period * hash(k, 2);
       const n = Math.floor(at / period), u = at - n * period;
       const speed = 0.6 + 0.5 * hash(k + 5, n);
@@ -235,10 +235,11 @@ export function Ascii() {
         const f = fall(k, t);
         const e = (f.u - f.flight) / f.life;
         if (e < 0 || e >= 1) continue;
-        const big = (0.24 + 0.12 * hash(f.n, k + 21)) * h * dpr; // how far the ripple runs
-        const cx = (f.ex * h + w / 2) * dpr, cy = (f.end + 0.09) * h * dpr;
-        const hole = big * 0.5 * Math.min(1, e * 14) * (1 - Math.pow(e, 2.4)); // opens at once, heals slowly
-        const band = Math.max(7 * dpr, big * 0.1);
+        const big = (0.13 + 0.07 * hash(f.n, k + 21)) * h * dpr; // how far the ripple runs
+        const cx = (f.ex * h + w / 2) * dpr, cy = (f.end + 0.06) * h * dpr;
+        const out = 1 - Math.pow(1 - e, 3);
+        const hole = big * 0.42 * Math.min(1, e * 9) * (1 - Math.pow(e, 2.2)); // opens at once, heals slowly
+        const ring = big * (0.2 + 0.8 * out), band = Math.max(6 * dpr, big * 0.16);
         ctx.save();
         ctx.translate(cx, cy);
         ctx.scale(1, 0.7); // wider than tall, like a ripple seen from the side
@@ -253,20 +254,14 @@ export function Ascii() {
           ctx.arc(0, 0, hole, 0, 6.2832);
           ctx.fill();
         }
-        // Three ripples, one after another, each fainter than the last.
-        for (let wave = 0; wave < 3; wave++) {
-          const we = e * 1.5 - wave * 0.16;
-          if (we <= 0 || we >= 1) continue;
-          const ring = big * (0.15 + 0.85 * (1 - Math.pow(1 - we, 3)));
-          const g = ctx.createRadialGradient(0, 0, Math.max(0, ring - band), 0, 0, ring + band);
-          g.addColorStop(0, 'rgba(0,0,0,0)');
-          g.addColorStop(0.5, `rgba(0,0,0,${(1 - 0.25 * wave) * (1 - we) * (1 - we)})`);
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(0, 0, ring + band, 0, 6.2832);
-          ctx.fill();
-        }
+        const g = ctx.createRadialGradient(0, 0, Math.max(0, ring - band), 0, 0, ring + band);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(0.5, `rgba(0,0,0,${0.95 * (1 - e) * (1 - e)})`);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, ring + band, 0, 6.2832);
+        ctx.fill();
         ctx.restore();
         const reach = big + band + 2;
         dirty.push(Math.floor(cx - reach), Math.floor(cy - reach), Math.ceil(cx + reach), Math.ceil(cy + reach));
@@ -287,28 +282,13 @@ export function Ascii() {
             const q = j / steps;
             free(hx + 0.42 * len * q, hy - 0.9 * len * q, Math.max(1, Math.round((N - 1) * Math.pow(1 - q, 1.25))));
           }
-        } else if (u < f.flight + 1.5) {
-          const s = u - f.flight, e = s / 1.5;
-          for (let a = 0; a < 34; a++) {
+        } else if (u < f.flight + 1.1) {
+          const s = u - f.flight, e = s / 1.1;
+          for (let a = 0; a < 16; a++) {
             // Each bit is thrown up and outwards, then falls back under its own weight.
-            const side = (hash(a, n + k) - 0.5) * 0.7, up = 0.25 + 0.5 * hash(a + 40, n + k);
+            const side = (hash(a, n + k) - 0.5) * 0.34, up = 0.16 + 0.22 * hash(a + 40, n + k);
             const level = Math.round((N - 1) * (1 - e) * (0.55 + 0.45 * hash(a + 80, n)));
-            free(f.ex + side * s, f.end + 0.04 - up * s + 0.6 * s * s, level);
-          }
-          // Whole pieces of the writing are torn loose, spin away and fade.
-          const cx = (f.ex * h + w / 2) * dpr, cy = (f.end + 0.09) * h * dpr;
-          const pw = 46 * dpr, ph = 17 * dpr;
-          for (let a = 0; a < 12; a++) {
-            const sx = cx + (hash(a + 7, n) - 0.5) * 0.2 * h * dpr, sy = cy + (hash(n, a + 13) - 0.3) * 0.08 * h * dpr;
-            const vx = (hash(a + 19, n + k) - 0.5) * 0.75, vy = 0.3 + 0.5 * hash(a + 23, n + k);
-            const x = sx + vx * s * h * dpr, y = sy + (-vy * s + 0.62 * s * s) * h * dpr;
-            ctx.save();
-            ctx.globalAlpha = Math.pow(1 - e, 1.5);
-            ctx.translate(x, y);
-            ctx.rotate((hash(a, n + 31) - 0.5) * 7 * s);
-            ctx.drawImage(lit, sx - pw / 2, sy - ph / 2, pw, ph, -pw / 2, -ph / 2, pw, ph);
-            ctx.restore();
-            dirty.push(Math.floor(x - pw), Math.floor(y - pw), Math.ceil(x + pw), Math.ceil(y + pw));
+            free(f.ex + side * s, f.end + 0.02 - up * s + 0.42 * s * s, level);
           }
         }
         if (box[2] > box[0]) dirty.push(box[0], box[1], box[2], box[3]);
