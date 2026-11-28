@@ -27,6 +27,19 @@ void main() {
           }
         }
       }
+      final joined = (await QuranData.page(450, layout)).words;
+      final first = joined.singleWhere((word) => word.id == '37:130:3');
+      final second = joined.singleWhere((word) => word.id == '37:130:4');
+      expect(first.line, second.line);
+      expect(first.box.contains(second.box.center), isFalse);
+      expect(second.box.contains(first.box.center), isFalse);
+      for (final id in ['15:7:1', '72:16:1']) {
+        final page = await QuranData.page(QuranData.pageOf(id, layout), layout);
+        expect(
+          page.words.singleWhere((word) => word.id == id).text,
+          contains(' '),
+        );
+      }
       expect(seen, hasLength(77432));
       expect(QuranData.pageOf('114:6:3', layout), 610);
     },
