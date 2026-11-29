@@ -1,3 +1,5 @@
+import '../follow/follow_client.dart';
+import '../follow/follow_screen.dart';
 import '../core/side_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,6 +49,20 @@ Future<void> openReading(
           wordId: wordId,
           rangeEnd: endWord,
         ),
+      ),
+    ),
+  );
+}
+
+Future<void> openFollowReading(BuildContext context, String? wordId) async {
+  await QuranData.load();
+  if (!context.mounted) return;
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => FollowReadingScreen(
+        page: wordId == null
+            ? 1
+            : QuranData.pageOf(wordId, MushafLayout.madani15),
       ),
     ),
   );
@@ -176,6 +192,9 @@ class _StudentHomeState extends State<StudentHome> {
                   studentId: widget.student.id,
                 ),
                 onDone: task == null || saving ? null : () => markRead(task),
+                onFollow: followAvailable
+                    ? () => openFollowReading(context, task?.fromWord)
+                    : null,
               );
             },
           ),
@@ -219,11 +238,15 @@ class StudentTaskCard extends StatelessWidget {
     required this.completed,
     required this.onRead,
     required this.onDone,
+    this.onFollow,
   });
   final StudentTask? task;
   final bool completed;
   final VoidCallback onRead;
   final VoidCallback? onDone;
+
+  /// Opens the trial read-aloud helper. Null hides the button.
+  final VoidCallback? onFollow;
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -261,6 +284,19 @@ class StudentTaskCard extends StatelessWidget {
               onPressed: completed ? null : onDone,
               icon: const Icon(LucideIcons.check, size: 17),
               label: Text(completed ? l.homeReadAlready : l.done),
+            ),
+          if (onFollow != null)
+            FilledButton.tonalIcon(
+              style: FilledButton.styleFrom(
+                backgroundColor: colors.surface.withValues(alpha: .8),
+                shape: const StadiumBorder(),
+                minimumSize: const Size(80, 48),
+                foregroundColor: colors.ink,
+                side: BorderSide(color: colors.accent.withValues(alpha: .35)),
+              ),
+              onPressed: onFollow,
+              icon: const Icon(LucideIcons.mic, size: 17),
+              label: Text(l.followOpen),
             ),
         ],
       ),

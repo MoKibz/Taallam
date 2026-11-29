@@ -39,6 +39,10 @@ settings={'SUPABASE_URL':url,'SUPABASE_ANON_KEY':stack['ANON_KEY'],'LOCAL_UI_REV
           'LOCAL_REVIEW_PASSWORD':password[1]}
 for role,login in [('TEACHER','amina'),('STUDENT','ahmed'),('PARENT','ahmed.parent')]:
     settings['LOCAL_REVIEW_'+role+'_EMAIL']=login+'@madrasa.test'
+# Optional read-aloud trial (docs/09-open-questions.md, item 14).
+import os
+for name in ('FOLLOW_SERVER_URL','FOLLOW_SERVER_TOKEN'):
+    if os.environ.get(name): settings[name]=os.environ[name]
 (folder/'defines.json').write_text(json.dumps(settings))
 PY
 if [[ "$device" != web-server && "$(uname -m)" == arm64 ]]; then

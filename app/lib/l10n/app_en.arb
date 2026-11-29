@@ -798,5 +798,20 @@
   "shellOtherDay": "Choose another day.",
   "shellNothingToGoOver": "Nothing to go over",
   "shellGoOverHint": "Words from your lessons will show here.",
-  "shellNoLessonHint": "The teacher will set the next time."
+  "shellNoLessonHint": "The teacher will set the next time.",
+  "followTitle": "Read aloud",
+  "followOpen": "Read aloud",
+  "followPage": "Page {page}",
+  "@followPage": {"placeholders": {"page": {"type": "int"}}},
+  "followPreviousPage": "Previous page",
+  "followNextPage": "Next page",
+  "followStart": "Start reading",
+  "followStop": "Stop",
+  "followStartAgain": "Start again",
+  "followConnecting": "Connecting…",
+  "followReady": "Tap Start and read aloud.",
+  "followListening": "Listening…",
+  "followMicrophoneOff": "Turn on the microphone for this app in Settings.",
+  "followUnavailable": "The reading helper is not available right now.",
+  "followNote": "Trial feature. Your voice goes to the reading server to find your place. It is not saved."
 }

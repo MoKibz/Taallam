@@ -2376,6 +2376,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The teacher will set the next time.'**
   String get shellNoLessonHint;
+
+  /// No description provided for @followTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud'**
+  String get followTitle;
+
+  /// No description provided for @followOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud'**
+  String get followOpen;
+
+  /// No description provided for @followPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String followPage(int page);
+
+  /// No description provided for @followPreviousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get followPreviousPage;
+
+  /// No description provided for @followNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get followNextPage;
+
+  /// No description provided for @followStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start reading'**
+  String get followStart;
+
+  /// No description provided for @followStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get followStop;
+
+  /// No description provided for @followStartAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get followStartAgain;
+
+  /// No description provided for @followConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get followConnecting;
+
+  /// No description provided for @followReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Start and read aloud.'**
+  String get followReady;
+
+  /// No description provided for @followListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get followListening;
+
+  /// No description provided for @followMicrophoneOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on the microphone for this app in Settings.'**
+  String get followMicrophoneOff;
+
+  /// No description provided for @followUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The reading helper is not available right now.'**
+  String get followUnavailable;
+
+  /// No description provided for @followNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial feature. Your voice goes to the reading server to find your place. It is not saved.'**
+  String get followNote;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

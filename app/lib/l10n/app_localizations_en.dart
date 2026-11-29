@@ -1284,4 +1284,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shellNoLessonHint => 'The teacher will set the next time.';
+
+  @override
+  String get followTitle => 'Read aloud';
+
+  @override
+  String get followOpen => 'Read aloud';
+
+  @override
+  String followPage(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get followPreviousPage => 'Previous page';
+
+  @override
+  String get followNextPage => 'Next page';
+
+  @override
+  String get followStart => 'Start reading';
+
+  @override
+  String get followStop => 'Stop';
+
+  @override
+  String get followStartAgain => 'Start again';
+
+  @override
+  String get followConnecting => 'Connecting…';
+
+  @override
+  String get followReady => 'Tap Start and read aloud.';
+
+  @override
+  String get followListening => 'Listening…';
+
+  @override
+  String get followMicrophoneOff => 'Turn on the microphone for this app in Settings.';
+
+  @override
+  String get followUnavailable => 'The reading helper is not available right now.';
+
+  @override
+  String get followNote => 'Trial feature. Your voice goes to the reading server to find your place. It is not saved.';
 }

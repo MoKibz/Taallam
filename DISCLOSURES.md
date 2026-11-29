@@ -5,6 +5,7 @@ Hackathon rule: teams must disclose prior work and public libraries. Add a row w
 ## Prior work
 
 - Planning documents in `docs/` and the flow chart, written before the build day. No app code was written before the event.
+- **The read-aloud trial uses a separate server that predates the event.** The "Read aloud" button (off unless a build names a server) talks to a recitation-tracking server from the team's earlier `tarteel-replica` project, first committed in August 2026. During the event it gained a faster speech engine, an access token and the app screen in `app/lib/follow/`. It is not part of this repository.
 
 ## Foundation
 
@@ -41,6 +42,9 @@ Package versions and transitive dependencies are recorded in the application loc
 | uuid | Generate client mark and lesson IDs | MIT |
 | supabase-js | Server-side identity management in the pupil device-code exchange | MIT |
 | flutter_tts | Parent updates read aloud using device voices | MIT |
+| record | Microphone audio for the read-aloud trial | BSD-3-Clause |
+| web_socket_channel | Connection to the read-aloud trial server | BSD-3-Clause |
+| tarteel-ai/whisper-base-ar-quran (on the trial server only) | Speech model that finds the pupil's place while reading aloud. It returns word positions only; no Quran text from it is shown | Apache-2.0 |
 
 ## Hosted demo and verification
 
