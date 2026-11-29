@@ -19,7 +19,8 @@ void main() {
         MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: StudentNavigation(
-            calls: SizedBox(key: calls),
+            calls: (_) => SizedBox(key: calls),
+            recap: () => const Text("Recap content"),
             home: (profile) =>
                 TextButton(onPressed: profile, child: const Text('Homework')),
             reader: (active) {
@@ -49,11 +50,14 @@ void main() {
       expect(find.text('Homework'), findsOneWidget);
       t.view.physicalSize = const Size(1240, 844);
       await t.pumpAndSettle();
-      expect(find.byType(RailItem), findsNWidgets(3));
+      expect(find.byType(RailItem), findsNWidgets(4));
       await t.tap(find.text('Quran'));
       await t.pumpAndSettle();
       expect(reader.currentContext, same(readerContext));
       expect(find.text('page 53'), findsOneWidget);
+      await t.tap(find.text('Recap'));
+      await t.pumpAndSettle();
+      expect(find.text('Recap content'), findsOneWidget);
       expect(calls.currentContext, same(listener));
     },
   );

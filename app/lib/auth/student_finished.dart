@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../quran/recap.dart';
 import '../l10n/recap_strings.dart';
+import '../l10n/student_navigation_strings.dart';
 import 'student_home.dart';
 
 class StudentFinished extends StatefulWidget {
@@ -127,7 +128,9 @@ class _StudentFinishedState extends State<StudentFinished> {
                   FilledButton(
                     onPressed:
                         widget.onDone ?? () => Navigator.of(context).pop(),
-                    child: Text(l.done),
+                    child: Text(
+                      StudentNavigationStrings.of(context).backToHome,
+                    ),
                   ),
                 ],
               ),

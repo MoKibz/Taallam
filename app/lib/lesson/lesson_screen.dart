@@ -36,10 +36,11 @@ class LessonScreen extends StatefulWidget {
     required this.role,
     this.onMinimise,
     this.onFinished,
+    this.onReturnHome,
     this.keyboardFocus,
     this.media,
   });
-  final VoidCallback? onMinimise, onFinished;
+  final VoidCallback? onMinimise, onFinished, onReturnHome;
   final FocusNode? keyboardFocus;
   final LessonMediaControls? media;
   final String sessionId;
@@ -113,12 +114,16 @@ class _LessonScreenState extends State<LessonScreen> {
         if (widget.role == UserRole.student) {
           final studentId = channel.session!.studentId;
           final sessionId = widget.sessionId;
+          final returnHome = widget.onReturnHome;
           navigator.pushReplacement(
             MaterialPageRoute<void>(
               builder: (c) => StudentFinished(
                 studentId: studentId,
                 sessionId: sessionId,
-                onDone: () => Navigator.of(c).pop(),
+                onDone: () {
+                  Navigator.of(c).pop();
+                  returnHome?.call();
+                },
               ),
             ),
           );
