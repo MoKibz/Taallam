@@ -165,6 +165,15 @@ class _NativeDemoGateState extends State<NativeDemoGate> {
                           if (invited) ...[
                             for (final item in [
                               ('teacher', l.teacher, LucideIcons.graduationCap),
+                              if (widget.localReview &&
+                                  const String.fromEnvironment(
+                                    'LOCAL_REVIEW_TEACHER2_EMAIL',
+                                  ).isNotEmpty)
+                                (
+                                  'teacher2',
+                                  '${l.teacher} 2',
+                                  LucideIcons.graduationCap,
+                                ),
                               ('student', l.student, LucideIcons.bookOpen),
                               ('parent', l.parent, LucideIcons.usersRound),
                             ])
