@@ -67,3 +67,18 @@ The project owner supplied the TAallam calligraphy and its Icon Composer package
 ## Marketplace sample clips
 
 The two 15-second captioned videos in `app/assets/marketplace/` were made for the demo from this project’s iOS simulator captures of fictional accounts. They illustrate reading and revision in the app. The Quran artwork retains the source and attribution listed above. The providers and qualifications in the demo are fictional.
+
+## Landing page (`landing/`)
+
+| Name | Purpose | Licence |
+|---|---|---|
+| React, React DOM | Landing page UI | MIT |
+| Vite, @vitejs/plugin-react | Landing page build and preview | MIT |
+| TypeScript | Type checking for the landing page | Apache-2.0 |
+| @types/react, @types/react-dom | Type definitions | MIT |
+| motion (with framer-motion, motion-dom, motion-utils) | Scroll-linked effects and the animated icons | MIT |
+| lucide-animated (pqoqubbw/icons) | Nine animated icon components, copied into `landing/src/icons/` with their licence | MIT |
+| Ta’allam logo (`landing/public/logo.png`, `favicon.png`) | Brand mark in the landing page header, footer and browser tab | Supplied by the team |
+| lucide-react | Static icons | ISC |
+| Inter via @fontsource-variable/inter | Typeface | SIL Open Font Licence 1.1 |
+| Quran page 591 image and word boxes | The live demo: the image is copied unchanged from `app/assets/quran/pages/`; the word boxes are a copy of `591.json` with the text field removed. Credited in the page footer. | Artwork: King Fahd Complex usage permission. Word boxes: quran-ws/quran-svg-elements, CC BY 4.0 |
