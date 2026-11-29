@@ -39,13 +39,18 @@ class PlatformRepositories {
       _forStudent('assignments', studentId, Assignment.fromJson);
 
   Future<List<LessonSession>> sessionsForStudent(String studentId) =>
-      _forStudent('sessions', studentId, LessonSession.fromJson);
+      _forStudent(
+        'sessions',
+        studentId,
+        LessonSession.fromJson,
+        allPages: true,
+      );
 
   Future<List<AttendanceEdit>> attendanceEditsForStudent(String studentId) =>
       _forStudent('attendance_edits', studentId, AttendanceEdit.fromJson);
 
   Future<List<MistakeMark>> marksForStudent(String studentId) =>
-      _forStudent('marks', studentId, MistakeMark.fromJson);
+      _forStudent('marks', studentId, MistakeMark.fromJson, allPages: true);
 
   Future<List<StudentTask>> tasksForStudent(String studentId) =>
       _forStudent('tasks', studentId, StudentTask.fromJson);
@@ -100,8 +105,24 @@ class PlatformRepositories {
   Future<List<T>> _forStudent<T>(
     String table,
     String studentId,
-    T Function(Map<String, dynamic>) decode,
-  ) async {
+    T Function(Map<String, dynamic>) decode, {
+    bool allPages = false,
+  }) async {
+    if (allPages) {
+      const batchSize = 500;
+      final results = <T>[];
+      for (var start = 0; ; start += batchSize) {
+        final rows = await _client
+            .from(table)
+            .select()
+            .eq('student_id', studentId)
+            .order('created_at')
+            .order('id')
+            .range(start, start + batchSize - 1);
+        results.addAll(rows.map(decode));
+        if (rows.length < batchSize) return results;
+      }
+    }
     final rows = await _client
         .from(table)
         .select()

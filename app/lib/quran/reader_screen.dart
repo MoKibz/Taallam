@@ -12,6 +12,7 @@ import 'continuous_reader.dart';
 import 'reflow_quran_page.dart';
 import '../l10n/reader_display_strings.dart';
 import 'foundation_page.dart';
+import 'references.dart';
 
 class ReaderScreen extends StatefulWidget {
   const ReaderScreen({
@@ -25,6 +26,8 @@ class ReaderScreen extends StatefulWidget {
     this.initialVerse,
     this.showPagePicker = false,
     this.layout = MushafLayout.madani15,
+    this.onSaveRecord,
+    this.markDetails = const {},
   });
   final int page;
   final String? wordId, rangeEnd;
@@ -32,7 +35,9 @@ class ReaderScreen extends StatefulWidget {
   final String? title, initialVerse;
   final bool showPagePicker;
   final Map<String, WordHighlight> highlights;
+  final Map<String, List<String>> markDetails;
   final MushafLayout layout;
+  final Future<bool> Function()? onSaveRecord;
 
   @override
   State<ReaderScreen> createState() => _ReaderScreenState();
@@ -79,7 +84,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
   void _wake() {
     if (!_visible) setState(() => _visible = true);
     _idle?.cancel();
-    if (MediaQuery.accessibleNavigationOf(context)) return;
+    if (MediaQuery.accessibleNavigationOf(context) ||
+        Theme.of(context).platform == TargetPlatform.macOS ||
+        widget.showPagePicker) {
+      return;
+    }
     _idle = Timer(MadrasaMotion.chromeTimeout, () {
       if (mounted) setState(() => _visible = false);
     });
@@ -236,35 +245,80 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
   }
 
+  Future<void> _chooseMarkedPage(List<int> pages) async {
+    final l = AppLocalizations.of(context)!;
+    final groups = <int, Set<String>>{};
+    for (final entry in widget.highlights.entries) {
+      if (entry.value != WordHighlight.mistake &&
+          entry.value != WordHighlight.repeated) {
+        continue;
+      }
+      final page = QuranData.pageOf(entry.key, _layout);
+      if (pages.contains(page)) {
+        final detail = widget.markDetails[entry.key] ?? const [];
+        (groups[page] ??= {}).add(
+          [verseReference(l, entry.key), ...detail].join(' · '),
+        );
+      }
+    }
+    final ordered = groups.keys.toList()..sort();
+    final selected = await showMadrasaSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: FractionallySizedBox(
+          heightFactor: .65,
+          child: ListView(
+            children: [
+              ListTile(title: Text(l.markHistory)),
+              for (final page in ordered)
+                ListTile(
+                  leading: const Icon(LucideIcons.bookMarked),
+                  title: Text(l.pageNumber(page)),
+                  subtitle: Text(groups[page]!.join('\n')),
+                  selected: page == _page,
+                  onTap: () => Navigator.pop(sheet, page),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (mounted && selected != null) _go(selected);
+  }
+
+  bool _savingRecord = false;
+  Future<void> _saveRecord() async {
+    setState(() => _savingRecord = true);
+    try {
+      final saved = await widget.onSaveRecord!();
+      if (mounted && saved) {
+        showSideNotice(context, ReaderDisplayStrings.of(context).recordSaved);
+      }
+    } catch (_) {
+      if (mounted) {
+        showSideNotice(
+          context,
+          ReaderDisplayStrings.of(context).recordUnavailable,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingRecord = false);
+    }
+  }
+
   Future<void> _chooseSurah() async {
-    final labels = AppLocalizations.of(context)!;
+    final pages = QuranData.availablePagesFor(_layout).toSet();
     final choice = await showMadrasaSheet<int>(
       context: context,
+      isScrollControlled: true,
       showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          children: [
-            Text(
-              labels.quranChooseSurah,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            Expanded(
-              child: ListView(
-                children: [
-                  for (final surah in QuranData.surahsFor(_layout))
-                    if (QuranData.availablePagesFor(
-                      _layout,
-                    ).contains(surah.firstPage))
-                      ListTile(
-                        title: Text('${surah.number}. ${surah.name}'),
-                        trailing: Text(labels.quranPageLabel(surah.firstPage)),
-                        onTap: () => Navigator.pop(context, surah.firstPage),
-                      ),
-                ],
-              ),
-            ),
-          ],
-        ),
+      builder: (_) => _SurahChoices(
+        surahs: [
+          for (final surah in QuranData.surahsFor(_layout))
+            if (pages.contains(surah.firstPage)) surah,
+        ],
       ),
     );
     if (mounted) {
@@ -296,6 +350,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   _turn(1),
               const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
                   _turn(-1),
+              const SingleActivator(LogicalKeyboardKey.pageDown): () =>
+                  _turn(1),
+              const SingleActivator(LogicalKeyboardKey.pageUp): () => _turn(-1),
             },
             child: Focus(
               autofocus: true,
@@ -376,6 +433,24 @@ class _ReaderScreenState extends State<ReaderScreen> {
                               icon: const Icon(LucideIcons.layers2),
                               onPressed: _savingLayout ? null : _chooseEdition,
                             ),
+                            if (widget.highlights.values.any(
+                              (value) =>
+                                  value == WordHighlight.mistake ||
+                                  value == WordHighlight.repeated,
+                            ))
+                              IconButton(
+                                tooltip: labels.markHistory,
+                                icon: const Icon(LucideIcons.bookMarked),
+                                onPressed: () => _chooseMarkedPage(pages),
+                              ),
+                            if (widget.onSaveRecord != null)
+                              IconButton(
+                                tooltip: ReaderDisplayStrings.of(
+                                  context,
+                                ).saveRecord,
+                                icon: const Icon(LucideIcons.download),
+                                onPressed: _savingRecord ? null : _saveRecord,
+                              ),
                             IconButton(
                               tooltip: labels.quranJump,
                               icon: const Icon(LucideIcons.bookOpen),
@@ -562,6 +637,80 @@ class _ReaderScreenState extends State<ReaderScreen> {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _SurahChoices extends StatefulWidget {
+  const _SurahChoices({required this.surahs});
+  final List<QuranSurah> surahs;
+
+  @override
+  State<_SurahChoices> createState() => _SurahChoicesState();
+}
+
+class _SurahChoicesState extends State<_SurahChoices> {
+  String query = '';
+  String normalized(String value) => value
+      .toLowerCase()
+      .replaceAllMapped(RegExp(r'[٠-٩۰-۹]'), (digit) {
+        final code = digit[0]!.codeUnitAt(0);
+        return (code - (code >= 0x06f0 ? 0x06f0 : 0x0660)).toString();
+      })
+      .replaceAll(RegExp(r"[\s’'‐–-]+"), '');
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final numeric = int.tryParse(query);
+    final filtered = widget.surahs
+        .where(
+          (surah) => numeric != null
+              ? surah.number == numeric
+              : normalized(surah.name).contains(query),
+        )
+        .toList();
+    return SafeArea(
+      child: FractionallySizedBox(
+        heightFactor: .75,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: MadrasaSpace.lg),
+          child: Column(
+            children: [
+              Text(
+                l.quranChooseSurah,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: MadrasaSpace.sm),
+              TextField(
+                decoration: InputDecoration(
+                  labelText: ReaderDisplayStrings.of(context).searchSurah,
+                  prefixIcon: const Icon(LucideIcons.search),
+                ),
+                onChanged: (value) => setState(() => query = normalized(value)),
+              ),
+              const SizedBox(height: MadrasaSpace.sm),
+              Expanded(
+                child: filtered.isEmpty
+                    ? Center(child: Text(l.empty))
+                    : ListView.builder(
+                        key: ValueKey(query),
+                        itemCount: filtered.length,
+                        itemBuilder: (context, index) {
+                          final surah = filtered[index];
+                          return ListTile(
+                            title: Text('${surah.number}. ${surah.name}'),
+                            trailing: Text(l.quranPageLabel(surah.firstPage)),
+                            onTap: () =>
+                                Navigator.pop(context, surah.firstPage),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

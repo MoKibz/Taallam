@@ -126,3 +126,14 @@ MADRASA_TRANSFER_SHOWCASE=1 MADRASA_REVIEW_PORT=5191 scripts/ui_review.sh web
 Open http://localhost:5191 in separate tabs for Parent, Teacher and Teacher 2. Parent starts on Ahmed’s home. Open **Options → Enrolment** and request to leave. Amina opens **More tools → Departure requests** and confirms. As Parent, open **Marketplace → Teacher 2**, select **Reading and tajweed** and request a place for Ahmed. As Teacher 2, open **More tools → Joining requests**, accept and assign Teacher 2. Then open **Students → Ahmed**.
 
 Open the **Next task** card to see the passage. Each dated correction opens the Quran on the saved word. The original notes and lesson history remain further down the pupil record. Teacher 2 can see shared learning notes after assignment, while a teacher’s private wrap-up notes remain restricted to their author. The rehearsal changes Ahmed’s local enrolment. Reset the disposable local seed and reapply the fixture to repeat it.
+
+## Rehearse the annotated Quran record
+
+Load the optional fictional reading examples after seeding the local demo.
+
+```sh
+docker exec -i supabase_db_madrasa-platform psql -X -1 -v ON_ERROR_STOP=1 \
+  -U postgres -d postgres < supabase/reading_record_showcase.sql
+```
+
+As Ahmed’s parent, open **Progress → Marks on the Quran**. Scroll through pages, use the marked-pages button to jump to an earlier correction, or use **Save Quran reading record** to create an offline HTML file. The file contains the recorded lesson ranges, licensed Indo-Pak text, highlighted words and their visible correction notes. On Mac use a two-finger vertical scroll, Page Up and Page Down, or the page arrows. As Ahmed, use the **Quran** tab’s searchable surah picker and page list to jump anywhere in the installed edition.

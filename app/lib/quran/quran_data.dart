@@ -208,6 +208,16 @@ class QuranData {
     return [];
   }
 
+  /// The original licensed Indo-Pak word strings, without shaping page artwork.
+  static Future<Map<String, String>> indopakTextOnPage(int number) async => {
+    for (final row in await _indopakRows(number))
+      for (final span in row[1] as List)
+        span[0] as String: (row[0] as String).substring(
+          span[1] as int,
+          span[2] as int,
+        ),
+  };
+
   static Future<PrintedPage> page(
     int number, [
     MushafLayout layout = MushafLayout.madani15,
