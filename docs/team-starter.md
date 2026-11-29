@@ -8,8 +8,8 @@ Try https://madrasa.khubaib.me/ before presenting. If the hosted build or access
 
 ## Get the same beta
 
-    git clone --branch codex/team-beta https://github.com/kas021/Madhouse.git
-    cd Madhouse
+    git clone --branch codex/team-beta https://github.com/kas021/Taallam.git
+    cd Taallam
 
 The starter kit also includes a full source snapshot. Start with README.md, then docs/ui-review-setup.md for required tools, local services, fictional accounts and platform launchers. Run the database reset only against a disposable local demo database. The app is in app/, the database and functions in supabase/, and the website in landing/. For the website run npm ci and npm run dev from landing/. For richer fictional directory listings see scripts/seed_marketplace_showcase.sh and use a local demo database.
 
