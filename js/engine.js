@@ -478,13 +478,19 @@
   }
 
   /* ---------- ASCII field --------------------------------------------- */
-  /* Symbols only, from the contract's set. Never letters. */
+  /* The field is drawn with single, isolated Arabic letters (the alphabet only).
+     Safeguard: letters sit on a checkerboard, so no two letters are ever next to
+     each other in any row or column. The cells between them hold a small dot.
+     The background can therefore never spell a word or any text. Each cell's
+     letter is fixed by a hash of its position; only its brightness animates. */
 
   var CW = 16, CH = 24, COLS = Math.ceil(W / CW), ROWS = Math.ceil(H / CH);
   var RAMP = ['.', '.', ':', ':', '-', '=', '+', '*'];
   var ORI = ['-', '\\', '|', '/'];
   var GLINT = ['*', '+', 'x', 'o', '0', '1', '<', '>', '[', ']', '(', ')', '#', '%'];
   var BLOOM = ['.', ':', '-', '=', '+', '*', '#', '%'];
+  var AR = ['\u0627','\u0628','\u062A','\u062B','\u062C','\u062D','\u062E','\u062F','\u0630','\u0631','\u0632','\u0633','\u0634','\u0635','\u0636','\u0637','\u0638','\u0639','\u063A','\u0641','\u0642','\u0643','\u0644','\u0645','\u0646','\u0647','\u0648','\u064A'];
+  var ARFONT = '"Geeza Pro", "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, ';
   var MONO = 'Menlo, Consolas, "DejaVu Sans Mono", "Courier New", monospace';
   var INK = '#111111', PAPER = '#FFFFFF', GOLD = '#E3A63B', RUST = '#96420A';
   var QPI = Math.PI / 4;
@@ -549,7 +555,7 @@
     if (!c) return;
     c.setTransform(k, 0, 0, k, 0, 0);
     c.clearRect(0, 0, W, H);
-    c.font = '600 15px ' + MONO;
+    c.font = '17px ' + ARFONT + MONO;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
 
@@ -668,6 +674,8 @@
         }
 
         if (a < 0.014 || !ch) continue;
+        if (((col + row) & 1) === 0) { ch = AR[(hash(i, 3.3) * AR.length) | 0]; a *= 1.45; }
+        else { ch = '\u00B7'; a *= 0.5; }
         a *= accent ? gAcc : gBase;
         var colr = accent ? acc : base;
         if (colr !== lastCol) { c.fillStyle = colr; lastCol = colr; }
