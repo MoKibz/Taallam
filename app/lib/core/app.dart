@@ -77,10 +77,12 @@ Future<void> launchMadrasa({required bool family, String? demoTicket}) async {
           routerConfig: router,
           builder: (context, child) => ReaderMarkerColors(
             child: family
-                ? ParentLock(
-                    freshlyAuthenticatedUser: freshlyAuthenticatedUser,
-                    child: child!,
-                  )
+                ? (localReview
+                      ? child!
+                      : ParentLock(
+                          freshlyAuthenticatedUser: freshlyAuthenticatedUser,
+                          child: child!,
+                        ))
                 : TeacherLessonHost(child: child!),
           ),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
