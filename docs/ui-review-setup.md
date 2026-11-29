@@ -137,3 +137,7 @@ docker exec -i supabase_db_madrasa-platform psql -X -1 -v ON_ERROR_STOP=1 \
 ```
 
 As Ahmed’s parent, open **Progress → Marks on the Quran**. Scroll through pages, use the marked-pages button to jump to an earlier correction, or use **Save Quran reading record** to create an offline HTML file. The file contains the recorded lesson ranges, licensed Indo-Pak text, highlighted words and their visible correction notes. On Mac use a two-finger vertical scroll, Page Up and Page Down, or the page arrows. As Ahmed, use the **Quran** tab’s searchable surah picker and page list to jump anywhere in the installed edition.
+
+## Start the password-free showcase
+
+With the local Supabase demo running, use `scripts/showcase.sh` to build and open the local account chooser on the Mac. Use `scripts/showcase.sh pixel` to also open the same demo on a USB-connected Pixel. Leave the terminal running. Choose **Teacher**, **Student** or **Parent**. The fictional parent stays unlocked when the preview is backgrounded. For live calls, keep the local services from **Start the services** running. The local iPhone Simulator launch remains `scripts/ui_review.sh ios`.
