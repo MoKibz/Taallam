@@ -3,8 +3,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../core/shell/shell.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/student_navigation_strings.dart';
+import '../l10n/recap_strings.dart';
 
-/// The call listener lives above the tabs. Visited tabs keep their own state.
+/// The call listener lives above the tabs. Recap reloads on each visit.
 class StudentNavigation extends StatefulWidget {
   const StudentNavigation({
     super.key,
@@ -12,8 +13,10 @@ class StudentNavigation extends StatefulWidget {
     required this.home,
     required this.reader,
     required this.profile,
+    required this.recap,
   });
-  final Widget calls;
+  final Widget Function(VoidCallback goHome) calls;
+  final Widget Function() recap;
   final Widget Function(VoidCallback openProfile) home;
   final Widget Function(bool visible) reader;
   final Widget Function(int visits) profile;
@@ -31,7 +34,7 @@ class _StudentNavigationState extends State<StudentNavigation> {
     setState(() {
       tab = i;
       visited.add(i);
-      if (i == 2) profileVisits++;
+      if (i == 3) profileVisits++;
     });
   }
 
@@ -42,6 +45,10 @@ class _StudentNavigationState extends State<StudentNavigation> {
     final items = [
       NavItem(icon: LucideIcons.house, label: names.home),
       NavItem(icon: LucideIcons.bookOpen, label: names.quran),
+      NavItem(
+        icon: LucideIcons.rotateCcw,
+        label: RecapStrings.of(context).title,
+      ),
       NavItem(icon: LucideIcons.userRound, label: l.profileDetails),
     ];
     final wide = MediaQuery.sizeOf(context).width >= 880;
@@ -84,7 +91,7 @@ class _StudentNavigationState extends State<StudentNavigation> {
                 key: const ValueKey('pupil-body'),
                 child: Column(
                   children: [
-                    widget.calls,
+                    widget.calls(() => select(0)),
                     Expanded(
                       child: IndexedStack(
                         index: tab,
@@ -97,7 +104,11 @@ class _StudentNavigationState extends State<StudentNavigation> {
                             )
                           else
                             const SizedBox.shrink(),
-                          if (visited.contains(2))
+                          if (tab == 2)
+                            widget.recap()
+                          else
+                            const SizedBox.shrink(),
+                          if (visited.contains(3))
                             widget.profile(profileVisits)
                           else
                             const SizedBox.shrink(),

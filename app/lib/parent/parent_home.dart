@@ -12,7 +12,12 @@ import 'sent_update.dart';
 import 'update_store.dart';
 
 class ParentHome extends StatefulWidget {
-  const ParentHome({super.key, required this.student});
+  const ParentHome({
+    super.key,
+    required this.student,
+    this.updatesOnly = false,
+  });
+  final bool updatesOnly;
   final Student student;
   @override
   State<ParentHome> createState() => _ParentHomeState();
@@ -42,7 +47,7 @@ class _ParentHomeState extends State<ParentHome> {
             .where((m) => m.status == MessageStatus.sent && m.sentAt != null)
             .toList()
           ..sort((a, b) => b.sentAt!.compareTo(a.sentAt!));
-    return approved.firstOrNull;
+    return approved;
   });
 
   @override
@@ -54,40 +59,42 @@ class _ParentHomeState extends State<ParentHome> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        IncomingLessonBanner(
-          studentId: widget.student.id,
-          role: UserRole.parent,
-          idle: IdleLesson(studentId: widget.student.id, featured: true),
-        ),
-        const SizedBox(height: MadrasaSpace.xl),
-        Card(
-          margin: EdgeInsets.zero,
-          color: context.colors.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-            side: BorderSide(color: context.colors.line),
+        if (!widget.updatesOnly) ...[
+          IncomingLessonBanner(
+            studentId: widget.student.id,
+            role: UserRole.parent,
+            idle: IdleLesson(studentId: widget.student.id, featured: true),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l.homeLastSix, style: label),
-                const SizedBox(height: MadrasaSpace.lg),
-                StreamBuilder<List<LessonSession>>(
-                  stream: sessions,
-                  builder: (context, snap) {
-                    if (snap.hasError) return Text(l.unavailable);
-                    if (!snap.hasData) return const LinearProgressIndicator();
-                    return LessonDays(lessons: snap.requireData);
-                  },
-                ),
-              ],
+          const SizedBox(height: MadrasaSpace.xl),
+          Card(
+            margin: EdgeInsets.zero,
+            color: context.colors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+              side: BorderSide(color: context.colors.line),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.homeLastSix, style: label),
+                  const SizedBox(height: MadrasaSpace.lg),
+                  StreamBuilder<List<LessonSession>>(
+                    stream: sessions,
+                    builder: (context, snap) {
+                      if (snap.hasError) return Text(l.unavailable);
+                      if (!snap.hasData) return const LinearProgressIndicator();
+                      return LessonDays(lessons: snap.requireData);
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: MadrasaSpace.xl),
-        Text(l.familyLatest, style: label),
+          const SizedBox(height: MadrasaSpace.xl),
+          Text(l.familyLatest, style: label),
+        ],
         const SizedBox(height: MadrasaSpace.sm),
         Card(
           margin: EdgeInsets.zero,
@@ -97,17 +104,29 @@ class _ParentHomeState extends State<ParentHome> {
           ),
           child: Padding(
             padding: const EdgeInsets.all(MadrasaSpace.lg),
-            child: StreamBuilder<ParentMessage?>(
+            child: StreamBuilder<List<ParentMessage>>(
               stream: updates,
               builder: (context, snap) {
                 if (snap.hasError) return Text(l.unavailable);
                 if (snap.connectionState == ConnectionState.waiting) {
                   return const LinearProgressIndicator();
                 }
-                final message = snap.data;
-                return message == null
-                    ? Text(l.familyNoSent)
-                    : SentUpdate(key: ValueKey(message.id), message: message);
+                final messages = snap.data ?? [];
+                if (messages.isEmpty) return Text(l.familyNoSent);
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final message
+                        in widget.updatesOnly ? messages : messages.take(1))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: MadrasaSpace.sm),
+                        child: SentUpdate(
+                          key: ValueKey(message.id),
+                          message: message,
+                        ),
+                      ),
+                  ],
+                );
               },
             ),
           ),

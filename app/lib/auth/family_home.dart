@@ -24,6 +24,9 @@ import '../lesson/lesson_launcher.dart';
 import '../core/reading_timer.dart';
 import '../quran/reader_screen.dart';
 import '../quran/reading_preference.dart';
+import '../quran/recap.dart';
+import '../l10n/student_navigation_strings.dart';
+import '../marketplace/marketplace_screen.dart';
 
 class FamilyHome extends StatefulWidget {
   const FamilyHome({
@@ -42,7 +45,7 @@ class FamilyHome extends StatefulWidget {
 class _FamilyHomeState extends State<FamilyHome> {
   String? chosen;
   final editions = <String, Future<MushafLayout>>{};
-  int revision = 0;
+  int revision = 0, parentTab = 0;
   final db = Supabase.instance.client;
   final schools = <String, Future<String?>>{};
   bool get parent => widget.profile.role == UserRole.parent;
@@ -75,7 +78,6 @@ class _FamilyHomeState extends State<FamilyHome> {
       items: [
         if (parent) MoreItem('reader', LucideIcons.bookOpen, l.reader),
         if (s != null) ...[
-          if (parent) MoreItem('record', LucideIcons.history, l.progressTab),
           if (parent && s.track != StudentTrack.reading)
             MoreItem('hifz', LucideIcons.bookmark, l.hifz),
           if (!parent)
@@ -103,8 +105,6 @@ class _FamilyHomeState extends State<FamilyHome> {
             s?.mushafLayout ?? MushafLayout.madani15,
             studentId: s?.id,
           );
-        case 'record':
-          await open(ProfileScreen(student: s!, role: widget.profile.role));
         case 'hifz':
           await open(HifzToday(student: s!));
         case 'picture':
@@ -220,9 +220,14 @@ class _FamilyHomeState extends State<FamilyHome> {
       final pupil = s;
       return StudentNavigation(
         key: ValueKey(pupil.id),
-        calls: IncomingLessonBanner(
+        calls: (goHome) => IncomingLessonBanner(
           studentId: pupil.id,
           role: UserRole.student,
+          onReturnHome: () {
+            if (!mounted) return;
+            goHome();
+            setState(() => revision++);
+          },
         ),
         home: (openProfile) => Center(
           child: ConstrainedBox(
@@ -279,6 +284,12 @@ class _FamilyHomeState extends State<FamilyHome> {
                   ),
                 ),
         ),
+        recap: () => PupilRecap(
+          load: () async => loadPupilRecap(
+            pupil.id,
+            await preferredReadingEdition(pupil.id, pupil.mushafLayout),
+          ),
+        ),
         profile: (visits) => ProfileScreen(
           student: pupil,
           role: UserRole.student,
@@ -287,54 +298,116 @@ class _FamilyHomeState extends State<FamilyHome> {
         ),
       );
     }
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (parent && s?.homeOrgId != null)
-                  FutureBuilder<String?>(
-                    future: school(s!.homeOrgId!),
-                    builder: (context, snap) =>
-                        header([track, ?snap.data].join(' · ')),
-                  )
-                else
-                  header(parent ? track : null),
-                Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: () async {
-                      setState(() => revision++);
-                      widget.onRefresh();
-                    },
-                    child: ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(
-                        MadrasaSpace.lg,
-                        MadrasaSpace.sm,
-                        MadrasaSpace.lg,
-                        MadrasaSpace.xl,
-                      ),
+    final labels = StudentNavigationStrings.of(context);
+    final tabs = [
+      NavItem(icon: LucideIcons.house, label: labels.home),
+      NavItem(icon: LucideIcons.chartNoAxesColumn, label: l.progressTab),
+      NavItem(icon: LucideIcons.mail, label: labels.updates),
+      NavItem(
+        icon: LucideIcons.store,
+        label: FamilyMarketplaceStrings.of(context).title,
+      ),
+    ];
+    final wide = MediaQuery.sizeOf(context).width >= 880;
+    void selectTab(int tab) => setState(() => parentTab = tab);
+    final content = switch (parentTab) {
+      3 => MarketplaceScreen(
+        key: ValueKey(s?.id),
+        role: widget.profile.role,
+        initialStudentId: s?.id,
+        embedded: true,
+      ),
+      1 when s != null => ProfileScreen(
+        key: ValueKey(s.id),
+        student: s,
+        role: UserRole.parent,
+        embedded: true,
+        onSettings: () => options(s),
+        revision: revision,
+      ),
+      _ => RefreshIndicator(
+        onRefresh: () async {
+          setState(() => revision++);
+          widget.onRefresh();
+        },
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          children: [
+            if (s == null) ...[
+              EmptyState(icon: LucideIcons.usersRound, title: l.empty),
+              if (!parent) marketplace(),
+            ] else
+              ParentHome(
+                key: ValueKey((s.id, revision, parentTab)),
+                student: s,
+                updatesOnly: parentTab == 2,
+              ),
+          ],
+        ),
+      ),
+    };
+    return PopScope(
+      canPop: parentTab == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) selectTab(0);
+      },
+      child: Scaffold(
+        bottomNavigationBar: parent && !wide
+            ? FloatingNavBar(
+                items: tabs,
+                selectedIndex: parentTab,
+                onSelected: selectTab,
+              )
+            : null,
+        body: SafeArea(
+          bottom: false,
+          child: Row(
+            children: [
+              if (parent && wide)
+                SizedBox(
+                  width: 178,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 24, 12, 0),
+                    child: Column(
                       children: [
-                        if (s == null)
-                          EmptyState(
-                            icon: LucideIcons.usersRound,
-                            title: l.empty,
-                          )
-                        else
-                          ParentHome(
-                            key: ValueKey((s.id, revision)),
-                            student: s,
+                        for (final (index, item) in tabs.indexed)
+                          RailItem(
+                            icon: item.icon,
+                            label: item.label,
+                            selected: parentTab == index,
+                            onTap: () => selectTab(index),
                           ),
-                        marketplace(),
                       ],
                     ),
                   ),
                 ),
-              ],
-            ),
+              Expanded(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 800),
+                    child: Column(
+                      children: [
+                        if (parent && s?.homeOrgId != null)
+                          FutureBuilder<String?>(
+                            future: school(s!.homeOrgId!),
+                            builder: (context, snap) =>
+                                header([track, ?snap.data].join(' · ')),
+                          )
+                        else
+                          header(parent ? track : null),
+                        if (parentTab != 0 && s != null)
+                          IncomingLessonBanner(
+                            studentId: s.id,
+                            role: UserRole.parent,
+                          ),
+                        Expanded(child: content),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

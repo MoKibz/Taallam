@@ -202,9 +202,11 @@ class IncomingLessonBanner extends StatefulWidget {
     required this.studentId,
     required this.role,
     this.idle,
+    this.onReturnHome,
   });
   final String studentId;
   final Widget? idle;
+  final VoidCallback? onReturnHome;
   final UserRole role;
   @override
   State<IncomingLessonBanner> createState() => _IncomingState();
@@ -329,7 +331,11 @@ class _IncomingState extends State<IncomingLessonBanner>
       await Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => LessonScreen(sessionId: id, role: widget.role),
+          builder: (_) => LessonScreen(
+            sessionId: id,
+            role: widget.role,
+            onReturnHome: widget.onReturnHome,
+          ),
         ),
       );
     } finally {

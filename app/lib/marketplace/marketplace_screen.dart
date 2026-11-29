@@ -25,8 +25,10 @@ class MarketplaceScreen extends StatelessWidget {
     required this.role,
     this.client,
     this.initialStudentId,
+    this.embedded = false,
   });
   final UserRole role;
+  final bool embedded;
   final SupabaseClient? client;
   final String? initialStudentId;
 
@@ -37,6 +39,7 @@ class MarketplaceScreen extends StatelessWidget {
           parent: role == UserRole.parent,
           client: client ?? Supabase.instance.client,
           initialStudentId: initialStudentId,
+          embedded: embedded,
         )
       : _StaffMarketplace(
           admin: role == UserRole.admin,
@@ -74,10 +77,11 @@ String? _requestedOffer(BuildContext context, RowData request) {
 class _FamilyMarketplace extends StatefulWidget {
   const _FamilyMarketplace({
     required this.parent,
+    required this.embedded,
     required this.client,
     this.initialStudentId,
   });
-  final bool parent;
+  final bool parent, embedded;
   final SupabaseClient client;
   final String? initialStudentId;
   @override
@@ -362,7 +366,8 @@ class _FamilyMarketplaceState extends State<_FamilyMarketplace> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ScreenHeader(back: true, title: copy.title),
+                if (!widget.embedded)
+                  ScreenHeader(back: true, title: copy.title),
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: () async {
