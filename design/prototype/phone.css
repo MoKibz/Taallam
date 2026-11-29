@@ -1,0 +1,117 @@
+/* Phone screens (Family app: student and parent; teacher on a phone). All classes prefixed p-. */
+.p-app{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--paper);color:var(--ink)}
+.p-status{position:absolute;top:0;left:0;right:0;height:50px;z-index:30;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px;font-size:15px;font-weight:650;pointer-events:none;color:var(--ink);
+  transition:color var(--t-screen) var(--ease)}
+.p-status.light{color:#fff}
+.p-status i{position:absolute;left:50%;top:11px;width:112px;height:32px;border-radius:20px;background:#111;transform:translateX(-50%)}
+.p-view{flex:1;min-height:0}
+.p-nav{flex:none;height:84px;display:flex;align-items:flex-start;justify-content:space-around;padding:8px 16px 0;background:var(--surface);border-top:1px solid var(--line);
+  transition:margin-bottom var(--t-screen) var(--ease),opacity var(--t-base) var(--ease)}
+.p-app.immersive .p-nav{margin-bottom:-84px;opacity:0;pointer-events:none}
+.p-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;justify-content:center;font-size:12px;font-weight:600;color:var(--ink-3);border-radius:var(--r-m);
+  transition:color var(--t-base) var(--ease)}
+.p-nav button span.pill{display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:15px;transition:background var(--t-base) var(--ease)}
+.p-nav button.on{color:var(--pine)} .p-nav button.on span.pill{background:var(--pine-soft)}
+.p-home{position:absolute;left:50%;bottom:8px;width:134px;height:5px;border-radius:3px;background:var(--ink);opacity:.28;transform:translateX(-50%);z-index:30;pointer-events:none}
+
+.p-pad{padding:62px var(--s5) var(--s5);display:flex;flex-direction:column;gap:var(--s4)}
+.p-head{display:flex;align-items:center;gap:var(--s3);margin:var(--s3) 0 var(--s2)}
+.p-top{flex:none;display:flex;align-items:center;gap:var(--s2);padding:54px var(--s3) var(--s2);min-height:106px}
+.p-top .ttl{flex:1;min-width:0;font-weight:650;font-size:17px}
+.p-ib{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;transition:background var(--t-base) var(--ease),transform var(--t-press) var(--ease)}
+.p-ib:hover{background:var(--surface-2)} .p-ib:active{transform:scale(.94)}
+.p-sec{display:flex;align-items:baseline;justify-content:space-between;margin-top:var(--s2)}
+
+/* today card */
+.p-today{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);padding:var(--s5);display:flex;flex-direction:column;gap:var(--s4)}
+.p-today .orn{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.6}
+.p-words{display:flex;gap:var(--s2);flex-wrap:wrap}
+.p-word{min-width:96px;height:72px;flex:1;border-radius:var(--r-l);background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:0 var(--s3);
+  transition:transform var(--t-press) var(--ease),border-color var(--t-base) var(--ease)}
+.p-word:hover{border-color:var(--ink-3)} .p-word:active{transform:scale(.96)}
+
+/* reader + lesson */
+.p-reader{background:var(--paper)}
+.p-pagearea{position:absolute;left:0;right:0;top:50px;bottom:22px}
+.p-chrome{position:absolute;left:0;right:0;z-index:20;display:flex;align-items:center;gap:var(--s2);padding:0 var(--s3);
+  transition:opacity var(--t-base) var(--ease),transform var(--t-base) var(--ease)}
+.p-chrome.top{top:0;padding-top:50px;height:106px;background:linear-gradient(var(--paper) 62%,transparent)}
+.p-chrome.bot{bottom:0;padding-bottom:26px;height:104px;justify-content:center;gap:var(--s4);background:linear-gradient(transparent,var(--paper) 42%)}
+.quiet .p-chrome{opacity:0;pointer-events:none}
+.quiet .p-chrome.top{transform:translateY(-8px)} .quiet .p-chrome.bot{transform:translateY(8px)}
+.p-pill{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 var(--s4);border-radius:22px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:600;
+  transition:transform var(--t-press) var(--ease),background var(--t-base) var(--ease)}
+.p-pill:active{transform:scale(.96)} .p-pill.on{background:var(--pine);color:var(--on-pine);border-color:transparent}
+.p-lessonpage{position:absolute;left:0;right:0;top:142px;bottom:22px}
+.p-pip{position:absolute;left:16px;top:56px;width:62px;height:80px;border-radius:var(--r-m);z-index:21;box-shadow:0 6px 18px rgba(0,0,0,.18);transition:transform var(--t-screen) var(--ease),opacity var(--t-base) var(--ease)}
+
+.p-listen{position:absolute;right:16px;top:82px;z-index:21;animation:rise var(--t-base) var(--ease-out) both}
+.p-callbtns{display:flex;gap:var(--s5);align-items:flex-end}
+.p-callbtns .lab{font-size:12px;font-weight:600;color:var(--ink-2);text-align:center;margin-top:4px}
+.p-conn{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s3);background:var(--paper);transition:opacity var(--t-screen) var(--ease)}
+.p-conn.gone{opacity:0;pointer-events:none}
+
+/* incoming call */
+.p-call{background:var(--deep);color:#fff;align-items:center;justify-content:space-between;padding:120px var(--s5) 64px;text-align:center}
+.p-ring{position:relative;width:132px;height:132px;display:flex;align-items:center;justify-content:center}
+.p-ring::before,.p-ring::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);opacity:0;animation:ring 1.6s ease-in-out 3}
+.p-ring::after{inset:-18px;animation-delay:.25s}
+@keyframes ring{0%,100%{opacity:0}50%{opacity:.7}}
+.p-ring .avatar{background:rgba(255,255,255,.14);color:#fff}
+.p-call .btn.answer{background:#fff;color:#14171c;width:100%}
+.p-call .btn.ghost{color:rgba(255,255,255,.8);width:100%}
+
+/* finished */
+.p-done{align-items:center;justify-content:center;text-align:center;padding:var(--s6)}
+.p-seal{width:72px;height:72px;border-radius:50%;background:var(--pine-soft);color:var(--pine);display:flex;align-items:center;justify-content:center;animation:inFade 500ms var(--ease-out) both}
+
+/* parent */
+.p-live{background:var(--pine);color:var(--on-pine);border-radius:var(--r-l);padding:var(--s4);display:flex;align-items:center;gap:var(--s3);animation:rise var(--t-screen) var(--ease-out) both}
+.p-live .btn{background:var(--on-pine);color:var(--pine);min-height:40px;padding:0 var(--s4)}
+.p-week{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--s2);text-align:center}
+.p-week .d{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--ink-3)}
+.p-week .b{width:40px;height:40px;border-radius:var(--r-m);display:flex;align-items:center;justify-content:center;background:var(--pine-soft);color:var(--pine)}
+.p-week .b.l{background:var(--gold-soft);color:var(--gold)} .p-week .b.a{background:var(--clay-soft);color:var(--clay)}
+.p-simple{display:flex;flex-direction:column;gap:var(--s3)}
+.p-simple .r{display:flex;align-items:center;gap:var(--s3);font-size:19px;font-weight:600;animation:rise var(--t-base) var(--ease-out) both}
+.p-simple .ic{width:48px;height:48px;border-radius:var(--r-m);background:var(--pine-soft);color:var(--pine);display:flex;align-items:center;justify-content:center;flex:none}
+.p-rule{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s3) 0;border-bottom:1px solid var(--line)}
+.p-rule:last-child{border-bottom:0}
+.p-rule .ic{width:44px;height:44px;border-radius:var(--r-m);background:var(--pine-soft);color:var(--pine);display:flex;align-items:center;justify-content:center;flex:none}
+.p-listenpage{position:absolute;left:0;right:0;top:142px;bottom:206px}
+.p-listenbar{position:absolute;left:0;right:0;bottom:0;height:200px;background:var(--surface);border-top:1px solid var(--line);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:var(--s4) var(--s5) 30px;display:flex;flex-direction:column;gap:var(--s3)}
+
+/* teacher on phone */
+.p-hero{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);padding:var(--s5);display:flex;flex-direction:column;gap:var(--s3)}
+.p-marktypes{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.p-marktypes button{display:flex;align-items:center;gap:var(--s3);min-height:60px;padding:0 var(--s3);border-radius:var(--r-l);background:var(--surface-2);text-align:left;
+  transition:transform var(--t-press) var(--ease),background var(--t-base) var(--ease)}
+.p-marktypes button:hover{background:var(--clay-soft)} .p-marktypes button:active{transform:scale(.97)}
+.p-tstrip{position:absolute;left:0;right:0;bottom:0;height:96px;z-index:20;display:flex;align-items:center;justify-content:center;gap:var(--s2);padding:0 var(--s3) 26px;background:var(--surface);border-top:1px solid var(--line)}
+.p-tpage{position:absolute;left:0;right:0;top:100px;bottom:96px}
+
+/* single-tab apps have no tab bar */
+.p-app.nonav .p-nav{display:none}
+
+/* parent ↔ teacher messages */
+.p-chatscr{display:flex;flex-direction:column}
+.p-chat{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:var(--s2);padding:var(--s2) var(--s4) var(--s4)}
+.p-msg{max-width:80%;align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 14px;font-size:16px;line-height:1.4}
+.p-msg.me{align-self:flex-end;background:var(--pine);color:var(--on-pine);border-color:transparent;border-radius:16px 16px 4px 16px}
+.p-msg small{display:block;font-size:11px;opacity:.6;margin-top:3px}
+.p-msg.new{animation:rise var(--t-base) var(--ease-out) both}
+.p-compose{flex:none;display:flex;gap:var(--s2);align-items:center;padding:var(--s3) var(--s4) 34px;background:var(--surface);border-top:1px solid var(--line)}
+.p-compose .input{flex:1}
+
+/* teacher: the lesson sits in a layer above the app and shrinks to a bubble */
+.p-layer{position:absolute;inset:0;z-index:26;background:var(--paper);border-radius:44px;overflow:hidden;transform-origin:calc(100% - 60px) calc(100% - 140px);
+  transition:transform var(--t-screen) var(--ease),opacity var(--t-base) var(--ease);animation:inUp var(--t-screen) var(--ease-out) both}
+.p-layer.min{transform:scale(.12);opacity:0;pointer-events:none}
+.p-bubble{position:absolute;right:14px;bottom:100px;z-index:27;display:flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 8px;border-radius:28px;background:var(--deep);color:#fff;text-align:left;
+  box-shadow:0 8px 24px rgba(0,0,0,.28);transform:scale(.6);opacity:0;pointer-events:none;transition:transform var(--t-screen) var(--ease-out),opacity var(--t-base) var(--ease)}
+.p-bubble.on{transform:none;opacity:1;pointer-events:auto}
+.p-bubble:active{transform:scale(.96)}
+.p-bubble .b{font-size:14px;line-height:1.15}
+.p-bubble .wave i{background:#fff}
+.p-tcount{position:absolute;right:14px;bottom:108px;z-index:20}
+@keyframes inUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}

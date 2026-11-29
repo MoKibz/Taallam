@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Madrasa Platform — design prototype</title>
+<link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="phone.css">
+<link rel="stylesheet" href="desktop.css">
+<style>
+  /* The stage is only the prototype's frame. It is not part of the app design. */
+  body{display:flex;flex-direction:column;height:100vh;overflow:hidden;background:#DFE1E5}
+  .stagebar{display:flex;align-items:center;gap:16px;padding:10px 18px;background:#1B1D22;color:#ECEDEF;flex:none;flex-wrap:wrap}
+  .stagebar .brand{font-weight:650;margin-right:auto;display:flex;align-items:center;gap:10px}
+  .stagebar .brand small{font-weight:500;opacity:.6}
+  .stagebar .seg{background:rgba(255,255,255,.1)}
+  .stagebar .seg button{color:#C9CCD3;min-height:32px}
+  .stagebar .seg button.on{background:#ECEDEF;color:#1B1D22;box-shadow:none}
+  .stagebar .sw{display:flex;gap:6px;align-items:center}
+  .stagebar .sw button{width:22px;height:22px;border-radius:50%;border:2px solid transparent;outline:1px solid rgba(255,255,255,.25);outline-offset:0;transition:transform .15s}
+  .stagebar .sw button.on{border-color:#1B1D22;outline:2px solid #fff}
+  .stagebar .sw button:hover{transform:scale(1.12)}
+  .stagebar .sbtn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:9px;background:rgba(255,255,255,.1);font-size:14px;font-weight:600;color:#ECEDEF}
+  .stagebar .sbtn:hover{background:rgba(255,255,255,.18)}
+  .stagebar .lab{font-size:12px;opacity:.6;margin-right:-8px}
+  .stage{flex:1;display:flex;align-items:center;justify-content:center;gap:40px;padding:24px;min-height:0;overflow:hidden}
+  .slot{flex:none;position:relative}
+  .device{transform-origin:top left;position:absolute;left:0;top:0}
+  .phone{width:410px;height:864px;border-radius:54px;background:#111;padding:10px;box-shadow:0 30px 70px rgba(20,22,28,.28)}
+  .phone .host{width:390px;height:844px;border-radius:44px;background:var(--paper)}
+  .desk{width:1280px;height:832px;border-radius:14px;background:#D5D7DC;box-shadow:0 30px 70px rgba(20,22,28,.25);overflow:hidden;display:flex;flex-direction:column}
+  .desk .bar{height:32px;display:flex;align-items:center;gap:7px;padding:0 12px;flex:none;font-size:12px;color:#5d626c}
+  .desk .bar i{width:11px;height:11px;border-radius:50%;background:#B9BCC3}
+  .desk .bar span{margin:0 auto;transform:translateX(-27px)}
+  #deskHost{flex:1;background:var(--paper)}
+  .cap{position:absolute;left:0;right:0;bottom:-26px;text-align:center;font-size:12px;font-weight:600;color:#666B75;letter-spacing:.04em;text-transform:uppercase}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+  <div class="stagebar">
+    <div class="brand">Madrasa Platform <small>design prototype</small></div>
+    <span class="lab">Show</span>
+    <div class="seg" id="segDevice">
+      <button data-v="phone">Phone</button><button data-v="desktop">Desktop</button><button data-v="both" class="on">Both, linked</button>
+    </div>
+    <span class="lab" id="labRole">Phone is</span>
+    <div class="seg" id="segRole">
+      <button data-v="student" class="on">Student</button><button data-v="parent">Parent</button><button data-v="teacher">Teacher</button>
+    </div>
+    <button class="sbtn" id="btnRing" title="Play a lesson on the phone without the desktop">▶ Play a lesson</button>
+    <span class="lab">Colours</span>
+    <div class="sw" id="swTheme"></div>
+    <button class="sbtn" id="btnNight">Night</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="slot" id="slotDesk"><div class="device desk"><div class="bar"><i></i><i></i><i></i><span>Madrasa — Teacher</span></div><div class="host" id="deskHost" data-sheet="dialog"></div></div><div class="cap">Desktop · teacher</div></div>
+    <div class="slot" id="slotPhone"><div class="device phone"><div class="host" id="phoneHost" data-sheet="sheet"></div></div><div class="cap" id="capPhone">Phone · student</div></div>
+  </div>
+
+<script src="core.js"></script>
+<script src="phone.js"></script>
+<script src="desktop.js"></script>
+<script>
+(function(){
+  const $ = (s) => document.querySelector(s);
+  const q = new URLSearchParams(location.search);
+  const state = { device: q.get('device') || 'both', role: q.get('role') || 'student' };
+  const sizes = { phone: [410, 864], desk: [1280, 832] };
+  MP.stage = {
+    get device(){ return state.device; }, get role(){ return state.role; },
+    /* true when a student phone is on screen to answer a call from the desktop */
+    studentPhoneVisible: () => state.device !== 'desktop' && state.role === 'student',
+    desktopVisible: () => state.device !== 'phone'
+  };
+  function layout(){
+    const st = $('#stage'), r = st.getBoundingClientRect(), availH = r.height - 48 - 30, gap = 40;
+    const showP = state.device !== 'desktop', showD = state.device !== 'phone';
+    $('#slotPhone').classList.toggle('hide', !showP); $('#slotDesk').classList.toggle('hide', !showD);
+    const availW = r.width - 48 - (showP && showD ? gap : 0);
+    let sp = 1, sd = 1;
+    if (showP && showD) {
+      // same scale for both so proportions between devices stay honest
+      const s = Math.min(availW / (sizes.phone[0] + sizes.desk[0]), availH / sizes.phone[1], 1); sp = sd = s;
+    } else if (showP) sp = Math.min(availH / sizes.phone[1], availW / sizes.phone[0], 1);
+    else sd = Math.min(availW / sizes.desk[0], availH / sizes.desk[1], 1);
+    [['#slotPhone', sizes.phone, sp], ['#slotDesk', sizes.desk, sd]].forEach(([id, sz, s]) => {
+      const slot = $(id); slot.style.width = sz[0] * s + 'px'; slot.style.height = sz[1] * s + 'px'; slot.firstElementChild.style.transform = `scale(${s})`;
+    });
+  }
+  function seg(id, key, after){
+    const el = $(id);
+    const paint = () => el.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === state[key]));
+    el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state[key] = b.dataset.v; paint(); after(); });
+    paint();
+  }
+  function mountPhone(){ $('#capPhone').textContent = 'Phone · ' + state.role; MP.mountPhone($('#phoneHost'), state.role); }
+  seg('#segDevice', 'device', () => { layout(); $('#segRole').classList.toggle('hide', state.device === 'desktop'); $('#labRole').classList.toggle('hide', state.device === 'desktop'); });
+  seg('#segRole', 'role', mountPhone);
+  /* 'chosen' is the team's pick: Manuscript by day, Pine at night. The rest are kept for comparison. */
+  const THEMES = [['chosen', 'Chosen: indigo by day, green at night', 'linear-gradient(135deg,#2B3A67 50%,#1F5A44 50%)'], ['manuscript', 'Manuscript', '#2B3A67'], ['pine', 'Pine', '#1F5A44'], ['ink', 'Ink', '#161615'], ['graphite', 'Graphite', '#1F4E9E'], ['dusk', 'Dusk', '#5A2A5E']];
+  let theme = 'chosen';
+  function applyTheme(){ const night = document.body.classList.contains('night'); const cls = theme === 'chosen' ? (night ? 'pine' : 'manuscript') : theme;
+    THEMES.forEach((t) => document.body.classList.remove('t-' + t[0])); if (cls !== 'pine') document.body.classList.add('t-' + cls);
+    $('#swTheme').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === theme)); }
+  function setTheme(id){ theme = THEMES.some((t) => t[0] === id) ? id : 'chosen'; applyTheme(); try { localStorage.setItem('mp-theme2', theme); } catch (e) {} }
+  THEMES.forEach((t) => { const b = document.createElement('button'); b.dataset.v = t[0]; b.title = t[1]; b.setAttribute('aria-label', t[1]); b.style.background = t[2]; b.onclick = () => setTheme(t[0]); $('#swTheme').append(b); });
+  let saved = null; try { saved = localStorage.getItem('mp-theme2'); } catch (e) {}
+  if (q.get('night')) document.body.classList.add('night');
+  setTheme(q.get('theme') || saved || 'chosen');
+  $('#btnNight').addEventListener('click', () => { document.body.classList.toggle('night'); applyTheme(); });
+  /* Play a lesson with a scripted teacher (for showing the phone on its own). */
+  $('#btnRing').addEventListener('click', () => {
+    if (MP.lesson.active || MP.lesson.ringing) return;
+    if (state.device === 'desktop') { state.device = 'both'; document.querySelectorAll('#segDevice button').forEach((b) => b.classList.toggle('on', b.dataset.v === 'both')); $('#segRole').classList.remove('hide'); $('#labRole').classList.remove('hide'); layout(); }
+    if (state.role === 'teacher') { state.role = 'student'; document.querySelectorAll('#segRole button').forEach((b) => b.classList.toggle('on', b.dataset.v === 'student')); mountPhone(); }
+    MP.bus.emit('call.ring', { student: 'ahmed', scripted: true });
+  });
+  /* If the desktop rings and no student phone is on screen, answer for the student after a moment. */
+  MP.bus.on('call.ring', (p) => { if (!MP.stage.studentPhoneVisible()) setTimeout(() => MP.lesson.ringing && MP.bus.emit('call.answer', {}), 1600); });
+  let stopScript = null;
+  MP.bus.on('call.ring', (p) => { MP.lesson.scripted = !!p.scripted; });
+  MP.bus.on('call.answer', () => { if (MP.lesson.scripted) stopScript = MP.scriptedLesson(MP.lesson.student); });
+  MP.bus.on('session.end', () => { if (stopScript) stopScript(); stopScript = null; });
+
+  window.addEventListener('resize', layout);
+  MP.mountDesktop($('#deskHost'));
+  mountPhone();
+  layout();
+})();
+</script>
+</body>
+</html>

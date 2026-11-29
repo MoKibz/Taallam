@@ -17,3 +17,4 @@ Things the team has not decided. **Agents: do not guess. Use the default in the 
 | 11 | **The product name.** | Needed for the brief and the app title. | "Madrasa Platform". |
 | 12 | **Which hifz method exactly?** Sabak / sabqi / manzil is assumed. | The team said "at least one hifz method". | Sabak / sabqi / manzil. |
 | 13 | **Self-hosted or cloud backend for launch?** | Cost and the one-server goal. | Cloud free tiers for the hackathon, self-host after. |
+| 14 | **Can a parent message the teacher?** The design prototype shows a parent ↔ teacher message thread (asked for in design feedback, 28 Nov). | It is a new feature and a new table; it must never become a teacher ↔ child chat (hard rule 2). | Design only for now. If built: parent accounts only, the madrasa admin can read every thread, no attachments. |

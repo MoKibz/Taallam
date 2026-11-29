@@ -40,3 +40,4 @@ Package versions and transitive dependencies are recorded in the application loc
 | uuid | Generate client mark and lesson IDs | MIT |
 | supabase-js | Server-side identity management in the pupil device-code exchange | MIT |
 | flutter_tts | Parent updates read aloud using device voices | MIT |
+| thispersondoesnotexist.com (one image) | AI-generated face of a person who does not exist, used as the demo teacher photo in the design prototype only (`design/prototype/assets/teacher.jpg`) | StyleGAN output; licence unclear, replace before any public release |
