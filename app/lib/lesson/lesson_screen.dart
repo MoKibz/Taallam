@@ -257,28 +257,50 @@ class _LessonScreenState extends State<LessonScreen> {
             ).colorScheme.scrim.withValues(alpha: .08),
             transitionDuration: MadrasaMotion.sheet,
             pageBuilder: (c, _, _) => SafeArea(
-              child: Stack(
-                children: [
-                  Positioned(
-                    left: (wordPosition.dx + 8).clamp(8.0, size.width - 332),
-                    top: (wordPosition.dy - 48).clamp(
-                      8.0,
-                      (size.height - 455).clamp(8.0, size.height),
+              child: LayoutBuilder(
+                builder: (context, bounds) {
+                  const margin = 8.0;
+                  final width = (bounds.maxWidth - 2 * margin).clamp(
+                    0.0,
+                    316.0,
+                  );
+                  final height = (bounds.maxHeight - 2 * margin).clamp(
+                    0.0,
+                    455.0,
+                  );
+                  final left = (wordPosition.dx + margin).clamp(
+                    margin,
+                    (bounds.maxWidth - width - margin).clamp(
+                      margin,
+                      double.infinity,
                     ),
-                    child: Material(
-                      elevation: 8,
-                      borderRadius: BorderRadius.circular(12),
-                      clipBehavior: Clip.antiAlias,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: 316,
-                          maxHeight: size.height - 48,
+                  );
+                  final top = (wordPosition.dy - 48).clamp(
+                    margin,
+                    (bounds.maxHeight - height - margin).clamp(
+                      margin,
+                      double.infinity,
+                    ),
+                  );
+                  return Stack(
+                    children: [
+                      Positioned(
+                        left: left,
+                        top: top,
+                        width: width,
+                        child: Material(
+                          elevation: 8,
+                          borderRadius: BorderRadius.circular(12),
+                          clipBehavior: Clip.antiAlias,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(maxHeight: height),
+                            child: picker,
+                          ),
                         ),
-                        child: picker,
                       ),
-                    ),
-                  ),
-                ],
+                    ],
+                  );
+                },
               ),
             ),
           )
