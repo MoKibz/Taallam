@@ -1,0 +1,45 @@
+/* ==========================================================================
+   Ta'allam deck: idle icon animations (styles for js/idle.js)
+
+   Everything here is inert at rest. The motion itself is driven from
+   js/idle.js with the Web Animations API, so the slides' own CSS animations
+   are never replaced or restarted. Colours are the deck's variables only.
+   ========================================================================== */
+
+/* A tagged icon: let small overlays (a flying dot, a dropping coin) leave the
+   24 x 24 box. This does not change the icon's box or its resting look. */
+.idle-ico > svg { overflow: visible; }
+
+/* Every element idle.js adds carries .idle-fx and is removed again when its
+   animation ends or the slide changes. The slides draw every shape inside an
+   icon with a CSS animation; overlays must not inherit that. */
+.idle-fx {
+  animation: none !important;
+  transition: none !important;
+  pointer-events: none;
+}
+svg .idle-fx { opacity: 0; }
+
+/* Slide 6: soft sheen across the selling-point pill of the black card. */
+.slide .idle-fx.idle-sheen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(100deg, transparent 0%, var(--paper) 50%, transparent 100%);
+  opacity: 0;
+}
+
+/* Slide 8: a short accent pulse travelling down the growth line. */
+.slide .idle-fx.idle-pulse {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 44px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, transparent 0%, var(--accent, var(--rust)) 50%, transparent 100%);
+  opacity: 0;
+}

@@ -1,0 +1,1 @@
+window.TAALLAM_EDITS = {};
