@@ -69,6 +69,7 @@ class ContinuousQuranPagesState extends State<ContinuousQuranPages>
   double _pinchDistance = 0, _startScale = 1, _startPixels = 0, _startPan = 0;
   Offset _focal = Offset.zero;
   Offset _padPan = Offset.zero;
+  bool _padScaled = false;
   bool _pinched = false, _selecting = false;
   double _wheelDelta = 0;
   Timer? _wheelReset;
@@ -277,49 +278,67 @@ class ContinuousQuranPagesState extends State<ContinuousQuranPages>
         onPointerSignal: _signal,
         onPointerPanZoomStart: (e) {
           _padPan = Offset.zero;
+          _padScaled = false;
           _beginZoom(e.localPosition);
         },
         onPointerPanZoomUpdate: (e) {
           _padPan = e.localPan;
-          if (e.scale != 1) {
+          if (_padScaled || (e.scale - 1).abs() > .01) {
+            _padScaled = true;
             _zoom(_startScale * e.scale, e.localPosition + e.localPan);
-          } else if (_scale > 1.01) {
-            _horizontalPan(e.localPanDelta.dx);
+          } else {
+            if (_scale > 1.01) _horizontalPan(e.localPanDelta.dx);
+            if (_scroll?.hasClients == true &&
+                (_scale > 1.01 || _padPan.dy.abs() >= _padPan.dx.abs())) {
+              final position = _scroll!.position;
+              final target = (position.pixels - e.localPanDelta.dy).clamp(
+                position.minScrollExtent,
+                position.maxScrollExtent,
+              );
+              if (target != position.pixels) _scroll!.jumpTo(target);
+            }
           }
         },
         onPointerPanZoomEnd: (e) {
-          if (_scale <= 1.01 &&
+          if (!_padScaled &&
+              _scale <= 1.01 &&
               _padPan.dx.abs() >= 60 &&
               _padPan.dx.abs() > _padPan.dy.abs() * 1.5) {
             _turn(_padPan.dx);
           }
         },
-        child: ListView.builder(
-          controller: _scroll,
-          physics: _pinched
-              ? const NeverScrollableScrollPhysics()
-              : const ClampingScrollPhysics(),
-          itemExtent: _extent,
-          padding: EdgeInsets.only(
-            bottom: math.max(0, _viewport.height - _extent),
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(
+            dragDevices: {...ScrollConfiguration.of(context).dragDevices}
+              ..remove(PointerDeviceKind.trackpad),
           ),
-          itemCount: widget.pages.length,
-          itemBuilder: (context, i) => Padding(
-            padding: EdgeInsets.only(bottom: 6 * _scale),
-            child: QuranPage(
-              key: ValueKey(widget.pages[i]),
-              page: widget.pages[i],
-              layout: widget.layout,
-              onRangeGestureStarted: () => _selecting = true,
-              readerArtWidth: _baseWidth * _scale,
-              readerPanX: _panX,
-              highlightedVerse: widget.highlightedVerse,
-              rangeStart: widget.wordId,
-              rangeEnd: widget.rangeEnd,
-              highlights: {
-                ?widget.wordId: WordHighlight.start,
-                ...widget.highlights,
-              },
+          child: ListView.builder(
+            controller: _scroll,
+            physics: _pinched
+                ? const NeverScrollableScrollPhysics()
+                : const ClampingScrollPhysics(),
+            itemExtent: _extent,
+            padding: EdgeInsets.only(
+              bottom: math.max(0, _viewport.height - _extent),
+            ),
+            itemCount: widget.pages.length,
+            itemBuilder: (context, i) => Padding(
+              padding: EdgeInsets.only(bottom: 6 * _scale),
+              child: QuranPage(
+                key: ValueKey(widget.pages[i]),
+                page: widget.pages[i],
+                layout: widget.layout,
+                onRangeGestureStarted: () => _selecting = true,
+                readerArtWidth: _baseWidth * _scale,
+                readerPanX: _panX,
+                highlightedVerse: widget.highlightedVerse,
+                rangeStart: widget.wordId,
+                rangeEnd: widget.rangeEnd,
+                highlights: {
+                  ?widget.wordId: WordHighlight.start,
+                  ...widget.highlights,
+                },
+              ),
             ),
           ),
         ),

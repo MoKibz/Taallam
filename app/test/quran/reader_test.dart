@@ -266,6 +266,16 @@ void main() {
       await pad.panZoomEnd();
       await tester.pumpAndSettle();
       expect(find.text('Page 3'), findsOneWidget);
+      await pad.panZoomStart(where);
+      await pad.panZoomUpdate(where, pan: const Offset(4, -735));
+      await pad.panZoomEnd();
+      await tester.pumpAndSettle();
+      expect(find.text('Page 4'), findsOneWidget);
+      await pad.panZoomStart(where);
+      await pad.panZoomUpdate(where, pan: const Offset(2, 735));
+      await pad.panZoomEnd();
+      await tester.pumpAndSettle();
+      expect(find.text('Page 3'), findsOneWidget);
     },
   );
 
@@ -287,5 +297,12 @@ void main() {
     await tester.tap(find.text('1. ${QuranData.surahs.first.name}'));
     await tester.pumpAndSettle();
     expect(find.text('Page 1'), findsOneWidget);
+    await tester.tap(find.byTooltip('Go to surah'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '١١٤');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('114. ${QuranData.surahs.last.name}'));
+    await tester.pumpAndSettle();
+    expect(find.text('Page 604'), findsOneWidget);
   });
 }

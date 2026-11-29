@@ -1,3 +1,6 @@
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'reading_record_export.dart';
 import '../core/side_notice.dart';
 import '../l10n/teacher_tools_strings.dart';
 import '../l10n/wrap_strings.dart';
@@ -377,6 +380,15 @@ class _ProfileState extends State<ProfileScreen> {
   }
 
   List<Widget> practice(StudentProgress data) => [
+    if (widget.role == UserRole.parent)
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: OutlinedButton.icon(
+          onPressed: () => openPage(data, data.marks.lastOrNull?.wordId),
+          icon: const Icon(LucideIcons.bookMarked),
+          label: Text(l.markHistory),
+        ),
+      ),
     if (widget.onCall != null || widget.onStartInPerson != null)
       Wrap(
         spacing: 8,
@@ -491,7 +503,7 @@ class _ProfileState extends State<ProfileScreen> {
     Align(
       alignment: AlignmentDirectional.centerStart,
       child: OutlinedButton.icon(
-        onPressed: () => openPage(data, data.marks.firstOrNull?.wordId),
+        onPressed: () => openPage(data, data.marks.lastOrNull?.wordId),
         icon: const Icon(LucideIcons.bookOpen),
         label: Text(l.markHistory),
       ),
@@ -700,12 +712,39 @@ class _ProfileState extends State<ProfileScreen> {
       );
       if (!mounted) return;
       final page = word == null ? 1 : QuranData.pageOf(word, layout);
+      final markDetails = <String, List<String>>{};
+      for (final mark in data.marks.reversed) {
+        (markDetails[mark.wordId] ??= []).add(
+          [
+            localDay(context, mark.createdAt),
+            mistakeLabel(l, mark.type),
+            ?mark.note,
+          ].join(' · '),
+        );
+      }
       await Navigator.push(
         context,
         MaterialPageRoute<void>(
           builder: (_) => ReadingTimer(
             child: ReaderScreen(
               title: l.markHistory,
+              markDetails: markDetails,
+              onSaveRecord: widget.role == UserRole.parent
+                  ? () async {
+                      final labels = AppLocalizations.of(context)!;
+                      final bytes = await readingRecordHtml(
+                        labels,
+                        student,
+                        data,
+                      );
+                      final result = await FilePicker.saveFile(
+                        fileName: 'taallam-quran-reading-record.html',
+                        bytes: bytes,
+                        mimeType: 'text/html',
+                      );
+                      return kIsWeb || result != null;
+                    }
+                  : null,
               showPagePicker: true,
               page: page > 0 ? page : 1,
               wordId: word,

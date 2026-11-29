@@ -55,16 +55,10 @@ Future<PrintedPage> _indopakPage(int number) {
   });
 }
 
-Future<PrintedPage> _shapeIndopakPage(int number) async {
-  _loadedFont ??=
-      (FontLoader(_indopakFont)
-            ..addFont(rootBundle.load('assets/fonts/DigitalKhattIndoPak.ttf')))
-          .load()
-          .onError((error, stack) {
-            _loadedFont = null;
-            Error.throwWithStackTrace(error!, stack);
-          });
-  await _loadedFont;
+Future<List<dynamic>> _indopakRows(int number) async {
+  if (number < 1 || number > 610) {
+    throw RangeError.value(number, 'page');
+  }
   final group = (number - 1) ~/ 20 + 1;
   if (!_chunks.containsKey(group) && _chunks.length >= 3) {
     _chunks.remove(_chunks.keys.first);
@@ -76,7 +70,20 @@ Future<PrintedPage> _shapeIndopakPage(int number) async {
         _chunks.remove(group);
         Error.throwWithStackTrace(error!, stack);
       }));
-  final rows = groupData[(number - 1) % 20] as List;
+  return groupData[(number - 1) % 20] as List;
+}
+
+Future<PrintedPage> _shapeIndopakPage(int number) async {
+  _loadedFont ??=
+      (FontLoader(_indopakFont)
+            ..addFont(rootBundle.load('assets/fonts/DigitalKhattIndoPak.ttf')))
+          .load()
+          .onError((error, stack) {
+            _loadedFont = null;
+            Error.throwWithStackTrace(error!, stack);
+          });
+  await _loadedFont;
+  final rows = await _indopakRows(number);
   final runs = <IndopakLine>[];
   final words = <QuranWord>[];
   const rowHeight = 1000 * 1800 / 17000;
