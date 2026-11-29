@@ -23,7 +23,7 @@ review_dir=$(mktemp -d)
 trap 'rm -r -- "$review_dir"' EXIT
 supabase status -o json > "$review_dir/status.json"
 python3 - "$review_dir" <<'PY'
-import json,re,sys
+import json,os,re,sys
 from pathlib import Path
 from urllib.parse import urlsplit
 folder=Path(sys.argv[1])
@@ -39,6 +39,8 @@ settings={'SUPABASE_URL':url,'SUPABASE_ANON_KEY':stack['ANON_KEY'],'LOCAL_UI_REV
           'LOCAL_REVIEW_PASSWORD':password[1]}
 for role,login in [('TEACHER','amina'),('STUDENT','ahmed'),('PARENT','ahmed.parent'),('INDIVIDUAL','bilal'),('MADRASA','admin')]:
     settings['LOCAL_REVIEW_'+role+'_EMAIL']=login+'@madrasa.test'
+if os.environ.get('MADRASA_TRANSFER_SHOWCASE') == '1':
+    settings['LOCAL_REVIEW_TEACHER2_EMAIL'] = 'teacher2@madrasa.test'
 (folder/'defines.json').write_text(json.dumps(settings))
 PY
 if [[ "$device" != web-server && "$(uname -m)" == arm64 ]]; then

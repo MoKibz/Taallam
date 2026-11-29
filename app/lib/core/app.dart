@@ -153,7 +153,11 @@ Future<void> launchMadrasa({required bool family, String? demoTicket}) async {
                 .signInWithPassword(email: email, password: password);
             final user = response.user;
             if (user == null) throw StateError('Missing review session');
-            return buildHome(role != 'teacher', user.id, selectedRole: role);
+            return buildHome(
+              role == 'student' || role == 'parent',
+              user.id,
+              selectedRole: role,
+            );
           }
           final ticket = await redeemDemoRole(origin, role);
           return open(role != 'teacher', ticket, selectedRole: role);

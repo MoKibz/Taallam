@@ -127,6 +127,7 @@ class _ProfileState extends State<ProfileScreen> {
                     ),
                   ),
                 ),
+              ...handover(data),
               ...tasks(data),
               if (previous != null) ...lastLesson(data, previous),
               ...words(data),
@@ -277,6 +278,64 @@ class _ProfileState extends State<ProfileScreen> {
     StudentTrack.hifz => l.hifz,
     StudentTrack.both => l.both,
   };
+
+  List<Widget> handover(StudentProgress data) {
+    final next = data.tasks
+        .where((task) => task.status == TaskStatus.set)
+        .firstOrNull;
+    final note = data.notes.fold<StudentNote?>(
+      null,
+      (latest, item) =>
+          latest == null || item.createdAt.isAfter(latest.createdAt)
+          ? item
+          : latest,
+    );
+    final recent = <String, MistakeMark>{};
+    for (final lesson in data.sessions.where((item) => item.endedAt != null)) {
+      for (final mark in data.marks.where(
+        (item) => item.sessionId == lesson.id,
+      )) {
+        recent.putIfAbsent(mark.annotationId, () => mark);
+      }
+      if (recent.length >= 3) break;
+    }
+    if (next == null && recent.isEmpty && note == null) return [];
+    return [
+      if (next != null)
+        Card(
+          child: ListTile(
+            leading: const Icon(LucideIcons.bookOpen),
+            title: Text(l.lessonNext),
+            subtitle: Text(rangeReference(l, next.fromWord, next.toWord)),
+            trailing: const Icon(LucideIcons.chevronRightDir),
+            onTap: () => openPage(data, next.fromWord, endWord: next.toWord),
+          ),
+        ),
+      if (note != null)
+        Card(
+          child: ListTile(
+            leading: const Icon(LucideIcons.notebookPen),
+            title: Text(l.profileNotes),
+            subtitle: Text(
+              '${localDay(context, note.createdAt)}\n${note.body}',
+            ),
+          ),
+        ),
+      if (recent.isNotEmpty) ...[
+        heading(l.markHistory),
+        group([
+          for (final mark in recent.values.take(3))
+            wordTile(
+              data,
+              mark.wordId,
+              detail:
+                  '${localDay(context, mark.createdAt)} · ${mistakeLabel(l, mark.type)}',
+              note: mark.note,
+            ),
+        ]),
+      ],
+    ];
+  }
 
   /// The last lesson, with a teacher note written that day if there is one.
   /// Notes are not linked to a lesson, so the day is the only link.

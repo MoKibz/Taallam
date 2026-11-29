@@ -112,3 +112,17 @@ For physical devices using the hosted demo, run the appropriate build command fr
 | Pixel | `flutter build apk --release -t lib/main_family.dart --dart-define-from-file="$MADRASA_DEMO_CLIENT_ENV" --dart-define=DEMO_INVITATION=true` |
 
 Enter the existing event invitation once on each fresh native installation before handing it to a reviewer. The app remembers the signed invitation on that device for its remaining lifetime, currently eight hours. Within that window relaunching opens the role buttons directly. Switching roles fetches a fresh session from the gated server. The public website retains its own invitation gate.
+
+## Rehearse a teacher transfer
+
+Load the optional fictional Teacher 2 fixture into the running **local** database after the regular seed.
+
+```sh
+docker exec -i supabase_db_madrasa-platform psql -X -1 -v ON_ERROR_STOP=1 \
+  -U postgres -d postgres < supabase/transfer_showcase.sql
+MADRASA_TRANSFER_SHOWCASE=1 MADRASA_REVIEW_PORT=5191 scripts/ui_review.sh web
+```
+
+Open http://localhost:5191 in separate tabs for Parent, Teacher and Teacher 2. Parent starts on Ahmed’s home. Open **Options → Enrolment** and request to leave. Amina opens **More tools → Departure requests** and confirms. As Parent, open **Marketplace → Teacher 2**, select **Reading and tajweed** and request a place for Ahmed. As Teacher 2, open **More tools → Joining requests**, accept and assign Teacher 2. Then open **Students → Ahmed**.
+
+Open the **Next task** card to see the passage. Each dated correction opens the Quran on the saved word. The original notes and lesson history remain further down the pupil record. Teacher 2 can see shared learning notes after assignment, while a teacher’s private wrap-up notes remain restricted to their author. The rehearsal changes Ahmed’s local enrolment. Reset the disposable local seed and reapply the fixture to repeat it.
