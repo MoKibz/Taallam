@@ -2,9 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLSchemes</key><array><string>madrasafamily</string></array></dict></array>
-	<key>MadrasaPushEnvironment</key><string>$(MADRASA_PUSH_ENVIRONMENT)</string>
-	<key>NSMicrophoneUsageDescription</key><string>Speak during your Quran lesson.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -25,10 +22,25 @@
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>madrasafamily</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>MadrasaPushEnvironment</key>
+	<string>$(MADRASA_PUSH_ENVIRONMENT)</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Connect to your private Taallam workspace on your Mac.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Speak during your Quran lesson.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
