@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ta’allam</title>
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="css/deck.css">
+<link rel="stylesheet" href="css/idle.css">
+</head>
+<body>
+<div id="viewport"><div id="stage"></div></div>
+<noscript>This presentation needs JavaScript.</noscript>
+<!-- Tiny shim so slide files can call TAALLAM.icon() while they register (the engine loads last). -->
+<script>
+window.TAALLAM = window.TAALLAM || {};
+window.TAALLAM.icon = function (name) { return (window.ICONS && window.ICONS[name]) || ''; };
+</script>
+<script src="js/icons.js"></script>
+<script src="js/slides-a.js"></script>
+<script src="js/slides-b.js"></script>
+<script src="js/edits.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/idle.js"></script>
+</body>
+</html>

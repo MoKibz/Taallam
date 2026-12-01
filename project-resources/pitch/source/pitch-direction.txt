@@ -1,0 +1,56 @@
+TAALLAM — PITCH OPENING AND DEMO DIRECTION (Madrassah Next, 5 minutes)
+
+OPENING (0:00–0:30, slide 1, say it slowly, no notes)
+
+"On Saturday a teacher hears Ahmed read at the mosque. She corrects three words.
+Then six days pass before she hears him again.
+By next Saturday the corrections are in a paper book, his mum does not know which
+words to practise, and the teacher starts again from memory.
+We believe a child's Quran lesson should not stop at the mosque door.
+Taallam keeps one record for each pupil across the mosque, the online lesson and home."
+
+Why this opening: it is one child and one week, so a judge can picture it. It names the
+three problems in the brief (interrupted learning, fragmented feedback, limited parental
+visibility) without listing them. It is a hypothesis from three exploratory interviews
+and one exhibitor conversation, so do not say "every madrasa".
+
+TIMING (from the brief)
+1  Our why                      0:00–0:30
+2  Our solution                 0:30–1:05
+3  Research, market and USP     1:05–2:15
+4  Commercial model             2:15–2:55
+5  Partnerships and growth      2:55–3:30
+6  Live demonstration           3:30–5:00   (the judge drives)
+
+LINES THAT MUST BE SAID TRUTHFULLY
+- "This is a working prototype built this weekend with made-up pupils. It has no paying
+  customers and no paid pilot."
+- "Three exploratory interviews and one exhibitor conversation. Nobody has agreed to pay."
+- "These are prices we want to test, not prices anyone has accepted."
+- Prices: Free, US$4.99 Go, US$14.99 Individual Pro; £69 Starter (5 teachers, 150 pupils,
+  375 live hours), £179 Pro (15, 450, 1,125), Enterprise from £349.
+- e-maktab, the convert support adviser and the academy are conversations, not partners.
+
+DEMO DIRECTION (3:30–5:00, 90 seconds, hand the device to a judge)
+
+Set up before you walk on: teacher app open on Today, signed in as Ustadha Amina.
+Ahmed is marked Present. Parent phone open on Ahmed's home, in your other hand.
+
+0:00–0:10  Hand over the teacher device. "You are Ustadha Amina. Ahmed was marked
+           present, but he actually walked in ten minutes late. Please fix it."
+0:10–0:30  Judge opens Register, taps Ahmed, changes Present to Late.
+           You say: "One tap. The old value is kept."
+0:30–0:40  Judge opens the history on that entry. "Who changed it, from what, and when.
+           A committee can trust a register that shows its corrections."
+0:40–1:05  "Now tell his mum how the lesson went." Judge opens the update for Ahmed,
+           reads the teacher's note, taps Approve.
+           You say: "Nothing reaches a parent until the teacher approves it."
+1:05–1:20  Hold up the parent phone. The update is there. Tap Simple.
+           "Same message in plain words, and she can have it read aloud."
+1:20–1:30  Close: "We are not replacing the mosque. We are extending its reach."
+
+If something breaks: do not debug on stage. Say "this is a weekend prototype", switch
+to the screenshot on slide 6 and narrate the same four steps.
+
+Do not show or promise: AI tajweed detection, lesson recording, payments, or a finished
+verification process for the marketplace. Do not say safeguarding is solved.

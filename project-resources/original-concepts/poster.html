@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Madrasa App — Project Overview</title>
+<style>
+  :root{
+    --ink:#14213d; --muted:#5b6478; --line:#dde2ec; --bg:#f4f6fa;
+    --teal:#0f766e; --teal-l:#e6f4f2; --gold:#b7791f; --gold-l:#fdf4e3;
+    --red:#c53030; --red-l:#fdecec; --blue:#2b6cb0; --blue-l:#e8f1fb;
+    --purple:#6b46c1; --purple-l:#f1ecfb;
+  }
+  @page{size:1600px 1000px;margin:0}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg)}
+  body{color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .slide{width:1600px;height:1000px;padding:34px 40px;display:flex;flex-direction:column;gap:18px;overflow:hidden}
+  .top{display:flex;align-items:baseline;gap:14px}
+  h1{font-size:38px;margin:0;line-height:1.1}
+  .top .sub{font-size:19px;color:var(--muted)}
+  .pitch{background:var(--ink);color:#fff;border-radius:14px;padding:16px 22px;font-size:19px;line-height:1.5}
+  .pitch b{color:#7ee0d4}
+  .row{display:grid;gap:18px;min-height:0}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+  h2{font-size:19px;margin:0}
+  h3{font-size:16px;margin:0 0 3px}
+  .box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-size:15px}
+  .box ul,.card ul{margin:4px 0 0;padding-left:18px} li{margin:2px 0}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 9px;border-radius:99px;margin-bottom:5px}
+  .teal{background:var(--teal-l);border-color:#b8dfda} .teal .tag{background:var(--teal);color:#fff}
+  .gold{background:var(--gold-l);border-color:#f0d9ad} .gold .tag{background:var(--gold);color:#fff}
+  .blue{background:var(--blue-l);border-color:#bcd5f0} .blue .tag{background:var(--blue);color:#fff}
+  .purple{background:var(--purple-l);border-color:#d6c8f2} .purple .tag{background:var(--purple);color:#fff}
+  .muted{color:var(--muted)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .g5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+  .step{position:relative;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14.5px}
+  .step:not(:last-child)::after{content:"➜";position:absolute;right:-19px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .step .num{font-weight:800;color:var(--teal);font-size:12px;letter-spacing:.04em}
+  .mushaf{direction:rtl;font-size:32px;line-height:2;text-align:center;background:#fffdf6;border:1px solid #eadfbf;border-radius:10px;padding:6px 14px;font-family:"Geeza Pro","Amiri",serif}
+  .mushaf .bad{outline:2px solid var(--red);background:rgba(197,48,48,.12);border-radius:4px}
+  .mushaf .start{border-right:4px solid var(--teal);padding-right:6px}
+  .mushaf .end{border-left:4px solid var(--gold);padding-left:6px}
+  .legend{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:4px}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+  .out{border:2px dashed var(--teal);border-radius:12px;padding:10px 12px}
+  .out > h3{color:var(--teal);margin-bottom:8px}
+  .out .box{font-size:14px;padding:8px 10px}
+  .bottom .card{font-size:15px}
+  .bottom .card h2{display:flex;align-items:center;gap:8px}
+  .ic{font-size:20px}
+</style>
+</head>
+<body>
+<div class="slide">
+  <div class="top">
+    <h1>Madrasa App</h1>
+    <span class="sub">(working name) · what we're building</span>
+  </div>
+
+  <div class="pitch">
+    <b>A Quran-only classroom app</b> for madrasas, teachers, students and parents, like Zoom or Teams but focused only on the Quran.
+    The teacher <b>calls</b> the student (audio only), they share <b>one mushaf</b>, and the teacher marks it as the child reads.
+    Everything is logged, so <b>attendance, progress and parent updates take no extra work</b>.
+  </div>
+
+  <div class="row" style="grid-template-columns:1fr 1.7fr;flex:1">
+    <!-- WHO -->
+    <div class="card">
+      <h2>Who uses it</h2>
+      <div class="g2" style="flex:1">
+        <div class="box purple"><span class="tag">Madrasa</span>
+          <div>Owns all accounts. Adds teachers, sees every class, holds the plan.</div></div>
+        <div class="box teal"><span class="tag">Teacher</span>
+          <div>Adds students (name → send link), calls them, marks the mushaf, sets <b>sabak</b>, keeps notes on each child.</div></div>
+        <div class="box blue"><span class="tag">Student</span>
+          <div>Joins the call, reads, sees the teacher's marks live, does sabak and practice.</div></div>
+        <div class="box gold"><span class="tag">Parent</span>
+          <div>Can <b>listen in</b> to any call. Sees mistakes, time read and attendance, in their own language.</div></div>
+      </div>
+      <div class="muted" style="font-size:14.5px">Each <b style="color:var(--ink)">teacher + student pair</b> has its own mushaf copy, and every mark, sabak and note stays on it.</div>
+    </div>
+
+    <!-- LESSON -->
+    <div class="card" style="justify-content:space-between">
+      <h2>How a lesson works</h2>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><h3>Teacher taps Call</h3>Rings the student like WhatsApp.</div>
+        <div class="step"><div class="num">2</div><h3>Student joins</h3>A parent can drop in to listen.</div>
+        <div class="step"><div class="num">3</div><h3>Mushaf opens</h3>Teacher marks the <b>start</b> and <b>end</b> point.</div>
+        <div class="step"><div class="num">4</div><h3>Child reads</h3>Wrong words get a <b style="color:var(--red)">red box</b>. Correct ones stay clean.</div>
+        <div class="step"><div class="num">5</div><h3>Wrap up</h3>Set sabak, add notes, end call.</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:center">
+        <div>
+          <div class="mushaf">
+            <span class="start">ٱلْحَمْدُ</span> لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ۝
+            ٱلرَّحْمَٰنِ <span class="bad">ٱلرَّحِيمِ</span> ۝
+            مَٰلِكِ <span class="bad">يَوْمِ</span> <span class="end">ٱلدِّينِ</span> ۝
+          </div>
+          <div class="legend">
+            <span><span class="sw" style="background:var(--teal)"></span>start</span>
+            <span><span class="sw" style="background:var(--gold)"></span>end</span>
+            <span><span class="sw" style="background:var(--red)"></span>mistake</span>
+          </div>
+        </div>
+        <div class="box">
+          <h3>The mushaf</h3>
+          Real Quran text that looks exactly like the printed mushaf (King Fahd fonts), but every word can be tapped and marked. Madani and IndoPak layouts.
+        </div>
+      </div>
+      <div class="out">
+        <h3>After the call, automatically</h3>
+        <div class="g5">
+          <div class="box"><b>📋 Register</b><br>Who attended</div>
+          <div class="box"><b>🧾 Lesson log</b><br>What was read, every mistake</div>
+          <div class="box"><b>📈 Patterns</b><br>Repeated mistakes flagged</div>
+          <div class="box"><b>🎯 Practice</b><br>Built from this child's mistakes</div>
+          <div class="box"><b>✉️ Parent update</b><br>In their language, teacher-approved</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row bottom" style="grid-template-columns:repeat(4,1fr)">
+    <div class="card">
+      <h2><span class="ic">🛡️</span>Safe by design</h2>
+      <div><b>Audio only:</b> no camera, no screen sharing. The madrasa controls accounts, parents can always listen, and recordings are deleted after 48 hours.</div>
+    </div>
+    <div class="card">
+      <h2><span class="ic">🤲</span>Pricing</h2>
+      <div><b>Free as sadaqah:</b> about 3 teaching hours a month, 1 class, 5 students. <b>Paid:</b> more hours and seats, priced for each region.</div>
+    </div>
+    <div class="card">
+      <h2><span class="ic">🏆</span>Hackathon</h2>
+      <div>Mosque &amp; Madrassah Hackathon, 27–29 Nov, track <b>Madrassah Next</b>. It covers all 3 challenges: per-child practice, a quick register with parent updates, and messages in other languages.</div>
+    </div>
+    <div class="card">
+      <h2><span class="ic">📱</span>Built with</h2>
+      <div><b>Flutter</b> apps for phone and desktop, on one server. Later: an <b>AI coach</b> that learns each child's patterns, and an <b>open-source</b> release.</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
